@@ -1,0 +1,2528 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <title>Şube Grup</title>
+  <link rel="stylesheet" href="./icons/bootstrap-icons.min.css">
+  <style>
+    :root{--navy:#203849;--red:#d50032;--line:#dce2e6;--muted:#697780;color:#28343d;background:#f3f5f7;font-family:"Open Sans",Arial,sans-serif;font-synthesis:none;text-rendering:optimizeLegibility}
+    *,*::before,*::after{box-sizing:border-box;font-family:"Open Sans",Arial,sans-serif}
+    body{min-width:320px;min-height:0;max-width:100%;margin:0;overflow-x:hidden;color:#28343d;background:#f3f5f7;font-size:14px;line-height:1.5}
+    main{max-width:none;margin:0;padding:12px 14px 24px}
+    .panel{min-height:0;padding:22px;border:1px solid #d8e0e5;border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 10px 30px #20384912}
+    .panel-header{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:-22px -22px 22px;padding:16px 22px;color:#fff;background:var(--navy);font-size:20px;font-weight:800;line-height:1.25}
+    .panel-header-total{display:grid;min-width:190px;gap:2px;text-align:right}
+    .panel-header-total-label{color:#b9d1e2;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+    .panel-header-total-value{font-size:20px;line-height:1.1}
+    .panel-header-total-unit{color:#dbe7ed;font-size:11px;font-weight:700}
+    .date-card,.report-card{border:1px solid #d8e0e5;border-radius:8px;background:#fff;box-shadow:0 10px 30px #20384912}
+    .date-card{padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+    .report-card{margin-top:16px;overflow:hidden}
+    .report-card-body{padding:18px}
+    .report-tabs{display:none;width:100%;gap:7px;margin:0;padding:0 18px;border-bottom:10px solid var(--red)}
+    .report-tabs[hidden]{display:none!important}
+    .report-tab{padding:7px 16px;border:1px solid var(--red);border-bottom:0;border-radius:9px 9px 0 0;color:var(--red);background:transparent;cursor:pointer;font:650 13px Arial,sans-serif}
+    .report-tab[aria-selected="true"]{color:#fff;background:var(--red)}
+    .report-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 14px}
+    .date-range{display:grid;gap:10px;padding:12px 14px;border-left:4px solid var(--navy);border-radius:0 10px 10px 0;background:linear-gradient(135deg,#f7f9fa,#eef3f6);box-shadow:0 6px 18px #20384912}
+    .date-range h2{margin:0;color:var(--navy);font-size:13px}
+    .date-range-fields{display:flex;justify-content:flex-end;gap:12px}
+    .date-range label{position:relative;display:grid;width:145px;min-width:0;gap:0;color:#42515c;font-size:10px;font-weight:600}
+    .date-range-target{position:relative;width:145px;height:34px;min-height:34px;padding:15px 34px 5px 9px;border:1px solid #aebdca;border-radius:5px;color:#203849;background:#fff;text-align:left;cursor:pointer;font:600 11px/1.1 "Open Sans",Arial,sans-serif;box-shadow:none;transition:border-color .15s ease,box-shadow .15s ease}
+    .date-range label::before{position:absolute;top:4px;left:9px;z-index:1;margin:0;color:#42515c;content:attr(data-date-label);font-size:8px;font-weight:700;line-height:1;pointer-events:none}
+    .date-range label:first-child::before{content:"Başlangıç Tarihi"}
+    .date-range label:last-child::before{content:"Bitiş Tarihi"}
+    .date-range-target::after{position:absolute;top:-1px;right:-1px;bottom:-1px;display:grid;width:30px;place-items:center;border-radius:0 5px 5px 0;color:#fff;background:var(--red);content:"▦";font-size:14px;line-height:1}
+    .date-range-target:hover{border-color:var(--red);box-shadow:0 0 0 2px #d5003222}
+    .report-toolbar .date-range{display:flex;align-items:center;gap:8px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+    .report-toolbar .date-range h2{display:none}
+    .report-toolbar .date-range-fields{justify-content:flex-start}
+    .report-toolbar .date-range-target{width:145px}
+    .summary{display:flex;align-items:center;gap:18px;margin:0;color:var(--muted);white-space:nowrap}
+    .summary strong{color:var(--navy)}
+    .report-actions{display:flex;justify-content:flex-end;gap:7px;margin:0}
+    .report-action{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border:0;border-radius:6px;color:#fff;cursor:pointer;font:700 11px "Open Sans",Arial,sans-serif;transition:filter .15s ease,transform .15s ease}
+    .report-action:hover{color:#fff;filter:brightness(.92);transform:translateY(-1px)}
+    .report-action::before{font-size:12px}
+    .report-action.primary{background:#df1238}
+    .report-action.primary::before{content:"!"}
+    .filter-layout{display:grid;grid-template-columns:1fr;gap:18px;align-items:start}
+    .slicer{display:grid;gap:14px}
+    .date-slicers{display:none}
+    .slicer-group{display:grid;gap:9px;padding:14px;border:1px solid var(--line);border-radius:8px;background:#fff}
+    .slicer-group+.slicer-group{margin-top:14px}
+    .slicer-label{color:var(--muted);font-size:12px;font-weight:700}
+    .slicer-label::before{margin-right:6px;color:var(--navy)}
+    .slicer-group:nth-child(1) .slicer-label::before{content:'▣'}
+    .slicer-group:nth-child(2) .slicer-label::before{content:'◫'}
+    .slicer-group:nth-child(3) .slicer-label::before{content:'▪'}
+    .slicer-row{display:flex;flex-wrap:wrap;gap:7px}
+    .slicer-button{min-width:48px;min-height:34px;padding:6px 12px;border:1px solid #cbd5da;border-radius:6px;color:#42515c;background:#fff;font:700 12px Arial,sans-serif;cursor:pointer;transition:background .12s ease,color .12s ease,border-color .12s ease}
+    .slicer-button:hover{position:relative;z-index:1;border-color:var(--navy);color:var(--navy);background:#eef2f4}
+    .slicer-button.selected{position:relative;z-index:1;border-color:var(--navy);color:#fff;background:var(--navy);box-shadow:0 1px 3px #20384924}
+    .slicer-button.today{border-color:var(--red);color:#fff;background:var(--red)}
+    .slicer-button.weekend{border-color:var(--red);color:var(--red);background:#fff4f5}
+    .slicer-row.calendar-days{display:grid;grid-template-columns:repeat(7,minmax(38px,1fr));max-width:420px;gap:7px}
+    .calendar-weekday{color:#00cfff;text-shadow:0 0 6px #00cfff;font-size:10px;font-weight:700;text-align:center}
+    .calendar-empty{min-height:34px}
+    .slicer-row.calendar-days .slicer-button{min-width:0;width:100%;border:1px solid #cbd5da;border-radius:4px}
+    .tab-panel[hidden]{display:none}
+    .tab-panel{min-height:260px}
+    .sube-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:14px}
+    .sube-summary-card{min-width:0;min-height:0;padding:16px;border:1px solid #d5dce2;border-top:0;border-radius:8px;background:#f6f8fa;box-shadow:0 7px 18px #20384912}
+    .sube-summary-card h3{margin:0;color:var(--navy);font-size:14px;font-weight:800}
+    .summary-card-total{display:flex;align-items:baseline;gap:6px;margin:4px 0 14px;color:var(--navy)}
+    .summary-card-total strong{font-size:25px;line-height:1}
+    .summary-card-total span{color:var(--muted);font-size:11px;font-weight:700}
+    .periodic-kpi-subline{display:flex;justify-content:space-between;gap:8px;margin:-5px 0 10px;padding-top:8px;border-top:1px solid #dfe5e9;color:#64747d;font-size:10px}
+    .periodic-kpi-subline strong{color:var(--navy);font-size:11px}
+    .periodic-kpi-subline.group-count{font-size:12px}
+    .periodic-kpi-subline.group-count strong{font-size:18px;font-weight:800}
+    .periodic-kpi-details{border-top:1px solid #dfe5e9;padding-top:8px}
+    .periodic-kpi-details summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:32px;padding:6px 9px;border:1px solid #d5dce2;border-radius:6px;color:var(--navy);background:#fff;cursor:pointer;font-size:10px;font-weight:800;list-style:none;transition:border-color .15s ease,background .15s ease}
+    .periodic-kpi-details summary::-webkit-details-marker{display:none}
+    .periodic-kpi-details summary:hover,.periodic-kpi-details[open] summary{border-color:var(--red);background:#fff8f8}
+    .periodic-kpi-details summary:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+    .periodic-kpi-details summary::after{content:"＋";display:grid;place-items:center;flex:0 0 20px;width:20px;height:20px;border-radius:50%;color:#fff;background:var(--red);font-size:12px}
+    .periodic-kpi-details[open] summary::after{content:"−"}
+    .periodic-kpi-breakdown{display:grid;gap:4px;margin-top:8px}
+    .periodic-kpi-denomination{display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px 8px;padding:6px 7px;border-radius:5px;color:#40535d;background:#fff;font-size:10px}
+    .periodic-kpi-denomination:nth-child(even){background:#edf2f5}
+    .periodic-kpi-denomination strong{color:var(--navy);font-variant-numeric:tabular-nums}
+    .periodic-kpi-denomination small{grid-column:1/-1;color:#697780;font-size:9px;text-align:right}
+    .periodic-kpi-empty{padding:7px;color:var(--muted);font-size:10px}
+    .sube-detail-card{grid-column:1/-1;min-height:190px;padding:18px;border:1px solid #d5dce2;border-top:0;border-radius:8px;background:#f6f8fa;box-shadow:0 7px 18px #20384912}
+    .sube-detail-card h3{margin:0;color:var(--navy);font-size:14px;font-weight:800}
+    .sube-detail-placeholder{min-height:120px;display:grid;place-items:center;margin-top:12px;padding:20px;border:1px dashed #cbd5da;border-radius:7px;color:var(--muted);background:#fff;text-align:center;font-size:12px}
+    .sube-data-status{margin:10px 0;color:var(--muted);font-size:12px}
+    .sube-data-status.error{color:#a42a38}
+    .sube-data-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:12px 0;color:var(--navy);font-size:12px}
+    .sube-data-filter-group{display:grid;align-content:start;gap:5px;min-width:0}
+    .sube-data-filters label{font-weight:700}
+    .sube-data-filter-select{position:relative;min-width:0}
+    .sube-multi-select-native{display:none}
+    .sube-multi-select-trigger{display:flex;align-items:center;justify-content:space-between;width:100%;min-width:0;height:40px;padding:8px 12px;border:1px solid #cbd5da;border-radius:7px;color:var(--navy);background:#fff;box-shadow:0 1px 2px #2038490a;cursor:pointer;font:12px "Open Sans",Arial,sans-serif;text-align:left;transition:border-color .15s ease,box-shadow .15s ease}
+    .sube-multi-select-trigger:hover:not(:disabled){border-color:#9bafb9;box-shadow:0 0 0 2px #20384912}
+    .sube-multi-select-trigger:focus-visible{outline:2px solid #718894;outline-offset:1px}
+    .sube-multi-select-trigger:disabled{color:#64737b;background:#e7ecef;cursor:not-allowed}
+    .sube-multi-select-value{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .sube-multi-select-chevron{flex:0 0 auto;width:7px;height:7px;margin-left:8px;border-right:1.5px solid #536872;border-bottom:1.5px solid #536872;transform:rotate(45deg) translateY(-2px)}
+    .sube-multi-select-menu{position:fixed;z-index:11050;display:flex;flex-direction:column;gap:7px;max-height:280px;padding:8px;border:1px solid #cbd5da;border-radius:8px;background:#fff;box-shadow:0 12px 30px #2038492b}
+    .sube-multi-select-menu[hidden]{display:none}
+    .sube-multi-select-search{flex:0 0 auto;width:100%;height:34px;padding:5px 9px;border:1px solid #d6dfe3;border-radius:5px;color:#344955;font:12px "Open Sans",Arial,sans-serif}
+    .sube-multi-select-search:focus-visible{outline:2px solid #718894;outline-offset:1px}
+    .sube-multi-select-clear{flex:0 0 auto;padding:5px 8px;border:0;border-radius:4px;color:#52636d;background:#f3f6f7;cursor:pointer;font:600 11px "Open Sans",Arial,sans-serif;text-align:left}
+    .sube-multi-select-clear:hover:not(:disabled){color:var(--navy);background:#e8eef1}
+    .sube-multi-select-clear:disabled{color:#98a3a9;cursor:not-allowed}
+    .sube-multi-select-options{min-height:0;overflow-y:auto}
+    .sube-multi-select-option{display:flex;align-items:center;gap:8px;width:100%;padding:7px 8px;border:0;border-radius:4px;color:#344955;background:#fff;cursor:pointer;font:12px "Open Sans",Arial,sans-serif;text-align:left}
+    .sube-multi-select-option[hidden],.sube-multi-select-empty[hidden]{display:none}
+    .sube-multi-select-option:hover,.sube-multi-select-option[aria-selected="true"]{color:#243b47;background:#e8eef1}
+    .sube-multi-select-option:focus-visible{outline:2px solid #718894;outline-offset:-2px}
+    .sube-multi-select-check{display:grid;flex:0 0 16px;width:16px;height:16px;place-items:center;border:1px solid #aebdc5;border-radius:4px;color:#fff;background:#fff;font-size:11px;line-height:1}
+    .sube-multi-select-option[aria-selected="true"] .sube-multi-select-check{border-color:var(--red);color:#fff;background:var(--red)}
+    .sube-multi-select-option[aria-selected="true"] .sube-multi-select-check::after{content:"✓"}
+    .sube-multi-select-empty{padding:9px;color:var(--muted);font-size:11px}
+    .sube-data-filter-hint{color:var(--muted);font-size:11px}
+    .sube-data-table-wrap{max-height:60vh;min-height:160px;margin-top:12px;overflow:auto;border:1px solid #dce2e6;border-radius:8px;background:#fff}
+    .sube-data-table{width:100%;border-collapse:collapse;font-size:12px}
+    .sube-data-table th,.sube-data-table td{padding:8px 10px;border:1px solid #dce2e6;text-align:left;vertical-align:top;white-space:nowrap}
+    .sube-data-table th{position:sticky;top:0;z-index:1;color:#fff;background:#667585;border-color:#fff;font-weight:700}
+    .sube-data-table tbody tr:nth-child(even) td{background:#f7f9fb}
+    .sube-data-table tbody tr:hover td{background:#edf3f7}
+    .sube-data-table .empty-cell{padding:18px;color:var(--muted);text-align:center;white-space:normal}
+    .movement-group-number{display:flex;align-items:center;gap:7px}
+    .movement-group-number input{width:120px;min-height:30px;padding:5px 7px;border:1px solid #aebdca;border-radius:5px;color:var(--navy);font:12px "Open Sans",Arial,sans-serif}
+    .movement-group-number-hint{color:var(--muted);font-size:10px;font-weight:600}
+    .movement-group-number button{min-height:28px;padding:4px 8px;border:1px solid #cbd5da;border-radius:5px;color:var(--navy);background:#fff;cursor:pointer;font:700 10px "Open Sans",Arial,sans-serif}
+    .movement-group-number button:hover:not(:disabled){border-color:var(--red);color:var(--red)}
+    .movement-group-number button:disabled{opacity:.55;cursor:wait}
+    .periodic-movement-card{margin-top:14px;padding:18px;border:1px solid #d5dce2;border-radius:10px;background:linear-gradient(145deg,#fff,#f8fafb);box-shadow:0 8px 22px #2038490d}
+    .periodic-movement-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:14px}
+    .periodic-movement-heading h3{margin:0;color:var(--navy);font-size:16px;font-weight:800}
+    .periodic-movement-heading p{margin:4px 0 0;color:var(--muted);font-size:11px}
+    .periodic-movement-categories,.periodic-movement-units{display:flex;gap:7px;overflow-x:auto;padding:3px 2px 8px;scrollbar-width:thin}
+    .periodic-movement-category,.periodic-movement-unit{flex:0 0 auto;min-height:36px;padding:7px 12px;border:1px solid #d4dee3;border-radius:8px;color:#40535d;background:#fff;cursor:pointer;font:700 11px "Open Sans",Arial,sans-serif;transition:background .15s,border-color .15s,color .15s,box-shadow .15s}
+    .periodic-movement-category:hover,.periodic-movement-unit:hover{border-color:#9eb4bf;color:var(--navy);background:#f3f7f8}
+    .periodic-movement-category[aria-selected=true]{border-color:var(--navy);color:#fff;background:var(--navy);box-shadow:0 3px 9px #20384924}
+    .periodic-movement-unit[aria-selected=true]{border-color:var(--red);color:#fff;background:var(--red);box-shadow:0 3px 9px #d5003224}
+    .periodic-movement-category:focus-visible,.periodic-movement-unit:focus-visible,.periodic-movement-view-button:focus-visible{outline:2px solid #718894;outline-offset:2px}
+    .periodic-movement-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 10px}
+    .periodic-movement-search{width:min(280px,100%);min-height:36px;padding:7px 10px;border:1px solid #cbd6dc;border-radius:7px;color:var(--navy);background:#fff;font:12px "Open Sans",Arial,sans-serif}
+    .periodic-movement-search:focus{border-color:var(--red);outline:2px solid #d5003224}
+    .periodic-movement-view{display:flex;flex:0 0 auto;gap:4px;padding:3px;border:1px solid #dce2e6;border-radius:9px;background:#f1f4f6}
+    .periodic-movement-view-button{min-height:30px;padding:5px 10px;border:0;border-radius:6px;color:#53656f;background:transparent;cursor:pointer;font:700 10px "Open Sans",Arial,sans-serif}
+    .periodic-movement-view-button[aria-pressed=true]{color:#fff;background:var(--red);box-shadow:0 2px 5px #d5003226}
+    .periodic-movement-status{min-height:20px;margin:6px 0 10px;color:var(--muted);font-size:11px}
+    .periodic-movement-status.error{color:#a42a38}
+    .periodic-movement-table-wrap{max-height:58vh;overflow:auto;border:1px solid #dce2e6;border-radius:9px;background:#fff}
+    .periodic-movement-table{width:100%;min-width:760px;border-collapse:separate;border-spacing:0;font-size:11px}
+    .periodic-movement-table th,.periodic-movement-table td{padding:9px 10px;border-right:1px solid #e8edef;border-bottom:1px solid #e8edef;text-align:left;white-space:nowrap}
+    .periodic-movement-table th{position:sticky;top:0;z-index:1;color:#fff;background:var(--navy);font-size:10px;font-weight:800;letter-spacing:.025em}
+    .periodic-movement-table th.incoming-heading{background:#315b79}
+    .periodic-movement-table th.outgoing-heading{background:var(--red)}
+    .periodic-movement-table tbody tr:nth-child(even) td{background:#f7f9fb}
+    .periodic-movement-table tbody tr:hover td{background:#eef4f6}
+    .periodic-movement-table tbody tr[data-group-date]{cursor:pointer}
+    .periodic-movement-table tbody tr[data-group-date]:focus-visible{outline:2px solid var(--red);outline-offset:-2px}
+    .periodic-movement-table td.amount-cell{font-weight:800;font-variant-numeric:tabular-nums;text-align:right}
+    .periodic-movement-table td.empty-cell{padding:20px;color:var(--muted);text-align:center;white-space:normal}
+    body.periodic-drawer-open{overflow:hidden}
+    .periodic-group-drawer[hidden]{display:none}
+    .periodic-group-drawer{position:fixed;inset:0;z-index:12000;display:flex;justify-content:flex-end}
+    .periodic-group-drawer-backdrop{position:absolute;inset:0;border:0;background:#142b3b66;cursor:pointer}
+    .periodic-group-drawer-panel{position:relative;display:flex;flex-direction:column;width:min(480px,100vw);height:100%;padding:16px;background:#f7f9fa;box-shadow:-16px 0 42px #2038492b;animation:periodic-drawer-in .22s ease-out}
+    @keyframes periodic-drawer-in{from{transform:translateX(100%)}to{transform:translateX(0)}}
+    .periodic-group-drawer-header{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding-bottom:10px;border-bottom:1px solid #dce3e7}
+    .periodic-group-drawer-eyebrow{margin:0 0 3px;color:var(--red);font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+    .periodic-group-drawer-header h3{margin:0;color:var(--navy);font-size:16px;font-weight:800}
+    .periodic-group-drawer-subtitle{margin:4px 0 0;color:var(--muted);font-size:10px}
+    .periodic-group-drawer-close{display:grid;flex:0 0 30px;width:30px;height:30px;place-items:center;border:1px solid #d7e0e5;border-radius:7px;color:var(--navy);background:#fff;cursor:pointer;font-size:18px}
+    .periodic-group-drawer-close:hover{border-color:var(--red);color:var(--red)}
+    .periodic-group-drawer-content{min-height:0;overflow-y:auto;padding:12px 0 4px}
+    .periodic-group-drawer-note{margin:0 0 8px;color:var(--muted);font-size:10px}
+    .periodic-group-detail{margin-bottom:10px;padding:10px;border:1px solid #dce3e7;border-radius:8px;background:#fff;box-shadow:0 2px 8px #2038490b}
+    .periodic-group-detail h4{margin:0 0 8px;color:var(--navy);font-size:12px;font-weight:800}
+    .periodic-group-detail-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:8px}
+    .periodic-group-detail-meta div{min-width:0;padding:6px;border-radius:5px;background:#f3f6f7}
+    .periodic-group-detail-meta span,.periodic-group-detail-meta strong{display:block;overflow-wrap:anywhere}
+    .periodic-group-detail-meta span{margin-bottom:2px;color:var(--muted);font-size:9px;font-weight:700}
+    .periodic-group-detail-meta strong{color:var(--navy);font-size:10px}
+    .periodic-group-detail-breakdown{display:grid;gap:7px}
+    .periodic-group-detail-denomination{display:grid;grid-template-columns:1fr auto;gap:2px 6px;padding:6px;border-radius:5px;background:#f3f6f7;font-size:10px}
+    .periodic-group-detail-denomination strong{color:var(--navy);text-align:right}
+    .periodic-group-detail-denomination small{grid-column:1/-1;color:var(--muted);font-size:9px;text-align:right}
+    .periodic-group-detail-total{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:3px;padding:8px 6px 2px;border-top:2px solid #aebdc5;color:var(--navy);font-size:10px;font-weight:800}
+    .periodic-group-detail-total strong{font-size:11px;font-variant-numeric:tabular-nums}
+    .periodic-group-drawer-empty{padding:10px;border:1px dashed #cbd5da;border-radius:7px;color:var(--muted);background:#fff;font-size:11px}
+    .group-details-accordion{margin:10px 0 12px;overflow:hidden;border:1px solid #d5dce2;border-radius:10px;background:linear-gradient(145deg,#fff,#f8fafb);box-shadow:0 7px 18px #20384912;transition:border-color .15s ease,box-shadow .15s ease}
+    .group-details-accordion:hover,.group-details-accordion[open]{border-color:#b9c8d0;box-shadow:0 9px 22px #20384917}
+    .group-details-accordion>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px;padding:11px 14px;color:var(--navy);background:linear-gradient(135deg,#f6f8fa,#eef3f6);cursor:pointer;list-style:none;transition:background .15s ease}
+    .group-details-accordion>summary::-webkit-details-marker{display:none}
+    .group-details-accordion>summary:hover,.group-details-accordion[open]>summary{background:linear-gradient(135deg,#eef3f6,#e8eef2)}
+    .group-details-accordion>summary:focus-visible{outline:2px solid var(--red);outline-offset:-2px}
+    .group-details-accordion>summary::after{content:"";flex:0 0 9px;width:9px;height:9px;margin:0 3px 4px 0;border-right:2px solid #607582;border-bottom:2px solid #607582;transform:rotate(45deg);transition:transform .18s ease,border-color .18s ease}
+    .group-details-accordion[open]>summary::after{margin-bottom:-4px;border-color:var(--red);transform:rotate(225deg)}
+    .group-details-accordion-label{display:grid;gap:3px}
+    .group-details-accordion-label strong{font-size:12px;font-weight:800;letter-spacing:.01em}
+    .group-details-accordion-label small{color:#697780;font-size:10px}
+    .group-details-accordion-content{padding:12px 14px 14px;border-top:1px solid #e3e9ec;background:linear-gradient(180deg,#fff,#fbfcfd)}
+    .group-details-accordion-content .group-details-section{margin:0 0 10px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+    .group-details-accordion-content .group-details-section:last-child{margin-bottom:0}
+    .group-details-accordion-content .group-details-section+.group-details-section{padding-top:11px;border-top:1px solid #e5eaed}
+    .group-details-accordion-content .group-details-section h4{margin:0 0 7px;color:var(--navy);font-size:11px;font-weight:800}
+    .group-details-section{margin-bottom:8px;padding:10px;border:1px solid #dce3e7;border-radius:8px;background:#fff}
+    .group-details-section-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+    .group-details-section-heading h4{margin:0;color:var(--navy);font-size:12px;font-weight:800}
+    .group-details-help{margin:0 0 6px;color:var(--muted);font-size:9px}
+    .group-details-entry-list{display:grid;gap:5px}
+    .group-details-entry{display:grid;grid-template-columns:minmax(75px,.85fr) minmax(100px,1.3fr) minmax(80px,.9fr) auto;gap:5px;align-items:center}
+    .group-details-entry.transport{grid-template-columns:minmax(95px,1fr) minmax(100px,1.3fr) minmax(80px,.9fr) auto}
+    .group-details-entry input,.group-details-entry select{width:100%;min-width:0;height:31px;padding:4px 6px;border:1px solid #cbd5da;border-radius:5px;color:var(--navy);background:#fff;font:10px "Open Sans",Arial,sans-serif}
+    .group-details-entry button,.group-details-add,.group-details-save{min-height:29px;padding:5px 7px;border:1px solid #cbd5da;border-radius:5px;color:var(--navy);background:#fff;cursor:pointer;font:700 10px "Open Sans",Arial,sans-serif}
+    .group-details-entry button:hover,.group-details-add:hover{border-color:var(--red);color:var(--red)}
+    .group-details-add{margin-top:7px}
+    .group-details-readonly{display:flex;flex-wrap:wrap;gap:5px}
+    .group-details-readonly-item{padding:5px 7px;border-radius:5px;color:#40535d;background:#f1f5f7;font-size:10px}
+    .group-details-readonly-item strong{color:var(--navy)}
+    .group-details-copy-option{display:flex;align-items:flex-start;gap:7px;padding:8px;border:1px solid #dce3e7;border-radius:7px;color:#40535d;background:#f7f9fa;font-size:10px;cursor:pointer}
+    .group-details-copy-option input{flex:0 0 auto;margin:2px 0 0;accent-color:var(--red)}
+    .group-details-copy-option strong{display:block;margin-bottom:3px;color:var(--navy)}
+    .group-details-copy-option small{display:block;color:var(--muted);font-size:9px;line-height:1.4}
+    .group-details-save{border-color:var(--red);color:#fff;background:var(--red)}
+    .group-details-save:hover{filter:brightness(.93)}
+    .group-details-save:disabled,.group-details-entry button:disabled{opacity:.55;cursor:wait}
+    .group-details-status{min-height:16px;margin:6px 0;color:var(--muted);font-size:10px}
+    .group-details-status.error{color:#a42a38}
+    @media(max-width:640px){.group-details-entry,.group-details-entry.transport{grid-template-columns:1fr 1fr}.group-details-entry button{justify-self:start}}
+    .periodic-movement-table th:last-child,.periodic-movement-table td:last-child{border-right:0}
+    .periodic-movement-count{display:inline-flex;min-width:20px;justify-content:center;margin-left:5px;padding:1px 5px;border-radius:10px;color:#53656f;background:#eef2f4;font-size:9px}
+    .periodic-movement-category[aria-selected=true] .periodic-movement-count{color:#203849;background:#fff}
+    .periodic-movement-unit[aria-selected=true] .periodic-movement-count{color:var(--red);background:#fff}
+    @media(max-width:700px){.periodic-movement-card{padding:12px}.periodic-movement-heading{flex-direction:column}.periodic-movement-controls{align-items:stretch;flex-direction:column}.periodic-movement-search{width:100%}.periodic-movement-view{align-self:flex-start}}
+    .sube-data-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
+    .sube-data-page-info{color:var(--muted);font-size:11px}
+    .sube-data-page-buttons{display:flex;gap:7px}
+    .sube-data-page-button{padding:6px 11px;border:1px solid #aebdca;border-radius:5px;color:var(--navy);background:#fff;cursor:pointer;font:700 11px "Open Sans",Arial,sans-serif}
+    .sube-data-page-button:hover:not(:disabled){border-color:var(--red);color:var(--red)}
+    .sube-data-page-button:disabled{opacity:.5;cursor:not-allowed}
+    @media(max-width:1100px){.sube-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:700px){.sube-summary{grid-template-columns:1fr}}
+    @media(max-width:900px){.report-toolbar{align-items:flex-start;flex-wrap:wrap}.report-actions{flex-wrap:wrap}}
+    @media(max-width:700px){.panel-header{align-items:flex-start;flex-direction:column;gap:10px}.panel-header-total{width:100%;min-width:0;text-align:left}.report-toolbar .date-range-fields{gap:6px}.report-toolbar .date-range label,.report-toolbar .date-range-target{width:calc((100vw - 80px)/2)}.summary{flex-wrap:wrap;white-space:normal}}
+  </style>
+</head>
+<body>
+  <main>
+    <section class="panel">
+      <div class="panel-header">
+        <strong>Şube Grup</strong>
+        <span class="panel-header-total">
+          <span class="panel-header-total-label">Seçili Dönem</span>
+          <strong class="panel-header-total-value" id="headerRange"></strong>
+          <span class="panel-header-total-unit">Dönem aralığı</span>
+        </span>
+      </div>
+      <div class="date-card">
+        <div class="filter-layout">
+          <div class="slicer date-slicers" data-date-slicers>
+            <div class="slicer-group">
+              <div class="slicer-label">Yıl</div>
+              <div class="slicer-row" id="yearSlicer"></div>
+            </div>
+            <div class="slicer-group">
+              <div id="dayMonthLabel" class="slicer-label">Ay</div>
+              <div class="slicer-row" id="dayMonthSlicer"></div>
+            </div>
+            <div class="slicer-group">
+              <div id="optionLabel" class="slicer-label">Gün</div>
+              <div class="slicer-row" id="optionSlicer"></div>
+            </div>
+          </div>
+        </div>
+        <div id="message" class="empty" aria-live="polite" hidden></div>
+      </div>
+      <div class="report-card">
+        <div class="report-tabs" role="tablist" aria-label="Şube Grup bölümleri">
+          <button class="report-tab" id="tab-periodic" type="button" role="tab" aria-selected="true" data-page-tab="periodic">Dönemsel Gerçekleşmeler</button>
+          <button class="report-tab" id="tab-officers" type="button" role="tab" aria-selected="false" data-page-tab="officers">Grup Görevlileri</button>
+          <button class="report-tab" id="tab-analytics" type="button" role="tab" aria-selected="false" data-page-tab="analytics">Grup Analizleri</button>
+          <button class="report-tab" id="tab-movements" type="button" role="tab" aria-selected="false" data-page-tab="movements">Grup Hareketleri</button>
+        </div>
+        <div class="report-card-body">
+          <div class="report-toolbar">
+            <aside class="date-range" data-date-picker aria-label="Seçilen tarih aralığı">
+              <h2>Seçilen tarih aralığı</h2>
+              <div class="date-range-fields">
+                <label><button id="startDate" class="date-range-target" data-date-start type="button"></button></label>
+                <label><button id="endDate" class="date-range-target" data-date-end type="button"></button></label>
+              </div>
+            </aside>
+            <div class="summary"><span>Seçili bölüm: <strong id="activeTabLabel"></strong></span></div>
+            <div class="report-actions" aria-label="Sayfa işlemleri">
+              <button class="report-action primary" id="showNotice" type="button">Bildirim Merkezi</button>
+            </div>
+          </div>
+          <section class="tab-panel" id="panel-periodic" role="tabpanel" aria-labelledby="tab-periodic">
+            <div class="sube-summary">
+              <section class="sube-summary-card">
+                <h3>Gelen Tutar</h3>
+                <div class="summary-card-total"><strong id="periodicIncomingAmount">—</strong><span>TRY</span></div>
+                <div class="periodic-kpi-subline group-count"><span>Grup sayısı</span><strong id="periodicIncomingGroupCount">—</strong></div>
+                <details class="periodic-kpi-details">
+                  <summary>Kupür tutar kırılımını incele</summary>
+                  <div class="periodic-kpi-breakdown" id="periodicIncomingDenominationBreakdown"></div>
+                </details>
+              </section>
+              <section class="sube-summary-card">
+                <h3>Giden Tutar</h3>
+                <div class="summary-card-total"><strong id="periodicOutgoingAmount">—</strong><span>TRY</span></div>
+                <div class="periodic-kpi-subline group-count"><span>Grup sayısı</span><strong id="periodicOutgoingGroupCount">—</strong></div>
+                <details class="periodic-kpi-details">
+                  <summary>Kupür tutar kırılımını incele</summary>
+                  <div class="periodic-kpi-breakdown" id="periodicOutgoingDenominationBreakdown"></div>
+                </details>
+              </section>
+              <section class="sube-summary-card">
+                <h3>Gelen Paket</h3>
+                <div class="summary-card-total"><strong id="periodicIncomingPackageCount">—</strong><span>paket</span></div>
+                <div class="periodic-kpi-subline"><span>Hesaplama</span><strong>1.000 banknot / paket</strong></div>
+                <details class="periodic-kpi-details">
+                  <summary>Kupür paket kırılımını incele</summary>
+                  <div class="periodic-kpi-breakdown" id="periodicIncomingPackageBreakdown"></div>
+                </details>
+              </section>
+              <section class="sube-summary-card">
+                <h3>Giden Paket</h3>
+                <div class="summary-card-total"><strong id="periodicOutgoingPackageCount">—</strong><span>paket</span></div>
+                <div class="periodic-kpi-subline"><span>Hesaplama</span><strong>1.000 banknot / paket</strong></div>
+                <details class="periodic-kpi-details">
+                  <summary>Kupür paket kırılımını incele</summary>
+                  <div class="periodic-kpi-breakdown" id="periodicOutgoingPackageBreakdown"></div>
+                </details>
+              </section>
+            </div>
+            <section class="periodic-movement-card" aria-labelledby="periodicMovementTitle">
+              <div class="periodic-movement-heading">
+                <div>
+                  <h3 id="periodicMovementTitle">Dönemsel Grup Gerçekleşmeleri</h3>
+                  <p>Kartlar seçili tarih aralığı, liste filtreleri ve aktif sınıf/bağlı birime göre güncellenir.</p>
+                </div>
+              </div>
+              <div class="periodic-movement-categories" id="periodicMovementCategories" role="tablist" aria-label="Karşı taraf sınıfı"></div>
+              <div class="periodic-movement-units" id="periodicMovementUnits" role="tablist" aria-label="Bağlı birim"></div>
+              <div class="periodic-movement-controls">
+                <input class="periodic-movement-search" id="periodicMovementSearch" type="search" placeholder="Birimlerde ara…" aria-label="Bağlı birimlerde ara">
+                <div class="periodic-movement-view" role="group" aria-label="Gelen ve giden görünümü">
+                  <button class="periodic-movement-view-button" type="button" data-periodic-view="paired" aria-pressed="true">Yan yana</button>
+                  <button class="periodic-movement-view-button" type="button" data-periodic-view="separate" aria-pressed="false">Ayrı listeler</button>
+                </div>
+              </div>
+              <p class="periodic-movement-status" id="periodicMovementStatus" role="status" aria-live="polite">Grup hareketleri yükleniyor…</p>
+              <div class="periodic-movement-table-wrap" id="periodicMovementTablePanel" role="tabpanel" aria-labelledby="periodic-category-banknote" tabindex="0">
+                <table class="periodic-movement-table" id="periodicMovementTable">
+                  <thead></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+              <div class="periodic-group-drawer" id="periodicGroupDrawer" hidden>
+                <button class="periodic-group-drawer-backdrop" id="periodicGroupDrawerBackdrop" type="button" aria-label="Grup detayını kapat"></button>
+                <aside class="periodic-group-drawer-panel" id="periodicGroupDrawerPanel" role="dialog" aria-modal="true" aria-labelledby="periodicGroupDrawerTitle" tabindex="-1">
+                  <div class="periodic-group-drawer-header">
+                    <div>
+                      <p class="periodic-group-drawer-eyebrow">Dönemsel hareket</p>
+                      <h3 id="periodicGroupDrawerTitle">Grup detayları</h3>
+                      <p class="periodic-group-drawer-subtitle" id="periodicGroupDrawerSubtitle"></p>
+                    </div>
+                    <button class="periodic-group-drawer-close" id="periodicGroupDrawerClose" type="button" aria-label="Detay panelini kapat">×</button>
+                  </div>
+                  <div class="periodic-group-drawer-content" id="periodicGroupDrawerContent"></div>
+                </aside>
+              </div>
+            </section>
+          </section>
+          <section class="tab-panel" id="panel-officers" role="tabpanel" aria-labelledby="tab-officers" hidden>
+            <div class="sube-summary">
+              <section class="sube-summary-card"><h3>Grup Görevlisi</h3><div class="summary-card-total"><strong>—</strong><span>kişi</span></div></section>
+              <section class="sube-summary-card"><h3>Aktif Görev</h3><div class="summary-card-total"><strong>—</strong><span>kayıt</span></div></section>
+              <section class="sube-summary-card"><h3>Görev Dağılımı</h3><div class="summary-card-total"><strong>—</strong><span>kayıt</span></div></section>
+              <section class="sube-summary-card"><h3>Dönem</h3><div class="summary-card-total"><strong>—</strong><span>tarih aralığı</span></div></section>
+            </div>
+            <section class="sube-detail-card"><h3>Grup Görevlileri Listesi</h3><div class="sube-detail-placeholder">Grup görevlilerine ait bilgiler bu alanda görüntülenecektir.</div></section>
+          </section>
+          <section class="tab-panel" id="panel-analytics" role="tabpanel" aria-labelledby="tab-analytics" hidden>
+            <div class="sube-summary">
+              <section class="sube-summary-card"><h3>Gerçekleşme Analizi</h3><div class="summary-card-total"><strong>—</strong><span>analiz</span></div></section>
+              <section class="sube-summary-card"><h3>Görevli Analizi</h3><div class="summary-card-total"><strong>—</strong><span>analiz</span></div></section>
+              <section class="sube-summary-card"><h3>Dönem Karşılaştırması</h3><div class="summary-card-total"><strong>—</strong><span>dönem</span></div></section>
+              <section class="sube-summary-card"><h3>Genel Görünüm</h3><div class="summary-card-total"><strong>—</strong><span>analiz</span></div></section>
+            </div>
+            <section class="sube-detail-card"><h3>Grup Analizleri</h3><div class="sube-detail-placeholder">Seçilen döneme ait grup analizleri bu alanda görüntülenecektir.</div></section>
+          </section>
+          <section class="tab-panel" id="panel-movements" role="tabpanel" aria-labelledby="tab-movements" hidden>
+            <div class="sube-summary">
+              <section class="sube-summary-card"><h3>Grup Sayısı</h3><div class="summary-card-total"><strong id="movementRowCount">—</strong><span>grup</span></div></section>
+              <section class="sube-summary-card"><h3>Kupür Satırı</h3><div class="summary-card-total"><strong id="movementRecordCount">—</strong><span>satır</span></div></section>
+              <section class="sube-summary-card"><h3>İlk Veri Tarihi</h3><div class="summary-card-total"><strong id="movementStartDate">—</strong><span>tarih</span></div></section>
+              <section class="sube-summary-card"><h3>Son Veri Tarihi</h3><div class="summary-card-total"><strong id="movementEndDate">—</strong><span>tarih</span></div></section>
+            </div>
+            <section class="sube-detail-card">
+              <h3>Tekilleştirilmiş Grup Hareketleri</h3>
+              <div class="sube-data-filters">
+                <div class="sube-data-filter-group">
+                  <label id="movementLocationTypeFilterLabel" for="movementLocationTypeFilter-trigger">Kaynak / Hedef Lokasyon Türü</label>
+                  <div class="sube-data-filter-select">
+                    <select class="sube-multi-select-native" id="movementLocationTypeFilter" multiple></select>
+                  </div>
+                  <span class="sube-data-filter-hint">Seçilen tür kaynak veya hedef lokasyonda aranır.</span>
+                </div>
+                <div class="sube-data-filter-group">
+                  <label id="movementSourceUnitFilterLabel" for="movementSourceUnitFilter-trigger">Kaynak Bağlı Birim</label>
+                  <div class="sube-data-filter-select">
+                    <select class="sube-multi-select-native" id="movementSourceUnitFilter" multiple></select>
+                  </div>
+                </div>
+                <div class="sube-data-filter-group">
+                  <label id="movementTargetLocationFilterLabel" for="movementTargetLocationFilter-trigger">Hedef Lokasyon</label>
+                  <div class="sube-data-filter-select">
+                    <select class="sube-multi-select-native" id="movementTargetLocationFilter" multiple></select>
+                  </div>
+                </div>
+                <div class="sube-data-filter-group">
+                  <label id="movementTargetTypeFilterLabel" for="movementTargetTypeFilter-trigger">Hedef Lokasyon Türü</label>
+                  <div class="sube-data-filter-select">
+                    <select class="sube-multi-select-native" id="movementTargetTypeFilter" multiple></select>
+                  </div>
+                </div>
+                <div class="sube-data-filter-group">
+                  <label id="movementTargetUnitFilterLabel" for="movementTargetUnitFilter-trigger">Hedef Bağlı Birim</label>
+                  <div class="sube-data-filter-select">
+                    <select class="sube-multi-select-native" id="movementTargetUnitFilter" multiple></select>
+                  </div>
+                </div>
+              </div>
+              <p class="sube-data-status" id="movementDataStatus" role="status" aria-live="polite">Veriler yükleniyor…</p>
+              <div class="sube-data-table-wrap">
+                <table class="sube-data-table" id="movementTable">
+                  <thead></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+              <div class="sube-data-controls">
+                <span class="sube-data-page-info" id="movementPageInfo"></span>
+                <div class="sube-data-page-buttons">
+                  <button class="sube-data-page-button" id="movementPrevious" type="button" disabled>Önceki</button>
+                  <button class="sube-data-page-button" id="movementNext" type="button" disabled>Sonraki</button>
+                </div>
+              </div>
+            </section>
+            <div class="periodic-group-drawer" id="movementGroupDetailsDrawer" hidden>
+              <button class="periodic-group-drawer-backdrop" id="movementGroupDetailsBackdrop" type="button" aria-label="Grup detaylarını kapat"></button>
+              <aside class="periodic-group-drawer-panel" id="movementGroupDetailsPanel" role="dialog" aria-modal="true" aria-labelledby="movementGroupDetailsTitle" tabindex="-1">
+                <div class="periodic-group-drawer-header">
+                  <div>
+                    <p class="periodic-group-drawer-eyebrow">Yönetim · Grup kaydı</p>
+                    <h3 id="movementGroupDetailsTitle">Grup detayları</h3>
+                    <p class="periodic-group-drawer-subtitle" id="movementGroupDetailsSubtitle"></p>
+                  </div>
+                  <button class="periodic-group-drawer-close" id="movementGroupDetailsClose" type="button" aria-label="Grup detaylarını kapat">×</button>
+                </div>
+                <div class="periodic-group-drawer-content" id="movementGroupDetailsContent"></div>
+              </aside>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script src="./shared-date-picker.js"></script>
+  <script>
+    (() => {
+      const tabNames = {
+        periodic: 'Dönemsel Gerçekleşmeler',
+        officers: 'Grup Görevlileri',
+        analytics: 'Grup Analizleri',
+        movements: 'Grup Hareketleri',
+      };
+      const datePicker = document.querySelector('[data-date-picker]');
+      const startButton = datePicker.querySelector('[data-date-start]');
+      const endButton = datePicker.querySelector('[data-date-end]');
+      const headerRange = document.getElementById('headerRange');
+      const activeTabLabel = document.getElementById('activeTabLabel');
+      const yearSlicer = document.getElementById('yearSlicer');
+      const monthSlicer = document.getElementById('dayMonthSlicer');
+      const daySlicer = document.getElementById('optionSlicer');
+      const movementTable = document.getElementById('movementTable');
+      const movementStatus = document.getElementById('movementDataStatus');
+      const movementPageInfo = document.getElementById('movementPageInfo');
+      const movementPrevious = document.getElementById('movementPrevious');
+      const movementNext = document.getElementById('movementNext');
+      const movementLocationTypeFilter = document.getElementById('movementLocationTypeFilter');
+      const periodicMovementCategoriesElement = document.getElementById('periodicMovementCategories');
+      const periodicMovementUnitsElement = document.getElementById('periodicMovementUnits');
+      const periodicMovementSearch = document.getElementById('periodicMovementSearch');
+      const periodicMovementStatus = document.getElementById('periodicMovementStatus');
+      const periodicMovementTablePanel = document.getElementById('periodicMovementTablePanel');
+      const periodicMovementTable = document.getElementById('periodicMovementTable');
+      const periodicGroupDrawer = document.getElementById('periodicGroupDrawer');
+      const periodicGroupDrawerClose = document.getElementById('periodicGroupDrawerClose');
+      const periodicGroupDrawerBackdrop = document.getElementById('periodicGroupDrawerBackdrop');
+      const periodicGroupDrawerSubtitle = document.getElementById('periodicGroupDrawerSubtitle');
+      const periodicGroupDrawerContent = document.getElementById('periodicGroupDrawerContent');
+      const movementGroupDetailsDrawer = document.getElementById('movementGroupDetailsDrawer');
+      const movementGroupDetailsClose = document.getElementById('movementGroupDetailsClose');
+      const movementGroupDetailsBackdrop = document.getElementById('movementGroupDetailsBackdrop');
+      const movementGroupDetailsTitle = document.getElementById('movementGroupDetailsTitle');
+      const movementGroupDetailsSubtitle = document.getElementById('movementGroupDetailsSubtitle');
+      const movementGroupDetailsContent = document.getElementById('movementGroupDetailsContent');
+      const periodicIncomingBreakdown = document.getElementById('periodicIncomingDenominationBreakdown');
+      const periodicOutgoingBreakdown = document.getElementById('periodicOutgoingDenominationBreakdown');
+      const periodicIncomingPackageBreakdown = document.getElementById('periodicIncomingPackageBreakdown');
+      const periodicOutgoingPackageBreakdown = document.getElementById('periodicOutgoingPackageBreakdown');
+      const periodicMovementCategories = [
+        { id: 'banknote', label: 'Banknot Deposu', type: 'BANKNOT DEPOSU' },
+        { id: 'mony', label: 'MONY Depo', type: 'MONY DEPO' },
+        { id: 'ptt', label: 'PTT Konsinye Depo', type: 'PTT KONSINYE DEPO' },
+        { id: 'branch', label: 'Şube', type: 'ŞUBE' },
+        { id: 'kktc', label: 'KKTC', type: 'KKTC' },
+        { id: 'admin', label: 'İdare Merkezi', type: 'İDARE MERKEZİ' },
+        { id: 'cash-center', label: 'Vezne Merkezi', type: 'VEZNE MERKEZİ' },
+        { id: 'other', label: 'Diğer / Sınıflandırılmamış', type: null },
+      ];
+      const movementFilterDefinitions = [
+        {
+          key: 'locationType',
+          element: movementLocationTypeFilter,
+          fields: ['KAYNAK_LOKASYON_TUR', 'HEDEF_LOKASYON_TUR'],
+          allLabel: 'Tüm lokasyon türleri',
+        },
+        {
+          key: 'sourceUnit',
+          element: document.getElementById('movementSourceUnitFilter'),
+          fields: ['KAYNAK_LOKASYON_BAGLI_BIRIM'],
+          allLabel: 'Tüm kaynak birimleri',
+        },
+        {
+          key: 'targetLocation',
+          element: document.getElementById('movementTargetLocationFilter'),
+          fields: ['HEDEF_LOKASYON'],
+          allLabel: 'Tüm hedef lokasyonlar',
+        },
+        {
+          key: 'targetType',
+          element: document.getElementById('movementTargetTypeFilter'),
+          fields: ['HEDEF_LOKASYON_TUR'],
+          allLabel: 'Tüm hedef türleri',
+        },
+        {
+          key: 'targetUnit',
+          element: document.getElementById('movementTargetUnitFilter'),
+          fields: ['HEDEF_LOKASYON_BAGLI_BIRIM'],
+          allLabel: 'Tüm hedef birimleri',
+        },
+      ];
+      const numberFormat = new Intl.NumberFormat('tr-TR');
+      const currencyFormat = new Intl.NumberFormat('tr-TR', {
+        style: 'currency',
+        currency: 'TRY',
+        maximumFractionDigits: 2,
+      });
+      const packageFormat = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 3 });
+      const banknotesPerPackage = 1000;
+      const monthNames = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+      const today = new Date();
+      const isoToday = toIso(today);
+      let startDate = isoToday;
+      let endDate = isoToday;
+      let viewYear = today.getFullYear();
+      let viewMonth = today.getMonth();
+      let yearWindowStart = Math.max(2020, viewYear - 5);
+      let activeTab = 'periodic';
+      let movementLoadSequence = 0;
+      let movementPage = 1;
+      let movementDataRange = null;
+      let movementDataRangePromise = null;
+      let movementRowsCacheKey = '';
+      let movementRowsCache = null;
+      let activePeriodicCategory = periodicMovementCategories[0].id;
+      let activePeriodicUnit = '';
+      let periodicMovementView = 'paired';
+      let periodicMovementEntries = [];
+      let periodicGroupDrawerReturnFocus = null;
+      let periodicGroupDrawerLoadSequence = 0;
+      let movementGroupDetailsReturnFocus = null;
+      let movementGroupDetailsLoadSequence = 0;
+      let initialDataRangeApplied = false;
+      let userSelectedDateRange = false;
+      const pageTabs = [...document.querySelectorAll('[data-page-tab]')];
+
+      function pad(value) {
+        return String(value).padStart(2, '0');
+      }
+
+      function toIso(date) {
+        return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+      }
+
+      function fromIso(value) {
+        const [year, month, day] = value.split('-').map(Number);
+        return new Date(year, month - 1, day);
+      }
+
+      function formatDate(value) {
+        const [year, month, day] = value.split('-');
+        return `${day}.${month}.${year}`;
+      }
+
+      function setButtonDate(button, value) {
+        button.dataset.iso = value;
+        button.textContent = formatDate(value);
+        button.setAttribute('aria-label', `${button === startButton ? 'Başlangıç' : 'Bitiş'} ${formatDate(value)}`);
+      }
+
+      function updateRange() {
+        setButtonDate(startButton, startDate);
+        setButtonDate(endButton, endDate);
+        const range = startDate === endDate ? formatDate(startDate) : `${formatDate(startDate)} – ${formatDate(endDate)}`;
+        headerRange.textContent = range;
+      }
+
+      function setMetric(id, value) {
+        document.getElementById(id).textContent = value;
+      }
+
+      function normalizeLocationType(value) {
+        return String(value ?? '').trim().replace(/\s+/g, ' ').toLocaleLowerCase('tr-TR');
+      }
+
+      function getPeriodicMovementEntries(rows, businessDateHeader) {
+        const localUnit = normalizeLocationType('01400-ANKARA');
+        const entries = [];
+        rows.forEach((row) => {
+          const values = row.values || {};
+          const sourceUnit = String(values.KAYNAK_LOKASYON_BAGLI_BIRIM ?? '').trim();
+          const targetUnit = String(values.HEDEF_LOKASYON_BAGLI_BIRIM ?? '').trim();
+          const sourceIsLocal = normalizeLocationType(sourceUnit) === localUnit;
+          const targetIsLocal = normalizeLocationType(targetUnit) === localUnit;
+          if (sourceIsLocal === targetIsLocal) return;
+
+          const direction = targetIsLocal ? 'incoming' : 'outgoing';
+          const partnerUnit = targetIsLocal ? sourceUnit : targetUnit;
+          const partnerType = targetIsLocal
+            ? values.KAYNAK_LOKASYON_TUR
+            : values.HEDEF_LOKASYON_TUR;
+          const category = periodicMovementCategories.find((item) =>
+            item.type && normalizeLocationType(item.type) === normalizeLocationType(partnerType));
+          const date = values[businessDateHeader];
+          if (!partnerUnit || !date) return;
+
+          if (typeof row.totalAmount !== 'number' ||
+              typeof row.denominationRowCount !== 'number' ||
+              !Array.isArray(row.denominationBreakdown)) {
+            throw new Error('Sunucu kupür ayrıntılarını göndermiyor. Sunucuyu yeniden başlatıp sayfayı yenileyin.');
+          }
+          const totalAmount = Number(row.totalAmount);
+          const denominationRowCount = Number(row.denominationRowCount);
+          if (!Number.isFinite(totalAmount) || !Number.isFinite(denominationRowCount)) {
+            throw new Error('Grup hareketi tutarı veya kupür satırı sayısı geçersiz.');
+          }
+          const denominationBreakdown = row.denominationBreakdown.map((item) => {
+            const denomination = Number(item.denomination);
+            const quantity = Number(item.quantity);
+            const denominationAmount = Number(item.totalAmount);
+            if (!Number.isFinite(denomination) || !Number.isFinite(quantity) ||
+                !Number.isFinite(denominationAmount) || denomination <= 0 ||
+                quantity < 0 || denominationAmount < 0) {
+              throw new Error('Grup hareketinde geçersiz kupür dağılımı bulundu.');
+            }
+            return { denomination, quantity, totalAmount: denominationAmount };
+          });
+          entries.push({
+            categoryId: category?.id || 'other',
+            date,
+            groupKey: row.groupKey,
+            groupNumber: row.groupNumber || '',
+            groupLeader: row.groupLeader || '',
+            values,
+            partnerUnit,
+            partnerType: String(partnerType ?? '').trim(),
+            partnerKey: normalizeLocationType(partnerUnit),
+            direction,
+            denominationRowCount,
+            denominationBreakdown,
+            totalAmount,
+          });
+        });
+        return entries;
+      }
+
+      function getReciprocalMovementEntries(item) {
+        if (!movementRowsCache?.businessDateHeader || !Array.isArray(movementRowsCache.rows)) return [];
+        const allEntries = getPeriodicMovementEntries(
+          movementRowsCache.rows,
+          movementRowsCache.businessDateHeader,
+        );
+        const currentEntry = allEntries.find((entry) => entry.groupKey === item.groupKey);
+        if (!currentEntry) return [];
+        return allEntries.filter((entry) =>
+          entry.date === currentEntry.date &&
+          entry.partnerKey === currentEntry.partnerKey &&
+          entry.categoryId === currentEntry.categoryId &&
+          entry.partnerType === currentEntry.partnerType &&
+          entry.direction !== currentEntry.direction);
+      }
+
+      function renderPeriodicMovementError(message) {
+        periodicMovementStatus.classList.add('error');
+        periodicMovementStatus.textContent = message;
+        periodicMovementTable.tHead.replaceChildren();
+        const body = periodicMovementTable.tBodies[0];
+        body.replaceChildren();
+        const row = document.createElement('tr');
+        const cell = document.createElement('td');
+        cell.className = 'empty-cell';
+        cell.colSpan = periodicMovementView === 'paired' ? 8 : 6;
+        cell.textContent = message;
+        row.appendChild(cell);
+        body.appendChild(row);
+      }
+
+      function handlePeriodicTabListKeydown(event, container) {
+        const buttons = Array.from(container.querySelectorAll('[role="tab"]'));
+        const currentIndex = buttons.indexOf(event.target.closest('[role="tab"]'));
+        if (currentIndex < 0) return;
+        let nextIndex = currentIndex;
+        if (event.key === 'ArrowRight' || event.key === 'ArrowDown') nextIndex = (currentIndex + 1) % buttons.length;
+        else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') nextIndex = (currentIndex - 1 + buttons.length) % buttons.length;
+        else if (event.key === 'Home') nextIndex = 0;
+        else if (event.key === 'End') nextIndex = buttons.length - 1;
+        else return;
+        event.preventDefault();
+        buttons[nextIndex].click();
+        container.querySelector('[aria-selected="true"]')?.focus();
+      }
+
+      function getPeriodicPackageCount(entries) {
+        if (entries.some((entry) => !entry.denominationBreakdown.length)) return null;
+        return entries.reduce((total, entry) =>
+          total + entry.denominationBreakdown.reduce((entryTotal, item) =>
+            entryTotal + item.totalAmount / banknotesPerPackage / item.denomination, 0), 0);
+      }
+
+      function getPeriodicTotalAmount(entries) {
+        return entries.reduce((total, entry) => {
+          const breakdownTotal = entry.denominationBreakdown.reduce(
+            (entryTotal, item) => entryTotal + item.totalAmount,
+            0,
+          );
+          return total + (entry.denominationBreakdown.length ? breakdownTotal : entry.totalAmount);
+        }, 0);
+      }
+
+      function createGroupDetailsAccordion() {
+        const element = document.createElement('details');
+        element.className = 'group-details-accordion';
+        const summary = document.createElement('summary');
+        const label = document.createElement('span');
+        label.className = 'group-details-accordion-label';
+        const title = document.createElement('strong');
+        title.textContent = 'Grup heyeti, görevliler ve ulaşım / refakat';
+        const hint = document.createElement('small');
+        hint.textContent = 'Kişi ve ulaşım bilgileri';
+        label.append(title, hint);
+        summary.appendChild(label);
+        const content = document.createElement('div');
+        content.className = 'group-details-accordion-content';
+        element.append(summary, content);
+        return { element, content };
+      }
+
+      async function openPeriodicGroupDrawer(
+        date,
+        partnerKey,
+        preferredDirection = '',
+        selectedGroupKey = '',
+        triggerElement = null,
+      ) {
+        const sequence = ++periodicGroupDrawerLoadSequence;
+        const relatedEntries = periodicMovementEntries.filter((entry) =>
+          entry.date === date &&
+          entry.partnerKey === partnerKey &&
+          entry.categoryId === activePeriodicCategory &&
+          (!activePeriodicUnit || entry.partnerKey === activePeriodicUnit));
+        const orderedEntries = [...relatedEntries].sort((left, right) => {
+          const leftSelected = left.groupKey === selectedGroupKey;
+          const rightSelected = right.groupKey === selectedGroupKey;
+          if (leftSelected !== rightSelected) return leftSelected ? -1 : 1;
+          if (preferredDirection && left.direction !== right.direction) {
+            return left.direction === preferredDirection ? -1 : 1;
+          }
+          return left.direction.localeCompare(right.direction);
+        });
+        const firstEntry = orderedEntries[0];
+        periodicGroupDrawerSubtitle.textContent = `${formatDate(date)} · ${firstEntry?.partnerUnit || partnerKey}`;
+        periodicGroupDrawerContent.replaceChildren();
+        const detailCards = [];
+
+        if (!orderedEntries.length) {
+          const empty = document.createElement('div');
+          empty.className = 'periodic-group-drawer-empty';
+          empty.textContent = 'Bu tarihte ve karşı birimde görüntülenecek grup hareketi bulunamadı.';
+          periodicGroupDrawerContent.appendChild(empty);
+        } else {
+          const hasOppositeDirection = preferredDirection
+            ? orderedEntries.some((entry) => entry.direction !== preferredDirection)
+            : new Set(orderedEntries.map((entry) => entry.direction)).size > 1;
+          const note = document.createElement('p');
+          note.className = 'periodic-group-drawer-note';
+          note.textContent = hasOppositeDirection
+            ? 'Aynı tarih ve karşı birimdeki ters yön hareketleri de gösteriliyor.'
+            : 'Aynı tarih ve karşı birimde ters yönlü grup hareketi bulunamadı.';
+          periodicGroupDrawerContent.appendChild(note);
+
+          orderedEntries.forEach((entry) => {
+            const card = document.createElement('section');
+            card.className = 'periodic-group-detail';
+            const heading = document.createElement('h4');
+            const directionLabel = entry.direction === 'incoming' ? 'Gelen grup' : 'Giden grup';
+            heading.textContent = entry.groupKey === selectedGroupKey && selectedGroupKey
+              ? `Seçilen satır · ${directionLabel} · ${entry.groupNumber || 'Grup numarası atanmadı'}`
+              : `${directionLabel} · ${entry.groupNumber || 'Grup numarası atanmadı'}`;
+            card.appendChild(heading);
+
+            const metadata = document.createElement('div');
+            metadata.className = 'periodic-group-detail-meta';
+            const addMetadata = (label, value) => {
+              const item = document.createElement('div');
+              const itemLabel = document.createElement('span');
+              itemLabel.textContent = label;
+              const itemValue = document.createElement('strong');
+              itemValue.textContent = value || '—';
+              item.append(itemLabel, itemValue);
+              metadata.appendChild(item);
+            };
+            const source = [
+              entry.values.KAYNAK_LOKASYON_TUR,
+              entry.values.KAYNAK_LOKASYON_BAGLI_BIRIM,
+            ].filter(Boolean).join(' · ');
+            const target = [
+              entry.values.HEDEF_LOKASYON,
+              entry.values.HEDEF_LOKASYON_TUR,
+              entry.values.HEDEF_LOKASYON_BAGLI_BIRIM,
+            ].filter(Boolean).join(' · ');
+            const packages = getPeriodicPackageCount([entry]);
+            addMetadata('Toplam paket', packages === null ? '—' : `${packageFormat.format(packages)} paket`);
+            addMetadata('Kupür satırı', numberFormat.format(entry.denominationRowCount));
+            addMetadata('Kaynak', source);
+            addMetadata('Hedef', target);
+            card.appendChild(metadata);
+
+            const breakdown = document.createElement('div');
+            breakdown.className = 'periodic-group-detail-breakdown';
+            entry.denominationBreakdown.forEach((item) => {
+              const denomination = document.createElement('div');
+              denomination.className = 'periodic-group-detail-denomination';
+              const label = document.createElement('span');
+              label.textContent = `${numberFormat.format(item.denomination)} TL`;
+              const packageCount = document.createElement('strong');
+              packageCount.textContent = `${packageFormat.format(
+                item.totalAmount / banknotesPerPackage / item.denomination,
+              )} paket`;
+              const detail = document.createElement('small');
+              detail.textContent = `${numberFormat.format(item.quantity)} banknot · ${currencyFormat.format(item.totalAmount)}`;
+              denomination.append(label, packageCount, detail);
+              breakdown.appendChild(denomination);
+            });
+            if (!entry.denominationBreakdown.length) {
+              const emptyBreakdown = document.createElement('div');
+              emptyBreakdown.className = 'periodic-group-drawer-empty';
+              emptyBreakdown.textContent = 'Bu grup için kupür ayrıntısı bulunmuyor.';
+              breakdown.appendChild(emptyBreakdown);
+            }
+            const totalRow = document.createElement('div');
+            totalRow.className = 'periodic-group-detail-total';
+            const totalLabel = document.createElement('span');
+            totalLabel.textContent = 'Toplam tutar';
+            const totalAmount = document.createElement('strong');
+            totalAmount.textContent = `${currencyFormat.format(getPeriodicTotalAmount([entry]))} / ${
+              packages === null ? '—' : `${packageFormat.format(packages)} paket`
+            }`;
+            totalRow.append(totalLabel, totalAmount);
+            breakdown.appendChild(totalRow);
+            card.appendChild(breakdown);
+            periodicGroupDrawerContent.appendChild(card);
+            detailCards.push({ entry, card });
+          });
+        }
+
+        periodicGroupDrawerReturnFocus = triggerElement || document.activeElement;
+        periodicGroupDrawer.hidden = false;
+        document.body.classList.add('periodic-drawer-open');
+        periodicGroupDrawerClose.focus();
+        await Promise.all(detailCards.map(async ({ entry, card }) => {
+          try {
+            const query = new URLSearchParams({ groupKey: entry.groupKey });
+            const response = await fetch(`/api/sube-grup/grup-hareketleri/details?${query}`, {
+              credentials: 'same-origin',
+              headers: { Accept: 'application/json' },
+            });
+            if (!(response.headers.get('content-type') || '').includes('application/json')) {
+              throw new Error(`Grup ayrıntıları alınamadı (${response.status}).`);
+            }
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error || `Grup ayrıntıları alınamadı (${response.status}).`);
+            if (sequence !== periodicGroupDrawerLoadSequence || periodicGroupDrawer.hidden) return;
+
+            const accordion = createGroupDetailsAccordion();
+            const peopleSection = document.createElement('section');
+            peopleSection.className = 'group-details-section';
+            const title = document.createElement('h4');
+            title.textContent = 'Grup heyeti ve görevliler';
+            peopleSection.appendChild(title);
+            const peopleList = document.createElement('div');
+            peopleList.className = 'group-details-entry-list';
+            (data.people || []).forEach((person) => {
+              const row = document.createElement('div');
+              row.className = 'group-details-readonly-item';
+              const role = movementPersonRoles.find((item) => item.value === person.role)?.label || person.role;
+              const side = movementDetailSides.find((item) => item.value === person.side)?.label || person.side;
+              const roleLabel = document.createElement('strong');
+              roleLabel.textContent = role;
+              row.append(roleLabel, document.createTextNode(` · ${person.fullName} · ${side}`));
+              peopleList.appendChild(row);
+            });
+            if (!peopleList.childElementCount) {
+              const empty = document.createElement('p');
+              empty.className = 'periodic-group-drawer-empty';
+              empty.textContent = 'Henüz görevli bilgisi girilmedi.';
+              peopleList.appendChild(empty);
+            }
+            peopleSection.appendChild(peopleList);
+            accordion.content.appendChild(peopleSection);
+
+            const transportSection = document.createElement('section');
+            transportSection.className = 'group-details-section';
+            const transportTitle = document.createElement('h4');
+            transportTitle.textContent = 'Ulaşım ve refakat';
+            transportSection.appendChild(transportTitle);
+            const transportList = document.createElement('div');
+            transportList.className = 'group-details-entry-list';
+            (data.transports || []).forEach((transport) => {
+              const row = document.createElement('div');
+              row.className = 'group-details-readonly-item';
+              const type = movementTransportTypes.find((item) => item.value === transport.transportType)?.label || transport.transportType;
+              const side = movementDetailSides.find((item) => item.value === transport.side)?.label || transport.side;
+              const typeLabel = document.createElement('strong');
+              typeLabel.textContent = type;
+              row.append(typeLabel, document.createTextNode(
+                ` · ${transport.details || 'Ayrıntı yok'} · ${side}`,
+              ));
+              transportList.appendChild(row);
+            });
+            if (!transportList.childElementCount) {
+              const empty = document.createElement('p');
+              empty.className = 'periodic-group-drawer-empty';
+              empty.textContent = 'Henüz ulaşım veya refakat bilgisi girilmedi.';
+              transportList.appendChild(empty);
+            }
+            transportSection.appendChild(transportList);
+            accordion.content.appendChild(transportSection);
+            card.appendChild(accordion.element);
+          } catch (error) {
+            if (sequence !== periodicGroupDrawerLoadSequence || periodicGroupDrawer.hidden) return;
+            console.error('Dönemsel grup ayrıntıları yüklenemedi:', error);
+            const message = document.createElement('p');
+            message.className = 'group-details-status error';
+            message.textContent = error.message || 'Grup heyeti ve ulaşım bilgileri yüklenemedi.';
+            card.appendChild(message);
+          }
+        }));
+      }
+
+      function closePeriodicGroupDrawer() {
+        if (periodicGroupDrawer.hidden) return;
+        periodicGroupDrawerLoadSequence += 1;
+        periodicGroupDrawer.hidden = true;
+        document.body.classList.remove('periodic-drawer-open');
+        const returnFocus = periodicGroupDrawerReturnFocus;
+        periodicGroupDrawerReturnFocus = null;
+        if (returnFocus && typeof returnFocus.focus === 'function') returnFocus.focus();
+      }
+
+      function renderPeriodicDenominationBreakdown(entries, container, displayType = 'amount') {
+        const valuesByDenomination = new Map();
+        entries.forEach((entry) => {
+          entry.denominationBreakdown.forEach(({ denomination, quantity, totalAmount }) => {
+            const totals = valuesByDenomination.get(denomination) || {
+              quantity: 0,
+              totalAmount: 0,
+            };
+            totals.quantity += quantity;
+            totals.totalAmount += totalAmount;
+            valuesByDenomination.set(denomination, totals);
+          });
+        });
+        const breakdown = Array.from(valuesByDenomination.entries())
+          .map(([denomination, totals]) => ({ denomination, ...totals }))
+          .sort((left, right) => right.denomination - left.denomination);
+
+        container.replaceChildren();
+        if (entries.some((entry) => !entry.denominationBreakdown.length)) {
+          const error = document.createElement('div');
+          error.className = 'periodic-kpi-empty';
+          error.textContent = 'Kupür ayrıntısı alınamadı. Sunucuyu yeniden başlatıp sayfayı yenileyin.';
+          container.appendChild(error);
+          return;
+        }
+        if (!breakdown.length) {
+          const empty = document.createElement('div');
+          empty.className = 'periodic-kpi-empty';
+          empty.textContent = 'Seçilen dönemde kupür hareketi bulunamadı.';
+          container.appendChild(empty);
+          return;
+        }
+
+        breakdown.forEach((item) => {
+          const row = document.createElement('div');
+          row.className = 'periodic-kpi-denomination';
+          const label = document.createElement('span');
+          label.textContent = `${numberFormat.format(item.denomination)} TL`;
+          const amount = document.createElement('strong');
+          amount.textContent = displayType === 'package'
+            ? `${packageFormat.format(item.totalAmount / banknotesPerPackage / item.denomination)} paket`
+            : currencyFormat.format(item.totalAmount);
+          const detail = document.createElement('small');
+          detail.textContent = displayType === 'package'
+            ? `${numberFormat.format(item.quantity)} banknot · ${currencyFormat.format(item.totalAmount)}`
+            : `${numberFormat.format(item.quantity)} adet`;
+          row.append(label, amount, detail);
+          container.appendChild(row);
+        });
+      }
+
+      function renderPeriodicMovementData() {
+        periodicMovementStatus.classList.remove('error');
+        const categoryCounts = new Map(periodicMovementCategories.map((item) => [item.id, 0]));
+        periodicMovementEntries.forEach((entry) => {
+          categoryCounts.set(entry.categoryId, (categoryCounts.get(entry.categoryId) || 0) + 1);
+        });
+
+        periodicMovementCategoriesElement.replaceChildren();
+        periodicMovementCategories.forEach((category) => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'periodic-movement-category';
+          button.id = `periodic-category-${category.id}`;
+          button.dataset.periodicCategory = category.id;
+          button.setAttribute('role', 'tab');
+          button.setAttribute('aria-controls', 'periodicMovementTablePanel');
+          button.setAttribute('aria-selected', String(activePeriodicCategory === category.id));
+          button.tabIndex = activePeriodicCategory === category.id ? 0 : -1;
+          button.append(document.createTextNode(category.label));
+          const count = document.createElement('span');
+          count.className = 'periodic-movement-count';
+          count.textContent = numberFormat.format(categoryCounts.get(category.id) || 0);
+          button.appendChild(count);
+          periodicMovementCategoriesElement.appendChild(button);
+        });
+
+        const categoryEntries = periodicMovementEntries.filter((entry) =>
+          entry.categoryId === activePeriodicCategory);
+        const unitsByKey = new Map();
+        categoryEntries.forEach((entry) => {
+          let unit = unitsByKey.get(entry.partnerKey);
+          if (!unit) {
+            unit = { name: entry.partnerUnit, types: new Set() };
+            unitsByKey.set(entry.partnerKey, unit);
+          }
+          if (entry.partnerType) unit.types.add(entry.partnerType);
+        });
+        const getUnitLabel = (unit) => activePeriodicCategory === 'other' && unit.types.size
+          ? `${unit.name} · ${Array.from(unit.types).join(', ')}`
+          : unit.name;
+        const searchTerm = normalizeLocationType(periodicMovementSearch.value);
+        const unitEntries = Array.from(unitsByKey.entries())
+          .map(([key, unit]) => [key, unit, getUnitLabel(unit)])
+          .filter(([, , label]) => !searchTerm || normalizeLocationType(label).includes(searchTerm))
+          .sort((left, right) => left[2].localeCompare(right[2], 'tr'));
+        const matchingUnitKeys = new Set(unitEntries.map(([key]) => key));
+        if (activePeriodicUnit && !matchingUnitKeys.has(activePeriodicUnit)) activePeriodicUnit = '';
+        const searchedEntries = searchTerm
+          ? categoryEntries.filter((entry) => matchingUnitKeys.has(entry.partnerKey))
+          : categoryEntries;
+
+        periodicMovementUnitsElement.replaceChildren();
+        const allUnitsButton = document.createElement('button');
+        allUnitsButton.type = 'button';
+        allUnitsButton.className = 'periodic-movement-unit';
+        allUnitsButton.dataset.periodicUnit = '';
+        allUnitsButton.setAttribute('role', 'tab');
+        allUnitsButton.setAttribute('aria-controls', 'periodicMovementTablePanel');
+        allUnitsButton.setAttribute('aria-selected', String(!activePeriodicUnit));
+        allUnitsButton.tabIndex = activePeriodicUnit ? -1 : 0;
+        allUnitsButton.append(document.createTextNode(searchTerm ? 'Eşleşen birimler' : 'Tüm birimler'));
+        const allUnitsCount = document.createElement('span');
+        allUnitsCount.className = 'periodic-movement-count';
+        allUnitsCount.textContent = numberFormat.format(searchedEntries.length);
+        allUnitsButton.appendChild(allUnitsCount);
+        periodicMovementUnitsElement.appendChild(allUnitsButton);
+        unitEntries.forEach(([key, , label]) => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'periodic-movement-unit';
+          button.dataset.periodicUnit = key;
+          button.setAttribute('role', 'tab');
+          button.setAttribute('aria-controls', 'periodicMovementTablePanel');
+          button.setAttribute('aria-selected', String(activePeriodicUnit === key));
+          button.tabIndex = activePeriodicUnit === key ? 0 : -1;
+          if (activePeriodicUnit === key) button.id = 'periodic-unit-active';
+          button.textContent = label;
+          periodicMovementUnitsElement.appendChild(button);
+        });
+        periodicMovementTablePanel.setAttribute(
+          'aria-labelledby',
+          `periodic-category-${activePeriodicCategory}${activePeriodicUnit ? ' periodic-unit-active' : ''}`,
+        );
+
+        const matchingEntries = searchedEntries.filter((entry) =>
+          !activePeriodicUnit || entry.partnerKey === activePeriodicUnit);
+        const incomingEntries = matchingEntries.filter((entry) => entry.direction === 'incoming');
+        const outgoingEntries = matchingEntries.filter((entry) => entry.direction === 'outgoing');
+        const incomingAmount = incomingEntries
+          .reduce((total, entry) => total + entry.totalAmount, 0);
+        const outgoingAmount = outgoingEntries
+          .reduce((total, entry) => total + entry.totalAmount, 0);
+        setMetric('periodicIncomingAmount', numberFormat.format(incomingAmount));
+        setMetric('periodicOutgoingAmount', numberFormat.format(outgoingAmount));
+        setMetric('periodicIncomingGroupCount', numberFormat.format(incomingEntries.length));
+        setMetric('periodicOutgoingGroupCount', numberFormat.format(outgoingEntries.length));
+        const incomingPackages = getPeriodicPackageCount(incomingEntries);
+        const outgoingPackages = getPeriodicPackageCount(outgoingEntries);
+        setMetric('periodicIncomingPackageCount', incomingPackages === null
+          ? '—'
+          : packageFormat.format(incomingPackages));
+        setMetric('periodicOutgoingPackageCount', outgoingPackages === null
+          ? '—'
+          : packageFormat.format(outgoingPackages));
+        renderPeriodicDenominationBreakdown(incomingEntries, periodicIncomingBreakdown);
+        renderPeriodicDenominationBreakdown(outgoingEntries, periodicOutgoingBreakdown);
+        renderPeriodicDenominationBreakdown(
+          incomingEntries,
+          periodicIncomingPackageBreakdown,
+          'package',
+        );
+        renderPeriodicDenominationBreakdown(
+          outgoingEntries,
+          periodicOutgoingPackageBreakdown,
+          'package',
+        );
+
+        const tableHead = document.createElement('tr');
+        const tableBody = periodicMovementTable.tBodies[0];
+        const makeHeader = (text, className = '') => {
+          const cell = document.createElement('th');
+          cell.scope = 'col';
+          cell.textContent = text;
+          if (className) cell.className = className;
+          tableHead.appendChild(cell);
+        };
+        const makeCell = (row, text, className = '') => {
+          const cell = document.createElement('td');
+          cell.textContent = text;
+          if (className) cell.className = className;
+          row.appendChild(cell);
+        };
+        const renderEmptyRow = (message) => {
+          const row = document.createElement('tr');
+          const cell = document.createElement('td');
+          cell.className = 'empty-cell';
+          cell.colSpan = periodicMovementView === 'paired' ? 13 : 9;
+          cell.textContent = message;
+          row.appendChild(cell);
+          tableBody.appendChild(row);
+        };
+
+        tableBody.replaceChildren();
+        if (periodicMovementView === 'paired') {
+          makeHeader('Sıra');
+          makeHeader('Tarih');
+          makeHeader('Karşı Birim');
+          makeHeader('Gelen Grup', 'incoming-heading');
+          makeHeader('Gelen Grup No', 'incoming-heading');
+          makeHeader('Gelen Grup Başkanı', 'incoming-heading');
+          makeHeader('Gelen Kupür Satırı', 'incoming-heading');
+          makeHeader('Gelen Tutar', 'incoming-heading');
+          makeHeader('Giden Grup', 'outgoing-heading');
+          makeHeader('Giden Grup No', 'outgoing-heading');
+          makeHeader('Giden Grup Başkanı', 'outgoing-heading');
+          makeHeader('Giden Kupür Satırı', 'outgoing-heading');
+          makeHeader('Giden Tutar', 'outgoing-heading');
+          const pairedRowsByKey = new Map();
+          matchingEntries.forEach((entry) => {
+            const key = JSON.stringify([entry.date, entry.partnerKey]);
+            let pairedRow = pairedRowsByKey.get(key);
+            if (!pairedRow) {
+              pairedRow = {
+                date: entry.date,
+                partnerUnit: entry.partnerUnit,
+                partnerKey: entry.partnerKey,
+                incoming: { groups: 0, denominationRows: 0, amount: 0, groupNumbers: [], groupLeaders: [] },
+                outgoing: { groups: 0, denominationRows: 0, amount: 0, groupNumbers: [], groupLeaders: [] },
+              };
+              pairedRowsByKey.set(key, pairedRow);
+            }
+            const direction = pairedRow[entry.direction];
+            direction.groups += 1;
+            direction.denominationRows += entry.denominationRowCount;
+            direction.amount += entry.totalAmount;
+            direction.groupNumbers.push(entry.groupNumber);
+            direction.groupLeaders.push(entry.groupLeader);
+          });
+          const pairedRows = Array.from(pairedRowsByKey.values()).sort((left, right) =>
+            right.date.localeCompare(left.date) || left.partnerUnit.localeCompare(right.partnerUnit, 'tr'));
+          if (!pairedRows.length) {
+            renderEmptyRow('Bu sınıfta seçilen döneme ait grup hareketi bulunamadı.');
+          } else {
+            const listValue = (values) => [...new Set(values.filter(Boolean))].join(', ') || '—';
+            pairedRows.forEach((item, index) => {
+              const row = document.createElement('tr');
+              row.dataset.groupDate = item.date;
+              row.dataset.partnerKey = item.partnerKey;
+              row.tabIndex = 0;
+              row.title = 'Grup ayrıntılarını aç';
+              row.setAttribute(
+                'aria-label',
+                `${formatDate(item.date)} ${item.partnerUnit}. Grup ayrıntılarını açmak için Enter tuşuna basın.`,
+              );
+              makeCell(row, numberFormat.format(pairedRows.length - index));
+              makeCell(row, formatDate(item.date));
+              makeCell(row, activePeriodicCategory === 'other'
+                ? getUnitLabel(unitsByKey.get(item.partnerKey))
+                : item.partnerUnit);
+              makeCell(row, item.incoming.groups ? numberFormat.format(item.incoming.groups) : '—');
+              makeCell(row, listValue(item.incoming.groupNumbers));
+              makeCell(row, listValue(item.incoming.groupLeaders));
+              makeCell(row, item.incoming.groups ? numberFormat.format(item.incoming.denominationRows) : '—');
+              makeCell(row, item.incoming.groups ? currencyFormat.format(item.incoming.amount) : '—', 'amount-cell');
+              makeCell(row, item.outgoing.groups ? numberFormat.format(item.outgoing.groups) : '—');
+              makeCell(row, listValue(item.outgoing.groupNumbers));
+              makeCell(row, listValue(item.outgoing.groupLeaders));
+              makeCell(row, item.outgoing.groups ? numberFormat.format(item.outgoing.denominationRows) : '—');
+              makeCell(row, item.outgoing.groups ? currencyFormat.format(item.outgoing.amount) : '—', 'amount-cell');
+              tableBody.appendChild(row);
+            });
+          }
+          periodicMovementTable.tHead.replaceChildren(tableHead);
+        } else {
+          makeHeader('Sıra');
+          makeHeader('Tarih');
+          makeHeader('Yön');
+          makeHeader('Karşı Birim');
+          makeHeader('Grup No');
+          makeHeader('Grup Başkanı');
+          makeHeader('Grup');
+          makeHeader('Kupür Satırı');
+          makeHeader('Toplam Tutar');
+          const separateRows = [...matchingEntries].sort((left, right) =>
+            right.date.localeCompare(left.date) ||
+            left.partnerUnit.localeCompare(right.partnerUnit, 'tr') ||
+            left.direction.localeCompare(right.direction));
+          if (!separateRows.length) {
+            renderEmptyRow('Bu sınıfta seçilen döneme ait grup hareketi bulunamadı.');
+          } else {
+            separateRows.forEach((item, index) => {
+              const row = document.createElement('tr');
+              row.dataset.groupDate = item.date;
+              row.dataset.partnerKey = item.partnerKey;
+              row.dataset.direction = item.direction;
+              row.dataset.groupKey = item.groupKey;
+              row.tabIndex = 0;
+              row.title = 'Grup ayrıntılarını aç';
+              row.setAttribute(
+                'aria-label',
+                `${formatDate(item.date)} ${item.direction === 'incoming' ? 'gelen' : 'giden'} grup, ${item.partnerUnit}. Grup ayrıntılarını açmak için Enter tuşuna basın.`,
+              );
+              makeCell(row, numberFormat.format(separateRows.length - index));
+              makeCell(row, formatDate(item.date));
+              makeCell(row, item.direction === 'incoming' ? 'Gelen' : 'Giden');
+              makeCell(row, activePeriodicCategory === 'other'
+                ? getUnitLabel(unitsByKey.get(item.partnerKey))
+                : item.partnerUnit);
+              makeCell(row, item.groupNumber || '—');
+              makeCell(row, item.groupLeader || '—');
+              makeCell(row, '1');
+              makeCell(row, numberFormat.format(item.denominationRowCount));
+              makeCell(row, currencyFormat.format(item.totalAmount), 'amount-cell');
+              tableBody.appendChild(row);
+            });
+          }
+          periodicMovementTable.tHead.replaceChildren(tableHead);
+        }
+
+        const category = periodicMovementCategories.find((item) =>
+          item.id === activePeriodicCategory);
+        const unitDescription = activePeriodicUnit
+          ? ` · ${getUnitLabel(unitsByKey.get(activePeriodicUnit))}`
+          : '';
+        periodicMovementStatus.textContent = matchingEntries.length
+          ? `${category?.label || ''}${unitDescription}: ${numberFormat.format(matchingEntries.length)} grup hareketi · Gelen/giden yönü, 01400 Ankara Deposu'nun kaynak veya hedef olmasına göre belirlenir. Tutarlar seçilen döneme göredir.`
+          : `${category?.label || ''}${unitDescription}: seçilen dönemde hareket bulunamadı.`;
+      }
+
+      async function fetchMovementPage(pageStartDate, pageEndDate, page) {
+        const query = new URLSearchParams({
+          startDate: pageStartDate,
+          endDate: pageEndDate,
+          page: String(page),
+        });
+        const response = await fetch(`/api/sube-grup/grup-hareketleri?${query}`, {
+          credentials: 'same-origin',
+          headers: { Accept: 'application/json' },
+        });
+        const contentType = response.headers.get('content-type') || '';
+        if (!contentType.includes('application/json')) {
+          throw new Error('Sunucudan veri alınamadı. Oturumunuzu ve sunucu yanıtını kontrol edin.');
+        }
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || `Veriler alınamadı (${response.status}).`);
+        return data;
+      }
+
+      async function fetchAllMovementPages(pageStartDate, pageEndDate, firstPage) {
+        const remainingPages = await Promise.all(
+          Array.from({ length: Math.max(0, firstPage.pageCount - 1) }, (_, index) =>
+            fetchMovementPage(pageStartDate, pageEndDate, index + 2))
+        );
+        return {
+          ...firstPage,
+          rows: [...firstPage.rows, ...remainingPages.flatMap((page) => page.rows)],
+        };
+      }
+
+      async function getMovementDateRange() {
+        if (movementDataRange) return movementDataRange;
+        if (!movementDataRangePromise) {
+          movementDataRangePromise = fetchMovementPage('2020-01-01', '2031-12-31', 1)
+            .then((data) => {
+              movementDataRange = data.availableRange || null;
+              return movementDataRange;
+            })
+            .catch((error) => {
+              movementDataRangePromise = null;
+              throw error;
+            });
+        }
+        return movementDataRangePromise;
+      }
+
+      function getSelectedMovementFilters() {
+        return Object.fromEntries(movementFilterDefinitions.map(({ key, element }) => [
+          key,
+          Array.from(element.selectedOptions, (option) => option.value),
+        ]));
+      }
+
+      function rowMatchesMovementFilters(row, selectedFilters, excludedKey = '') {
+        return movementFilterDefinitions.every((filter) => {
+          const selectedValues = selectedFilters[filter.key];
+          if (filter.key === excludedKey || !selectedValues.length) return true;
+          return filter.fields.some((field) => {
+            const rowValue = normalizeLocationType(row.values?.[field]);
+            return selectedValues.some((selectedValue) =>
+              normalizeLocationType(selectedValue) === rowValue);
+          });
+        });
+      }
+
+      function getMovementFilterOptions(rows, filter, selectedFilters) {
+        const optionsByKey = new Map();
+        rows.filter((row) => rowMatchesMovementFilters(row, selectedFilters, filter.key))
+          .forEach((row) => {
+            filter.fields.forEach((field) => {
+              const label = String(row.values?.[field] ?? '').trim().replace(/\s+/g, ' ');
+              const key = normalizeLocationType(label);
+              if (key && !optionsByKey.has(key)) optionsByKey.set(key, label);
+            });
+          });
+        selectedFilters[filter.key].forEach((selectedValue) => {
+          const selectedKey = normalizeLocationType(selectedValue);
+          if (selectedKey && !optionsByKey.has(selectedKey)) {
+            optionsByKey.set(selectedKey, String(selectedValue).trim().replace(/\s+/g, ' '));
+          }
+        });
+        return Array.from(optionsByKey.values()).sort((left, right) => left.localeCompare(right, 'tr'));
+      }
+
+      function enhanceMovementFilter(select, labelId) {
+        const wrapper = select.parentElement;
+        const label = document.getElementById(labelId);
+        const definition = movementFilterDefinitions.find((filter) => filter.element === select);
+        const trigger = document.createElement('button');
+        trigger.type = 'button';
+        trigger.id = `${select.id}-trigger`;
+        trigger.className = 'sube-multi-select-trigger';
+        trigger.setAttribute('role', 'combobox');
+        trigger.setAttribute('aria-haspopup', 'listbox');
+        trigger.setAttribute('aria-expanded', 'false');
+        trigger.setAttribute('aria-labelledby', labelId);
+        trigger.setAttribute('aria-controls', `${select.id}-options`);
+
+        const value = document.createElement('span');
+        value.className = 'sube-multi-select-value';
+        const chevron = document.createElement('span');
+        chevron.className = 'sube-multi-select-chevron';
+        chevron.setAttribute('aria-hidden', 'true');
+        trigger.append(value, chevron);
+
+        const menu = document.createElement('div');
+        menu.className = 'sube-multi-select-menu';
+        menu.hidden = true;
+        const search = document.createElement('input');
+        search.type = 'search';
+        search.className = 'sube-multi-select-search';
+        search.placeholder = 'Listede ara...';
+        search.setAttribute('aria-label', `${label.textContent.trim()} listesinde ara`);
+        const clearButton = document.createElement('button');
+        clearButton.type = 'button';
+        clearButton.className = 'sube-multi-select-clear';
+        clearButton.textContent = 'Seçimi temizle';
+        const options = document.createElement('div');
+        options.id = `${select.id}-options`;
+        options.className = 'sube-multi-select-options';
+        options.setAttribute('role', 'listbox');
+        options.setAttribute('aria-multiselectable', 'true');
+        const emptyMessage = document.createElement('div');
+        emptyMessage.className = 'sube-multi-select-empty';
+        emptyMessage.textContent = 'Eşleşen seçenek bulunamadı.';
+        emptyMessage.hidden = true;
+        menu.append(search, clearButton, options, emptyMessage);
+        wrapper.prepend(trigger, menu);
+        select.hidden = true;
+        select.tabIndex = -1;
+        select.setAttribute('aria-hidden', 'true');
+
+        function close() {
+          menu.hidden = true;
+          trigger.setAttribute('aria-expanded', 'false');
+        }
+
+        function filterOptions() {
+          const query = search.value.trim().toLocaleLowerCase('tr-TR');
+          let visibleCount = 0;
+          options.querySelectorAll('.sube-multi-select-option').forEach((option) => {
+            option.hidden = !option.textContent.toLocaleLowerCase('tr-TR').includes(query);
+            if (!option.hidden) visibleCount += 1;
+          });
+          emptyMessage.hidden = visibleCount > 0;
+        }
+
+        function renderOptions() {
+          const selectedOptions = Array.from(select.selectedOptions);
+          const selectedLabels = selectedOptions.map((option) => option.textContent.trim());
+          value.textContent = selectedLabels.length === 0
+            ? definition.allLabel
+            : selectedLabels.length === 1
+              ? selectedLabels[0]
+              : `${selectedLabels.length} değer seçili`;
+          trigger.title = selectedLabels.join(', ') || definition.allLabel;
+          trigger.disabled = select.disabled;
+          clearButton.disabled = selectedOptions.length === 0;
+          options.replaceChildren();
+          Array.from(select.options).forEach((nativeOption) => {
+            const option = document.createElement('button');
+            option.type = 'button';
+            option.className = 'sube-multi-select-option';
+            option.setAttribute('role', 'option');
+            option.setAttribute('aria-selected', String(nativeOption.selected));
+            const check = document.createElement('span');
+            check.className = 'sube-multi-select-check';
+            check.setAttribute('aria-hidden', 'true');
+            const optionLabel = document.createElement('span');
+            optionLabel.textContent = nativeOption.textContent.trim();
+            option.append(check, optionLabel);
+            option.addEventListener('click', () => {
+              nativeOption.selected = !nativeOption.selected;
+              select.dispatchEvent(new Event('input', { bubbles: true }));
+              select.dispatchEvent(new Event('change', { bubbles: true }));
+              if (!menu.hidden) search.focus();
+            });
+            options.append(option);
+          });
+          filterOptions();
+          if (select.disabled) close();
+        }
+
+        function open() {
+          if (trigger.disabled) return;
+          menu.hidden = false;
+          trigger.setAttribute('aria-expanded', 'true');
+          search.value = '';
+          filterOptions();
+          const rect = trigger.getBoundingClientRect();
+          const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
+          const menuWidth = Math.min(Math.max(rect.width, 240), Math.max(160, viewportWidth - 24));
+          const menuHeight = Math.min(280, window.innerHeight - 24);
+          const left = Math.max(12, Math.min(rect.left, viewportWidth - menuWidth - 12));
+          menu.style.width = `${menuWidth}px`;
+          menu.style.left = `${left}px`;
+          menu.style.top = '12px';
+          options.style.maxHeight = `${Math.max(80, menuHeight - 94)}px`;
+          const actualMenuHeight = menu.getBoundingClientRect().height;
+          let top = rect.bottom + 4;
+          if (top + actualMenuHeight > window.innerHeight - 12) {
+            const aboveTop = rect.top - actualMenuHeight - 4;
+            top = aboveTop >= 12 ? aboveTop : Math.max(12, window.innerHeight - actualMenuHeight - 12);
+          }
+          menu.style.top = `${top}px`;
+          requestAnimationFrame(() => {
+            if (!menu.hidden) search.focus();
+          });
+        }
+
+        trigger.addEventListener('click', () => {
+          if (menu.hidden) open();
+          else close();
+        });
+        trigger.addEventListener('keydown', (event) => {
+          if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            event.preventDefault();
+            open();
+          }
+        });
+        menu.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape') {
+            event.preventDefault();
+            close();
+            trigger.focus();
+            return;
+          }
+          if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+          const visibleOptions = Array.from(options.querySelectorAll('.sube-multi-select-option:not([hidden])'));
+          if (!visibleOptions.length) return;
+          event.preventDefault();
+          const currentIndex = visibleOptions.indexOf(document.activeElement);
+          const offset = event.key === 'ArrowDown' ? 1 : -1;
+          const nextIndex = currentIndex < 0
+            ? (offset > 0 ? 0 : visibleOptions.length - 1)
+            : (currentIndex + offset + visibleOptions.length) % visibleOptions.length;
+          visibleOptions[nextIndex].focus();
+        });
+        clearButton.addEventListener('click', () => {
+          Array.from(select.options).forEach((option) => {
+            option.selected = false;
+          });
+          select.dispatchEvent(new Event('input', { bubbles: true }));
+          select.dispatchEvent(new Event('change', { bubbles: true }));
+          search.focus();
+        });
+        search.addEventListener('input', filterOptions);
+        document.addEventListener('pointerdown', (event) => {
+          if (!wrapper.contains(event.target)) close();
+        });
+        window.addEventListener('resize', close);
+        window.addEventListener('scroll', close);
+        select.addEventListener('change', renderOptions);
+        new MutationObserver(renderOptions).observe(select, {
+          attributes: true,
+          childList: true,
+          subtree: true,
+        });
+        renderOptions();
+      }
+
+      movementFilterDefinitions.forEach((filter) => {
+        enhanceMovementFilter(filter.element, `${filter.element.id}Label`);
+      });
+
+      function renderMovementData(data) {
+        const headers = Array.isArray(data.headers) ? data.headers : [];
+        const selectedFilters = getSelectedMovementFilters();
+        movementFilterDefinitions.forEach((filter) => {
+          const selectedValues = new Set(selectedFilters[filter.key].map(normalizeLocationType));
+          filter.element.replaceChildren();
+          (data.filterOptions?.[filter.key] || []).forEach((value) => {
+            const option = document.createElement('option');
+            option.value = value;
+            option.textContent = value;
+            option.selected = selectedValues.has(normalizeLocationType(value));
+            filter.element.appendChild(option);
+          });
+        });
+
+        const tableHead = document.createElement('tr');
+        headers.forEach((header) => {
+          const cell = document.createElement('th');
+          cell.scope = 'col';
+          cell.textContent = header;
+          tableHead.appendChild(cell);
+        });
+        const denominationHeader = document.createElement('th');
+        denominationHeader.scope = 'col';
+        denominationHeader.textContent = 'Kupür Satırı';
+        tableHead.appendChild(denominationHeader);
+        const amountHeader = document.createElement('th');
+        amountHeader.scope = 'col';
+        amountHeader.textContent = 'Toplam Tutar';
+        tableHead.appendChild(amountHeader);
+        const groupNumberHeader = document.createElement('th');
+        groupNumberHeader.scope = 'col';
+        groupNumberHeader.textContent = 'Grup No';
+        tableHead.appendChild(groupNumberHeader);
+        const detailsHeader = document.createElement('th');
+        detailsHeader.scope = 'col';
+        detailsHeader.textContent = 'Grup Detayları';
+        tableHead.appendChild(detailsHeader);
+        movementTable.tHead.replaceChildren(tableHead);
+
+        const tableBody = movementTable.tBodies[0];
+        tableBody.replaceChildren();
+        if (!data.rows.length) {
+          const row = document.createElement('tr');
+          const cell = document.createElement('td');
+          cell.className = 'empty-cell';
+          cell.colSpan = headers.length + 4;
+          cell.textContent = 'Seçilen tarih aralığında grup hareketi kaydı bulunamadı.';
+          row.appendChild(cell);
+          tableBody.appendChild(row);
+        } else {
+          const rows = document.createDocumentFragment();
+          data.rows.forEach((item) => {
+            const row = document.createElement('tr');
+            headers.forEach((header) => {
+              const cell = document.createElement('td');
+              const value = item.values?.[header];
+              cell.textContent = header === data.businessDateHeader && value
+                ? formatDate(value)
+                : value === null || value === undefined || value === '' ? '—' : String(value);
+              row.appendChild(cell);
+            });
+            const denominationCell = document.createElement('td');
+            denominationCell.textContent = numberFormat.format(item.denominationRowCount);
+            row.appendChild(denominationCell);
+            const amountCell = document.createElement('td');
+            amountCell.textContent = currencyFormat.format(item.totalAmount);
+            row.appendChild(amountCell);
+            const groupNumberCell = document.createElement('td');
+            renderGroupNumberCell(item, groupNumberCell, data.isAdmin);
+            row.appendChild(groupNumberCell);
+            const detailsCell = document.createElement('td');
+            const detailsButton = document.createElement('button');
+            detailsButton.type = 'button';
+            detailsButton.className = 'group-details-add';
+            detailsButton.textContent = data.isAdmin ? 'Detayları gir' : 'Detayları gör';
+            detailsButton.addEventListener('click', () =>
+              openMovementGroupDetails(item, detailsButton));
+            detailsCell.appendChild(detailsButton);
+            row.appendChild(detailsCell);
+            rows.appendChild(row);
+          });
+          tableBody.appendChild(rows);
+        }
+
+        const range = data.availableRange || {};
+        setMetric('movementRowCount', numberFormat.format(data.totalRows));
+        setMetric('movementRecordCount', numberFormat.format(data.totalDenominationRows));
+        setMetric('movementStartDate', range.startDate ? formatDate(range.startDate) : '—');
+        setMetric('movementEndDate', range.endDate ? formatDate(range.endDate) : '—');
+        movementPage = data.page;
+        const firstRow = data.totalRows ? (data.page - 1) * data.pageSize + 1 : 0;
+        const lastRow = Math.min(data.page * data.pageSize, data.totalRows);
+        movementPageInfo.textContent = `${numberFormat.format(firstRow)}–${numberFormat.format(lastRow)} / ${numberFormat.format(data.totalRows)} grup`;
+        movementPrevious.disabled = data.page <= 1;
+        movementNext.disabled = data.page >= data.pageCount;
+        movementStatus.classList.remove('error');
+        const invalidDateRows = Number(data.invalidDateRows) || 0;
+        const invalidDateNotice = invalidDateRows
+          ? ` ${numberFormat.format(invalidDateRows)} satırda geçerli TARIH bulunmadığı için bu satırlar filtrelenemedi.`
+          : '';
+        movementStatus.textContent = (data.totalRows
+          ? `${numberFormat.format(data.totalRows)} grup, ${numberFormat.format(data.totalDenominationRows)} kupür satırından oluşturuldu.`
+          : 'Seçilen tarih aralığında veri bulunamadı.') + invalidDateNotice;
+      }
+
+      function renderGroupNumberCell(item, cell, isAdmin) {
+        cell.replaceChildren();
+        const groupNumber = item.groupNumber || '';
+        if (!isAdmin) {
+          cell.textContent = groupNumber || '—';
+          return;
+        }
+
+        const editor = document.createElement('div');
+        editor.className = 'movement-group-number';
+        const value = document.createElement('span');
+        value.textContent = groupNumber || '—';
+        const editButton = document.createElement('button');
+        editButton.type = 'button';
+        editButton.textContent = groupNumber ? 'Düzenle' : 'Ekle';
+        editButton.setAttribute('aria-label', groupNumber ? 'Grup numarasını düzenle' : 'Grup numarası ekle');
+        editButton.addEventListener('click', () => {
+          const input = document.createElement('input');
+          input.type = 'text';
+          input.maxLength = 75;
+          input.placeholder = 'Örn. B-59';
+          input.value = groupNumber.startsWith(`${item.groupYear}/`)
+            ? groupNumber.slice(item.groupYear.length + 1)
+            : groupNumber;
+          input.setAttribute('aria-label', 'Grup numarası');
+          const saveButton = document.createElement('button');
+          saveButton.type = 'button';
+          saveButton.textContent = 'Kaydet';
+          const cancelButton = document.createElement('button');
+          cancelButton.type = 'button';
+          cancelButton.textContent = 'İptal';
+          const editorControls = document.createElement('div');
+          editorControls.className = 'movement-group-number';
+          const yearHint = document.createElement('small');
+          yearHint.className = 'movement-group-number-hint';
+          yearHint.textContent = `Yıl otomatik: ${item.groupYear}`;
+          editorControls.append(input, saveButton, cancelButton, yearHint);
+          cell.replaceChildren(editorControls);
+          input.focus();
+
+          cancelButton.addEventListener('click', () => renderGroupNumberCell(item, cell, isAdmin));
+          saveButton.addEventListener('click', async () => {
+            saveButton.disabled = true;
+            cancelButton.disabled = true;
+            movementStatus.classList.remove('error');
+            try {
+              const response = await fetch('/api/sube-grup/grup-hareketleri/group-number', {
+                method: 'PATCH',
+                credentials: 'same-origin',
+                headers: {
+                  Accept: 'application/json',
+                  'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ groupKey: item.groupKey, groupNumber: input.value }),
+              });
+              const result = await response.json();
+              if (!response.ok) throw new Error(result.error || `Grup numarası kaydedilemedi (${response.status}).`);
+              item.groupNumber = result.groupNumber;
+              periodicMovementEntries.forEach((entry) => {
+                if (entry.groupKey === item.groupKey) entry.groupNumber = result.groupNumber || '';
+              });
+              renderGroupNumberCell(item, cell, isAdmin);
+              renderPeriodicMovementData();
+              movementStatus.textContent = 'Grup numarası kaydedildi.';
+            } catch (error) {
+              console.error('Grup numarası kaydedilemedi:', error);
+              movementStatus.classList.add('error');
+              movementStatus.textContent = error.message || 'Grup numarası kaydedilemedi.';
+              saveButton.disabled = false;
+              cancelButton.disabled = false;
+              input.focus();
+            }
+          });
+        });
+        editor.append(value, editButton);
+        cell.appendChild(editor);
+      }
+
+      const movementPersonRoles = [
+        { value: 'committee_chair', label: 'Grup başkanı' },
+        { value: 'committee_member', label: 'Grup üyesi' },
+        { value: 'security', label: 'Güvenlik' },
+        { value: 'driver', label: 'Şoför' },
+        { value: 'aircraft_crew', label: 'Uçak altı ekibi' },
+      ];
+      const movementTransportTypes = [
+        { value: 'armored_vehicle', label: 'Zırhlı araç' },
+        { value: 'escort_vehicle', label: 'Refakat aracı' },
+        { value: 'police_escort', label: 'Polis eskortu' },
+        { value: 'aircraft', label: 'Uçak' },
+        { value: 'nhf', label: 'NHF' },
+      ];
+      const movementDetailSides = [
+        { value: 'ankara', label: 'Ankara ekibi' },
+        { value: 'counterparty', label: 'Karşı depo ekibi' },
+      ];
+
+      function createMovementDetailsSelect(options, selectedValue) {
+        const select = document.createElement('select');
+        options.forEach((item) => {
+          const option = document.createElement('option');
+          option.value = item.value;
+          option.textContent = item.label;
+          option.selected = String(item.value) === String(selectedValue);
+          select.appendChild(option);
+        });
+        return select;
+      }
+
+      function createMovementPersonEntry(person = {}, personnelOptions = []) {
+        const row = document.createElement('div');
+        row.className = 'group-details-entry';
+        const role = createMovementDetailsSelect(movementPersonRoles, person.role || 'committee_member');
+        role.setAttribute('aria-label', 'Görev türü');
+        role.dataset.personRole = '';
+        const legacyName = !person.personnelId && person.fullName ? person.fullName : '';
+        const personnelSelectOptions = [
+          { value: '', label: 'Personel seçin' },
+          ...personnelOptions.map((personnel) => ({
+            value: String(personnel.id),
+            label: [
+              personnel.fullName,
+              personnel.sicil ? `Sicil ${personnel.sicil}` : '',
+              personnel.unvan,
+              personnel.birim,
+              Number(personnel.active) === 1 ? '' : 'Pasif · mevcut kayıt',
+            ].filter(Boolean).join(' · '),
+          })),
+          ...(legacyName
+            ? [{ value: 'legacy', label: `${legacyName} · Personel listesine bağlanmamış` }]
+            : []),
+        ];
+        const personnelSelect = createMovementDetailsSelect(
+          personnelSelectOptions,
+          person.personnelId ? String(person.personnelId) : legacyName ? 'legacy' : '',
+        );
+        personnelSelect.setAttribute('aria-label', 'Personel listesinden görevli seçin');
+        personnelSelect.dataset.personnelId = '';
+        personnelSelect.dataset.legacyName = legacyName;
+        const side = createMovementDetailsSelect(movementDetailSides, person.side || 'ankara');
+        side.setAttribute('aria-label', 'Görevlinin bağlı olduğu taraf');
+        side.dataset.personSide = '';
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.textContent = 'Kaldır';
+        remove.setAttribute('aria-label', 'Görevliyi kaldır');
+        remove.addEventListener('click', () => row.remove());
+        row.append(role, personnelSelect, side, remove);
+        return row;
+      }
+
+      function createMovementTransportEntry(transport = {}) {
+        const row = document.createElement('div');
+        row.className = 'group-details-entry transport';
+        const type = createMovementDetailsSelect(movementTransportTypes, transport.transportType || 'armored_vehicle');
+        type.setAttribute('aria-label', 'Ulaşım türü');
+        type.dataset.transportType = '';
+        const details = document.createElement('input');
+        details.type = 'text';
+        details.maxLength = 120;
+        details.placeholder = 'Araç / sefer bilgisi (isteğe bağlı)';
+        details.value = transport.details || '';
+        details.setAttribute('aria-label', 'Araç veya sefer bilgisi');
+        details.dataset.transportDetails = '';
+        const side = createMovementDetailsSelect(movementDetailSides, transport.side || 'ankara');
+        side.setAttribute('aria-label', 'Ulaşım kaydının bağlı olduğu taraf');
+        side.dataset.transportSide = '';
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.textContent = 'Kaldır';
+        remove.setAttribute('aria-label', 'Ulaşım kaydını kaldır');
+        remove.addEventListener('click', () => row.remove());
+        row.append(type, details, side, remove);
+        return row;
+      }
+
+      function renderMovementGroupDetails(item, data, notice = '') {
+        const groupNumber = item.groupNumber || 'Grup numarası atanmadı';
+        movementGroupDetailsTitle.textContent = groupNumber;
+        const date = JSON.parse(item.groupKey)[0];
+        const source = [
+          item.values?.KAYNAK_LOKASYON_TUR,
+          item.values?.KAYNAK_LOKASYON_BAGLI_BIRIM,
+        ].filter(Boolean).join(' · ');
+        const target = [
+          item.values?.HEDEF_LOKASYON,
+          item.values?.HEDEF_LOKASYON_TUR,
+          item.values?.HEDEF_LOKASYON_BAGLI_BIRIM,
+        ].filter(Boolean).join(' · ');
+        movementGroupDetailsSubtitle.textContent = `${formatDate(date)} · ${source || 'Kaynak belirtilmemiş'} → ${target || 'Hedef belirtilmemiş'}`;
+        movementGroupDetailsContent.replaceChildren();
+
+        const overview = document.createElement('section');
+        overview.className = 'periodic-group-detail';
+        const overviewTitle = document.createElement('h4');
+        overviewTitle.textContent = 'Hareket bilgisi';
+        const metadata = document.createElement('div');
+        metadata.className = 'periodic-group-detail-meta';
+        [
+          ['Grup numarası', item.groupNumber || 'Atanmadı'],
+          ['Hareket tarihi', formatDate(date)],
+          ['Kaynak', source],
+          ['Hedef', target],
+        ].forEach(([label, value]) => {
+          const cell = document.createElement('div');
+          const caption = document.createElement('span');
+          caption.textContent = label;
+          const content = document.createElement('strong');
+          content.textContent = value || '—';
+          cell.append(caption, content);
+          metadata.appendChild(cell);
+        });
+        overview.append(overviewTitle, metadata);
+        movementGroupDetailsContent.appendChild(overview);
+
+        const accordion = createGroupDetailsAccordion();
+        const peopleSection = document.createElement('section');
+        peopleSection.className = 'group-details-section';
+        const peopleHeading = document.createElement('div');
+        peopleHeading.className = 'group-details-section-heading';
+        const peopleTitle = document.createElement('h4');
+        peopleTitle.textContent = 'Grup heyeti, güvenlik ve şoförler';
+        peopleHeading.appendChild(peopleTitle);
+        const peopleHelp = document.createElement('p');
+        peopleHelp.className = 'group-details-help';
+        peopleHelp.textContent = 'Uçaklı gruplarda görev türü olarak “Uçak altı ekibi” seçilebilir.';
+        const peopleList = document.createElement('div');
+        peopleList.className = 'group-details-entry-list';
+        (data.people || []).forEach((person) => {
+          if (data.isAdmin) {
+            peopleList.appendChild(createMovementPersonEntry(person, data.personnelOptions || []));
+          } else {
+            const personEntry = document.createElement('div');
+            personEntry.className = 'group-details-readonly-item';
+            const roleLabel = movementPersonRoles.find((role) => role.value === person.role)?.label || person.role;
+            const sideLabel = movementDetailSides.find((side) => side.value === person.side)?.label || person.side;
+            const roleText = document.createElement('strong');
+            roleText.textContent = roleLabel;
+            personEntry.append(roleText, document.createTextNode(` · ${person.fullName} · ${sideLabel}`));
+            peopleList.appendChild(personEntry);
+          }
+        });
+        if (!peopleList.childElementCount && !data.isAdmin) {
+          const empty = document.createElement('p');
+          empty.className = 'periodic-group-drawer-empty';
+          empty.textContent = 'Henüz görevli bilgisi girilmedi.';
+          peopleList.appendChild(empty);
+        }
+        peopleSection.append(peopleHeading, peopleHelp, peopleList);
+        if (data.isAdmin) {
+          const addPerson = document.createElement('button');
+          addPerson.type = 'button';
+          addPerson.className = 'group-details-add';
+          addPerson.textContent = 'Kişi ekle';
+          addPerson.addEventListener('click', () => {
+            const entry = createMovementPersonEntry({}, data.personnelOptions || []);
+            peopleList.appendChild(entry);
+            entry.querySelector('[data-personnel-id]').focus();
+          });
+          peopleSection.appendChild(addPerson);
+        }
+        accordion.content.appendChild(peopleSection);
+
+        const transportSection = document.createElement('section');
+        transportSection.className = 'group-details-section';
+        const transportHeading = document.createElement('div');
+        transportHeading.className = 'group-details-section-heading';
+        const transportTitle = document.createElement('h4');
+        transportTitle.textContent = 'Ulaşım ve refakat';
+        transportHeading.appendChild(transportTitle);
+        const transportList = document.createElement('div');
+        transportList.className = 'group-details-entry-list';
+        (data.transports || []).forEach((transport) => {
+          if (data.isAdmin) {
+            transportList.appendChild(createMovementTransportEntry(transport));
+          } else {
+            const transportEntry = document.createElement('div');
+            transportEntry.className = 'group-details-readonly-item';
+            const typeLabel = movementTransportTypes.find((type) => type.value === transport.transportType)?.label || transport.transportType;
+            const sideLabel = movementDetailSides.find((side) => side.value === transport.side)?.label || transport.side;
+            const typeText = document.createElement('strong');
+            typeText.textContent = typeLabel;
+            transportEntry.append(typeText, document.createTextNode(
+              ` · ${transport.details || 'Ayrıntı yok'} · ${sideLabel}`,
+            ));
+            transportList.appendChild(transportEntry);
+          }
+        });
+        if (!transportList.childElementCount && !data.isAdmin) {
+          const empty = document.createElement('p');
+          empty.className = 'periodic-group-drawer-empty';
+          empty.textContent = 'Henüz ulaşım veya refakat bilgisi girilmedi.';
+          transportList.appendChild(empty);
+        }
+        transportSection.append(transportHeading, transportList);
+        if (data.isAdmin) {
+          const addTransport = document.createElement('button');
+          addTransport.type = 'button';
+          addTransport.className = 'group-details-add';
+          addTransport.textContent = 'Ulaşım kaydı ekle';
+          addTransport.addEventListener('click', () =>
+            transportList.appendChild(createMovementTransportEntry()));
+          transportSection.appendChild(addTransport);
+        }
+        accordion.content.appendChild(transportSection);
+        movementGroupDetailsContent.appendChild(accordion.element);
+
+        const reciprocalEntries = data.isAdmin ? getReciprocalMovementEntries(item) : [];
+        let counterpartCopyCheckbox = null;
+        if (reciprocalEntries.length) {
+          const counterpartSection = document.createElement('section');
+          counterpartSection.className = 'group-details-section';
+          const counterpartTitle = document.createElement('h4');
+          counterpartTitle.textContent = 'Karşılıklı grup';
+          counterpartSection.appendChild(counterpartTitle);
+          if (reciprocalEntries.length === 1) {
+            const counterpart = reciprocalEntries[0];
+            const option = document.createElement('label');
+            option.className = 'group-details-copy-option';
+            const checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.dataset.copyCounterpartGroupKey = counterpart.groupKey;
+            counterpartCopyCheckbox = checkbox;
+            const copyText = document.createElement('span');
+            const question = document.createElement('strong');
+            question.textContent = 'Karşılıklı gruplarda heyet aynı mı?';
+            const explanation = document.createElement('small');
+            explanation.textContent = `Evet. Grup numarası hariç bu ekrandaki heyet ve ulaşım bilgileri ${counterpart.groupNumber || 'karşılıklı gruba'} aktarılır.`;
+            copyText.append(question, explanation);
+            option.append(checkbox, copyText);
+            counterpartSection.appendChild(option);
+          } else {
+            const warning = document.createElement('p');
+            warning.className = 'group-details-help';
+            warning.textContent = 'Birden fazla karşılıklı grup bulunduğu için otomatik aktarım seçeneği sunulamıyor.';
+            counterpartSection.appendChild(warning);
+          }
+          movementGroupDetailsContent.appendChild(counterpartSection);
+        }
+
+        const status = document.createElement('p');
+        status.className = 'group-details-status';
+        status.setAttribute('role', 'status');
+        status.textContent = notice || (data.isAdmin
+          ? 'Kişi sayısı değişebilir. Her kayıtta ilgili tarafı belirtin.'
+          : '');
+        movementGroupDetailsContent.appendChild(status);
+
+        if (data.isAdmin) {
+          const save = document.createElement('button');
+          save.type = 'button';
+          save.className = 'group-details-save';
+          save.textContent = 'Grup detaylarını kaydet';
+          save.addEventListener('click', async () => {
+            const people = [...peopleList.querySelectorAll('.group-details-entry')].map((entry) => {
+              const personnelSelect = entry.querySelector('[data-personnel-id]');
+              return {
+                role: entry.querySelector('[data-person-role]').value,
+                personnelId: personnelSelect.value && personnelSelect.value !== 'legacy'
+                  ? Number(personnelSelect.value)
+                  : null,
+                legacyName: personnelSelect.value === 'legacy' ? personnelSelect.dataset.legacyName : '',
+                side: entry.querySelector('[data-person-side]').value,
+              };
+            }).filter((person) => person.personnelId || person.legacyName);
+            const transports = [...transportList.querySelectorAll('.group-details-entry')].map((entry) => ({
+              transportType: entry.querySelector('[data-transport-type]').value,
+              details: entry.querySelector('[data-transport-details]').value.trim(),
+              side: entry.querySelector('[data-transport-side]').value,
+            }));
+            const counterpartGroupKey = counterpartCopyCheckbox?.checked
+              ? counterpartCopyCheckbox.dataset.copyCounterpartGroupKey
+              : '';
+            save.disabled = true;
+            status.classList.remove('error');
+            status.textContent = 'Grup detayları kaydediliyor…';
+            try {
+              const response = await fetch('/api/sube-grup/grup-hareketleri/details', {
+                method: 'PUT',
+                credentials: 'same-origin',
+                headers: {
+                  Accept: 'application/json',
+                  'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ groupKey: item.groupKey, counterpartGroupKey, people, transports }),
+              });
+              if (!(response.headers.get('content-type') || '').includes('application/json')) {
+                throw new Error(`Grup detayları kaydedilemedi (${response.status}).`);
+              }
+              const result = await response.json();
+              if (!response.ok) throw new Error(result.error || `Grup detayları kaydedilemedi (${response.status}).`);
+              const groupKeysToUpdate = new Set([
+                item.groupKey,
+                ...(result.copiedToCounterpart ? [counterpartGroupKey] : []),
+              ]);
+              const groupLeader = people
+                .filter((person) => person.role === 'committee_chair')
+                .map((person) => person.personnelId
+                  ? data.personnelOptions.find((option) => option.id === person.personnelId)?.fullName || ''
+                  : person.legacyName || '')
+                .filter(Boolean)
+                .join(', ');
+              periodicMovementEntries.forEach((entry) => {
+                if (groupKeysToUpdate.has(entry.groupKey)) entry.groupLeader = groupLeader;
+              });
+              renderPeriodicMovementData();
+              const saveNotice = result.copiedToCounterpart
+                ? 'Grup detayları kaydedildi ve karşılıklı gruba aktarıldı.'
+                : reciprocalEntries.length > 1
+                  ? 'Grup detayları kaydedildi. Birden fazla karşılıklı grup bulunduğu için otomatik aktarım yapılmadı.'
+                  : 'Grup detayları kaydedildi.';
+              renderMovementGroupDetails(item, { ...data, people: result.people, transports: result.transports }, saveNotice);
+            } catch (error) {
+              console.error('Grup detayları kaydedilemedi:', error);
+              status.classList.add('error');
+              status.textContent = error.message || 'Grup detayları kaydedilemedi.';
+              save.disabled = false;
+            }
+          });
+          movementGroupDetailsContent.appendChild(save);
+        }
+      }
+
+      async function openMovementGroupDetails(item, triggerElement) {
+        const sequence = ++movementGroupDetailsLoadSequence;
+        movementGroupDetailsReturnFocus = triggerElement || document.activeElement;
+        movementGroupDetailsTitle.textContent = item.groupNumber || 'Grup detayları';
+        movementGroupDetailsSubtitle.textContent = 'Kayıt bilgileri yükleniyor…';
+        movementGroupDetailsContent.replaceChildren();
+        const loading = document.createElement('p');
+        loading.className = 'periodic-group-drawer-note';
+        loading.textContent = 'Grup detayları yükleniyor…';
+        movementGroupDetailsContent.appendChild(loading);
+        movementGroupDetailsDrawer.hidden = false;
+        document.body.classList.add('periodic-drawer-open');
+        movementGroupDetailsClose.focus();
+        try {
+          const query = new URLSearchParams({ groupKey: item.groupKey });
+          const response = await fetch(`/api/sube-grup/grup-hareketleri/details?${query}`, {
+            credentials: 'same-origin',
+            headers: { Accept: 'application/json' },
+          });
+          if (!(response.headers.get('content-type') || '').includes('application/json')) {
+            throw new Error(`Grup detayları alınamadı (${response.status}).`);
+          }
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.error || `Grup detayları alınamadı (${response.status}).`);
+          if (sequence !== movementGroupDetailsLoadSequence) return;
+          renderMovementGroupDetails(item, data);
+        } catch (error) {
+          if (sequence !== movementGroupDetailsLoadSequence) return;
+          console.error('Grup detayları yüklenemedi:', error);
+          movementGroupDetailsContent.replaceChildren();
+          const message = document.createElement('p');
+          message.className = 'group-details-status error';
+          message.textContent = error.message || 'Grup detayları yüklenemedi.';
+          movementGroupDetailsContent.appendChild(message);
+        }
+      }
+
+      function closeMovementGroupDetails() {
+        if (movementGroupDetailsDrawer.hidden) return;
+        movementGroupDetailsLoadSequence += 1;
+        movementGroupDetailsDrawer.hidden = true;
+        document.body.classList.remove('periodic-drawer-open');
+        const returnFocus = movementGroupDetailsReturnFocus;
+        movementGroupDetailsReturnFocus = null;
+        if (returnFocus && typeof returnFocus.focus === 'function') returnFocus.focus();
+      }
+
+      async function loadMovementData(page = 1) {
+        const loadSequence = ++movementLoadSequence;
+        movementStatus.classList.remove('error');
+        movementStatus.textContent = 'Grup hareketleri yükleniyor…';
+        periodicMovementStatus.classList.remove('error');
+        periodicMovementStatus.textContent = 'Dönemsel grup hareketleri yükleniyor…';
+        movementPrevious.disabled = true;
+        movementNext.disabled = true;
+        try {
+          await getMovementDateRange();
+          if (!initialDataRangeApplied) {
+            initialDataRangeApplied = true;
+            if (!userSelectedDateRange && movementDataRange?.endDate) {
+              const latestDate = fromIso(movementDataRange.endDate);
+              startDate = `${latestDate.getFullYear()}-01-01`;
+              endDate = movementDataRange.endDate;
+              viewYear = latestDate.getFullYear();
+              viewMonth = latestDate.getMonth();
+              yearWindowStart = Math.max(2020, viewYear - 5);
+              updateRange();
+              renderSlicers();
+            }
+          }
+          const requestedStartDate = startDate;
+          const requestedEndDate = endDate;
+          const cacheKey = `${requestedStartDate}|${requestedEndDate}`;
+          if (movementRowsCacheKey !== cacheKey || !movementRowsCache) {
+            const firstPage = await fetchMovementPage(requestedStartDate, requestedEndDate, 1);
+            const allPages = await fetchAllMovementPages(requestedStartDate, requestedEndDate, firstPage);
+            if (loadSequence !== movementLoadSequence) return;
+            movementRowsCacheKey = cacheKey;
+            movementRowsCache = allPages;
+          }
+          if (loadSequence !== movementLoadSequence) return;
+          const allRows = movementRowsCache.rows;
+          const selectedFilters = getSelectedMovementFilters();
+          const filterOptions = Object.fromEntries(movementFilterDefinitions.map((filter) => [
+            filter.key,
+            getMovementFilterOptions(allRows, filter, selectedFilters),
+          ]));
+          const matchingRows = allRows.filter((row) => rowMatchesMovementFilters(row, selectedFilters));
+          periodicMovementEntries = getPeriodicMovementEntries(
+            matchingRows,
+            movementRowsCache.businessDateHeader,
+          );
+          renderPeriodicMovementData();
+          const pageSize = movementRowsCache.pageSize || 100;
+          const totalRows = matchingRows.length;
+          const pageCount = Math.max(1, Math.ceil(totalRows / pageSize));
+          const currentPage = Math.min(page, pageCount);
+          const rows = matchingRows.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+          const dates = matchingRows.map((row) => row.values?.[movementRowsCache.businessDateHeader]).filter(Boolean);
+          const availableRange = dates.length
+            ? {
+                startDate: dates.reduce((earliest, value) => value < earliest ? value : earliest),
+                endDate: dates.reduce((latest, value) => value > latest ? value : latest),
+              }
+            : { startDate: '', endDate: '' };
+          renderMovementData({
+            ...movementRowsCache,
+            rows,
+            totalRows,
+            totalDenominationRows: matchingRows.reduce((total, row) => total + Number(row.denominationRowCount || 0), 0),
+            invalidDateRows: movementRowsCache.invalidDateRows,
+            filterOptions,
+            page: currentPage,
+            pageSize,
+            pageCount,
+            availableRange,
+          });
+        } catch (error) {
+          if (loadSequence !== movementLoadSequence) return;
+          console.error('Grup hareketleri yüklenemedi:', error);
+          movementStatus.classList.add('error');
+          movementStatus.textContent = error.message || 'Grup hareketleri yüklenemedi.';
+          movementTable.tHead.replaceChildren();
+          movementTable.tBodies[0].replaceChildren();
+          movementPageInfo.textContent = '';
+          movementPrevious.disabled = true;
+          movementNext.disabled = true;
+          setMetric('movementRowCount', '—');
+          setMetric('movementRecordCount', '—');
+          setMetric('movementStartDate', '—');
+          setMetric('movementEndDate', '—');
+          setMetric('periodicIncomingAmount', '—');
+          setMetric('periodicOutgoingAmount', '—');
+          setMetric('periodicIncomingGroupCount', '—');
+          setMetric('periodicOutgoingGroupCount', '—');
+          setMetric('periodicIncomingPackageCount', '—');
+          setMetric('periodicOutgoingPackageCount', '—');
+          periodicIncomingBreakdown.replaceChildren();
+          periodicOutgoingBreakdown.replaceChildren();
+          periodicIncomingPackageBreakdown.replaceChildren();
+          periodicOutgoingPackageBreakdown.replaceChildren();
+          renderPeriodicMovementError(error.message || 'Dönemsel grup hareketleri yüklenemedi.');
+        }
+      }
+
+      function renderYears() {
+        yearSlicer.replaceChildren();
+        const previousYears = document.createElement('button');
+        previousYears.type = 'button';
+        previousYears.className = 'slicer-button';
+        previousYears.dataset.yearPrevious = '';
+        previousYears.textContent = '‹';
+        previousYears.setAttribute('aria-label', 'Önceki yıllar');
+        previousYears.disabled = yearWindowStart <= 2020;
+        yearSlicer.appendChild(previousYears);
+        for (let year = yearWindowStart; year < yearWindowStart + 7; year += 1) {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = `slicer-button${year === viewYear ? ' selected' : ''}`;
+          button.textContent = String(year);
+          button.dataset.value = String(year);
+          yearSlicer.appendChild(button);
+        }
+      }
+
+      function renderMonths() {
+        monthSlicer.replaceChildren();
+        monthNames.forEach((name, month) => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = `slicer-button${month === viewMonth ? ' selected' : ''}`;
+          button.innerHTML = `<span class="month-number">${pad(month + 1)}</span><span class="month-name">${name}</span>`;
+          button.dataset.value = String(month + 1);
+          monthSlicer.appendChild(button);
+        });
+      }
+
+      function renderDays() {
+        daySlicer.replaceChildren();
+        daySlicer.classList.add('calendar-days');
+        const weekdays = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+        const firstWeekday = (new Date(viewYear, viewMonth, 1).getDay() + 6) % 7;
+        const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+        weekdays.forEach((name, index) => {
+          const label = document.createElement('span');
+          label.className = 'calendar-weekday';
+          label.textContent = name;
+          label.style.gridColumn = String(index + 1);
+          label.style.gridRow = '1';
+          daySlicer.appendChild(label);
+        });
+        for (let day = 1; day <= daysInMonth; day += 1) {
+          const value = `${viewYear}-${pad(viewMonth + 1)}-${pad(day)}`;
+          const date = new Date(viewYear, viewMonth, day);
+          const weekday = (firstWeekday + day - 1) % 7;
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = `slicer-button${value === startDate || value === endDate ? ' selected' : ''}${value === isoToday ? ' today' : ''}${weekday > 4 ? ' weekend' : ''}`;
+          button.textContent = String(day);
+          button.dataset.value = String(day);
+          button.setAttribute('aria-label', formatDate(value));
+          button.style.gridColumn = String(weekday + 1);
+          button.style.gridRow = String(Math.floor((firstWeekday + day - 1) / 7) + 2);
+          daySlicer.appendChild(button);
+        }
+      }
+
+      function renderSlicers() {
+        renderYears();
+        renderMonths();
+        renderDays();
+      }
+
+      function selectDate(value) {
+        if (datePicker.dataset.dateTarget === 'end') {
+          endDate = value;
+          if (endDate < startDate) startDate = endDate;
+        } else {
+          startDate = value;
+          if (startDate > endDate) endDate = startDate;
+        }
+        const selectedDate = fromIso(value);
+        viewYear = selectedDate.getFullYear();
+        viewMonth = selectedDate.getMonth();
+        yearWindowStart = Math.max(2020, viewYear - 5);
+        updateRange();
+        renderSlicers();
+        datePicker.dispatchEvent(new CustomEvent('date-selection-change', { bubbles: true }));
+      }
+
+      yearSlicer.addEventListener('click', (event) => {
+        const previousYears = event.target.closest('[data-year-previous]');
+        if (previousYears) {
+          yearWindowStart = Math.max(2020, yearWindowStart - 5);
+          renderYears();
+          return;
+        }
+        const button = event.target.closest('[data-value]');
+        if (!button) return;
+        viewYear = Number(button.dataset.value);
+        if (viewYear < yearWindowStart || viewYear >= yearWindowStart + 7) {
+          yearWindowStart = Math.max(2020, viewYear - 5);
+        }
+        renderSlicers();
+      });
+      monthSlicer.addEventListener('click', (event) => {
+        const button = event.target.closest('[data-value]');
+        if (!button) return;
+        viewMonth = Number(button.dataset.value) - 1;
+        renderSlicers();
+      });
+      daySlicer.addEventListener('click', (event) => {
+        const button = event.target.closest('[data-value]');
+        if (button) selectDate(`${viewYear}-${pad(viewMonth + 1)}-${pad(Number(button.dataset.value))}`);
+      });
+      datePicker.addEventListener('date-selection-mode-change', (event) => {
+        const target = event.detail?.target;
+        datePicker.dataset.dateTarget = target === 'end' ? 'end' : 'start';
+        const selectedDate = fromIso(datePicker.dataset.dateTarget === 'end' ? endDate : startDate);
+        viewYear = selectedDate.getFullYear();
+        viewMonth = selectedDate.getMonth();
+        yearWindowStart = Math.max(2020, viewYear - 5);
+        renderSlicers();
+      });
+      datePicker.addEventListener('date-range-change', (event) => {
+        userSelectedDateRange = true;
+        startDate = event.detail.startDate || startDate;
+        endDate = event.detail.endDate || endDate;
+        updateRange();
+        loadMovementData(1);
+      });
+
+      movementPrevious.addEventListener('click', () => {
+        if (movementPage > 1) loadMovementData(movementPage - 1);
+      });
+      movementNext.addEventListener('click', () => loadMovementData(movementPage + 1));
+      movementFilterDefinitions.forEach(({ element }) => {
+        element.addEventListener('change', () => loadMovementData(1));
+      });
+      periodicMovementTable.addEventListener('click', (event) => {
+        const row = event.target.closest('tr[data-group-date]');
+        if (!row) return;
+        openPeriodicGroupDrawer(
+          row.dataset.groupDate,
+          row.dataset.partnerKey,
+          row.dataset.direction || '',
+          row.dataset.groupKey || '',
+          row,
+        );
+      });
+      periodicMovementTable.addEventListener('keydown', (event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        const row = event.target.closest('tr[data-group-date]');
+        if (!row) return;
+        event.preventDefault();
+        openPeriodicGroupDrawer(
+          row.dataset.groupDate,
+          row.dataset.partnerKey,
+          row.dataset.direction || '',
+          row.dataset.groupKey || '',
+          row,
+        );
+      });
+      periodicGroupDrawerClose.addEventListener('click', closePeriodicGroupDrawer);
+      periodicGroupDrawerBackdrop.addEventListener('click', closePeriodicGroupDrawer);
+      periodicGroupDrawer.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          closePeriodicGroupDrawer();
+        } else if (event.key === 'Tab') {
+          event.preventDefault();
+          periodicGroupDrawerClose.focus();
+        }
+      });
+      movementGroupDetailsClose.addEventListener('click', closeMovementGroupDetails);
+      movementGroupDetailsBackdrop.addEventListener('click', closeMovementGroupDetails);
+      movementGroupDetailsDrawer.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          closeMovementGroupDetails();
+          return;
+        }
+        if (event.key !== 'Tab') return;
+        const focusable = [...movementGroupDetailsDrawer.querySelectorAll(
+          'button:not(:disabled), input:not(:disabled), select:not(:disabled)',
+        )];
+        if (!focusable.length) {
+          event.preventDefault();
+          movementGroupDetailsClose.focus();
+          return;
+        }
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      });
+      periodicMovementCategoriesElement.addEventListener('click', (event) => {
+        const button = event.target.closest('[data-periodic-category]');
+        if (!button) return;
+        activePeriodicCategory = button.dataset.periodicCategory;
+        activePeriodicUnit = '';
+        renderPeriodicMovementData();
+      });
+      periodicMovementCategoriesElement.addEventListener('keydown', (event) =>
+        handlePeriodicTabListKeydown(event, periodicMovementCategoriesElement));
+      periodicMovementUnitsElement.addEventListener('click', (event) => {
+        const button = event.target.closest('[data-periodic-unit]');
+        if (!button) return;
+        activePeriodicUnit = button.dataset.periodicUnit;
+        renderPeriodicMovementData();
+      });
+      periodicMovementUnitsElement.addEventListener('keydown', (event) =>
+        handlePeriodicTabListKeydown(event, periodicMovementUnitsElement));
+      periodicMovementSearch.addEventListener('input', renderPeriodicMovementData);
+      document.querySelectorAll('[data-periodic-view]').forEach((button) => {
+        button.addEventListener('click', () => {
+          periodicMovementView = button.dataset.periodicView;
+          document.querySelectorAll('[data-periodic-view]').forEach((viewButton) => {
+            viewButton.setAttribute('aria-pressed', String(viewButton === button));
+          });
+          renderPeriodicMovementData();
+        });
+      });
+
+      document.getElementById('showNotice').addEventListener('click', () => {
+        if (window.parent === window) {
+          const message = document.getElementById('message');
+          message.textContent = 'Şube Grup bildirimleri bu merkezî pencerede görüntülenecektir.';
+          message.hidden = false;
+          return;
+        }
+        window.parent.postMessage({ type: 'sube-grup-notice', title: 'Bildirim Merkezi', content: 'Şube Grup bildirimleri bu merkezî pencerede görüntülenecektir.' }, location.origin);
+      });
+
+      function selectTab(tabId) {
+        if (!Object.prototype.hasOwnProperty.call(tabNames, tabId)) return;
+        activeTab = tabId;
+        Object.keys(tabNames).forEach((id) => {
+          const panel = document.getElementById(`panel-${id}`);
+          panel.hidden = id !== tabId;
+        });
+        pageTabs.forEach((tab) => tab.setAttribute('aria-selected', String(tab.dataset.pageTab === activeTab)));
+        activeTabLabel.textContent = tabNames[tabId];
+        if (window.parent !== window) window.parent.postMessage({ type: 'sube-grup-active-tab', tabId }, location.origin);
+      }
+
+      pageTabs.forEach((tab) => tab.addEventListener('click', () => selectTab(tab.dataset.pageTab)));
+      window.addEventListener('message', (event) => {
+        if (event.origin !== location.origin || event.source !== window.parent) return;
+        if (event.data?.type === 'sube-grup-select-tab') selectTab(event.data.tabId);
+      });
+
+      function reportHeight() {
+        if (window.parent === window) return;
+        window.parent.postMessage({
+          type: 'sube-grup-height',
+          height: Math.ceil(document.documentElement.scrollHeight),
+        }, location.origin);
+      }
+
+      updateRange();
+      renderSlicers();
+      renderPeriodicMovementData();
+      selectTab('periodic');
+      loadMovementData();
+      if (typeof ResizeObserver === 'function') {
+        new ResizeObserver(reportHeight).observe(document.body);
+      }
+      window.addEventListener('load', reportHeight, { once: true });
+      requestAnimationFrame(reportHeight);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,2244 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <title>Ankara Şubesi Sayılmamış Kap Verileri · TCMB</title>
+  <style>
+    *, *::before, *::after { font-family: "Open Sans", Arial, sans-serif !important; }
+    :root {
+      --navy:#203849;
+      --red:#d50032;
+      --line:#dce2e6;
+      --muted:#697780;
+      --canvas:#f2f4f5;
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; min-width:320px; min-height:0; max-width:100%; overflow-x:hidden; color:#28343d; background:#f3f5f7; font:14px/1.5 Arial,sans-serif; }
+    main { max-width:none; margin:0; padding:12px 14px 24px; }
+    .crumb { margin:0 0 8px; color:var(--muted); font-size:12px; }
+    h1 { margin:0 0 22px; color:var(--navy); font-size:28px; }
+    .panel { min-height:0; padding:22px; border:1px solid #d8e0e5; border-radius:12px; background:#fff; box-shadow:0 10px 30px #20384912; overflow:hidden; }
+    .panel-header { display:flex; align-items:center; justify-content:space-between; gap:20px; margin:-22px -22px 22px; padding:16px 22px; color:#fff; background:#203849; font-size:20px; font-weight:800; line-height:1.25; }
+    .panel-header-total { display:grid; gap:2px; min-width:190px; text-align:right; }
+    .panel-header-total-label { color:#b9d1e2; font-size:10px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+    .panel-header-total-value { font-size:22px; line-height:1.1; }
+    .panel-header-total-unit { color:#dbe7ed; font-size:11px; font-weight:700; }
+    .date-card, .report-card { border:1px solid #d8e0e5; border-radius:8px; background:#fff; box-shadow:0 10px 30px #20384912; }
+    .date-card { padding:0; border:0; border-radius:0; background:transparent; box-shadow:none; }
+    .report-card { overflow:hidden; }
+    .report-card-body { padding:18px; }
+    .report-card { margin-top:16px; }
+    .report-tabs { display:none; width:100%; gap:7px; margin:0; padding:0 18px; border-bottom:10px solid var(--red); }
+    .report-tab { padding:7px 16px; border:1px solid var(--red); border-bottom:0; border-radius:9px 9px 0 0; color:var(--red); background:transparent; cursor:pointer; font:650 13px Arial,sans-serif; }
+    .report-tab[aria-selected="true"] { color:#fff; background:var(--red); }
+    .uncounted-summary { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:16px; margin-bottom:14px; }
+    .uncounted-summary-card { min-width:0; min-height:0; padding:16px; border:1px solid #d5dce2; border-top:0; border-radius:8px; background:#f6f8fa; box-shadow:0 7px 18px #20384912; }
+    .uncounted-summary-card h3 { margin:0; color:#203849; font-size:14px; font-weight:800; }
+    .summary-card-total { margin:4px 0 14px; }
+    .summary-card-total { display:flex; align-items:baseline; gap:6px; margin:4px 0 14px; color:#203849; }
+    .summary-card-total strong { font-size:25px; line-height:1; }
+    .summary-card-total span { color:#697780; font-size:11px; font-weight:700; }
+    .summary-chart { display:grid; gap:0; }
+    .summary-chart-header { display:grid; grid-template-columns:62px minmax(0,1fr) auto; gap:8px; padding:5px 14px 7px; color:#111; font-size:11px; font-weight:800; }
+    .summary-chart-header span:last-child { text-align:right; }
+    .summary-chart-row { display:grid; grid-template-columns:62px minmax(0,1fr) auto; align-items:center; gap:8px; min-height:34px; padding:6px 14px; border-top:1px solid #dce2e6; color:#111; background:#fff; font-size:12px; font-weight:400; }
+    .summary-chart-row:nth-child(odd) { background:#f8fafb; }
+    .summary-chart-row > span { white-space:nowrap; }
+    .delivery-card .summary-chart-row { grid-template-columns:minmax(0,145px) minmax(0,1fr) auto; }
+    .delivery-card .summary-chart-row > span { min-width:0; overflow-wrap:anywhere; white-space:normal; line-height:1.25; }
+    .summary-chart-track { position:relative; height:16px; overflow:hidden; border-radius:3px; background:#e9edf1; }
+    .summary-chart-bar { height:100%; min-width:2px; border-radius:3px; background:var(--red); }
+    .summary-chart-percent { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:#fff; font-size:10px; font-weight:700; }
+    .package-card .summary-chart-bar { background:#087c4b; }
+    .denomination-card { border-top-color:#315b7b; }
+    .delivery-card { border-top-color:#a49a3a; }
+    .denomination-card .summary-chart-bar { background:#315b7b; }
+    .delivery-card .summary-chart-bar { background:#a49a3a; }
+    .matrix-card { grid-column:1 / -1; border-top-color:#203849; overflow:auto; }
+    .summary-matrix { width:100%; min-width:620px; border-collapse:collapse; background:#fff; }
+    .summary-matrix th, .summary-matrix td { padding:9px 11px; border:1px solid #dce2e6; text-align:center; font:13px/1.3 Arial, sans-serif !important; white-space:nowrap; }
+    .summary-matrix th { color:#fff; background:#203849; border-color:#fff !important; font-weight:700; }
+    .summary-matrix th:first-child, .summary-matrix td:first-child { text-align:left; }
+    .summary-matrix td:first-child { color:#203849; background:#f1f3f5; font-weight:800; }
+    .summary-matrix tbody tr:nth-child(even) td { background:#f7f9fb; }
+    .summary-matrix tbody tr:nth-child(even) td:first-child { background:#e9edf0; }
+    .summary-matrix tbody tr:hover td { background:#edf3f7; }
+    .summary-matrix tbody tr:hover td:first-child { background:#e5edf2; }
+    .summary-matrix tbody td { height:18px; padding:3px 11px; line-height:1.05; }
+    .delivery-analysis-table tbody td { height:18px; padding:3px 11px; line-height:1.05; }
+    .summary-matrix .matrix-cap { color:#315b7b; font-size:11px; font-weight:700; }
+    .summary-matrix .matrix-package { color:#111; font-weight:700; }
+    .summary-matrix .matrix-separator { color:#697780; }
+    .summary-matrix tfoot td { color:#203849; background:#e8ecef; font-weight:800; }
+    .summary-matrix tfoot td:last-child { color:#203849; background:#c7e9a5; border:0; font-size:11px; font-weight:800; }
+    .summary-matrix { overflow:hidden; border-radius:8px; }
+    .summary-matrix th,
+    .summary-matrix tfoot td,
+    .summary-matrix tfoot td:last-child,
+    .summary-matrix tfoot td:first-child { color:#fff; background:#667585; border-color:#fff !important; }
+    .summary-matrix thead th:first-child { border-top-left-radius:8px; }
+    .summary-matrix thead th:last-child { border-top-right-radius:8px; }
+    .summary-matrix tfoot td:first-child { border-bottom-left-radius:8px; }
+    .summary-matrix tfoot td:last-child { border-bottom-right-radius:8px; }
+    .summary-matrix tfoot td,
+    .summary-matrix tfoot td:first-child,
+    .summary-matrix tfoot td:last-child {
+      color:#fff !important;
+      background:#667585 !important;
+      border:1px solid #fff !important;
+    }
+    .summary-matrix tfoot .matrix-cap,
+    .summary-matrix tfoot .matrix-package,
+    .summary-matrix tfoot .matrix-separator {
+      border:0 !important;
+      outline:0 !important;
+    }
+    .summary-matrix tfoot .matrix-cap,
+    .summary-matrix tfoot .matrix-package,
+    .summary-matrix tfoot .matrix-separator { color:#fff; }
+    .delivery-analysis[hidden] { display:none; }
+    .delivery-analysis h2 { margin:0 0 12px; color:#203849; font-size:16px; }
+    .delivery-analysis-table-wrap { display:block !important; width:100%; max-width:100%; min-height:80px; overflow-x:auto; overflow-y:visible; visibility:visible !important; }
+    .delivery-analysis-table { width:100%; min-width:760px; border-collapse:collapse; background:#fff; }
+    .delivery-analysis-table th, .delivery-analysis-table td { padding:9px 11px; border:1px solid #dce2e6; text-align:center; font:13px/1.3 Arial, sans-serif !important; white-space:nowrap; }
+    .delivery-analysis-table th { color:#fff; background:#667585; font-weight:700; border:1px solid #fff; }
+    .delivery-analysis-table {
+      overflow:hidden;
+      border-radius:8px;
+    }
+    .delivery-analysis-table thead th,
+    .delivery-analysis-table thead th:first-child,
+    .delivery-analysis-table thead th:last-child {
+      color:#fff;
+      background:#667585;
+      border:1px solid #fff;
+    }
+    .delivery-analysis-table thead th:first-child { border-top-left-radius:8px; }
+    .delivery-analysis-table thead th:last-child { border-top-right-radius:8px; }
+    .delivery-analysis-table tfoot td,
+    .delivery-analysis-table tfoot td:first-child,
+    .delivery-analysis-table tfoot td:last-child {
+      color:#fff !important;
+      background:#667585 !important;
+      border:1px solid #fff !important;
+    }
+    .delivery-analysis-table tfoot .delivery-cap,
+    .delivery-analysis-table tfoot .delivery-package,
+    .delivery-analysis-table tfoot .delivery-separator {
+      border:0 !important;
+      outline:0 !important;
+    }
+    .delivery-analysis-table tfoot td:first-child { border-bottom-left-radius:8px; }
+    .delivery-analysis-table tfoot td:last-child { border-bottom-right-radius:8px; }
+    .summary-matrix th,
+    .summary-matrix tfoot td,
+    .delivery-analysis-table th,
+    .delivery-analysis-table tfoot td,
+    .delivery-analysis-table tfoot td:last-child,
+    .delivery-analysis-table tfoot td:first-child { color:#fff; background:#667585; border-color:#667585; }
+    .delivery-analysis-table td:first-child { color:#203849; background:#f1f3f5; font-weight:800; text-align:left; }
+    .delivery-analysis-table tbody tr:nth-child(even) td { background:#f7f9fb; }
+    .delivery-analysis-table tbody tr:nth-child(even) td:first-child { background:#e9edf0; }
+    .delivery-analysis-table tbody tr:hover td { background:#edf3f7; }
+    .delivery-analysis-table tbody tr:hover td:first-child { background:#e5edf2; }
+    .delivery-analysis-table tfoot td,
+    .delivery-analysis-table tfoot td:last-child,
+    .delivery-analysis-table tfoot td:first-child { color:#fff; background:#667585; border-color:#667585; font-weight:800; }
+    .delivery-analysis-table .delivery-cap { color:#315b7b; font-size:11px; font-weight:700; }
+    .delivery-analysis-table .delivery-package { color:#111; font-weight:700; }
+    .delivery-analysis-table .delivery-separator { color:#697780; }
+    .delivery-analysis-table tfoot .delivery-cap,
+    .delivery-analysis-table tfoot .delivery-package,
+    .delivery-analysis-table tfoot .delivery-separator { color:#fff; }
+    .summary-chart-value { min-width:55px; color:#111; text-align:right; font-size:12px; font-weight:400; }
+    .uncounted-summary[hidden], .report-wrap[hidden] { display:none; }
+    @media(min-width:1101px) {
+      .uncounted-summary.has-long-delivery-labels { grid-template-columns:1fr 1fr 1fr 1.5fr; }
+      .uncounted-summary.has-long-delivery-labels .delivery-card .summary-chart-header,
+      .uncounted-summary.has-long-delivery-labels .delivery-card .summary-chart-row {
+        grid-template-columns:minmax(0,1fr) minmax(0,1fr) 55px;
+        column-gap:12px;
+      }
+      .uncounted-summary.has-long-delivery-labels .delivery-card .summary-chart-track { width:auto; max-width:none; }
+    }
+    @media(max-width:1100px) { .uncounted-summary { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+    @media(max-width:700px) { .uncounted-summary { grid-template-columns:1fr; } }
+    @media(max-width:700px) { .panel-header { align-items:flex-start; flex-direction:column; gap:10px; } .panel-header-total { width:100%; min-width:0; text-align:left; } }
+    .report-toolbar { display:flex; align-items:center; justify-content:space-between; gap:14px; margin:0 0 14px; }
+    .report-actions { display:flex; justify-content:flex-end; gap:7px; margin:0; }
+    .report-action { display:inline-flex; align-items:center; gap:6px; padding:8px 12px; border:0; border-radius:6px; color:#fff; cursor:pointer; font:700 11px "Open Sans",Arial,sans-serif; transition:filter .15s ease,transform .15s ease; }
+    .report-action:hover { color:#fff; filter:brightness(.92); transform:translateY(-1px); }
+    .report-action::before { font-size:12px; }
+    .report-action.primary { background:#df1238; }
+    .report-action.primary::before { content:"⇩"; }
+    .report-action:nth-child(2) { background:#087c4b; }
+    .report-action:nth-child(2)::before { content:"▣"; }
+    .report-action:nth-child(3) { background:#315b7b; }
+    .report-action:nth-child(3)::before { content:"✉"; }
+    .report-action.is-loading { cursor:wait; opacity:.8; pointer-events:none; }
+    .report-action.is-loading::before { content:""; width:12px; height:12px; border:2px solid #ffffff80; border-top-color:#fff; border-radius:50%; animation:report-spin .7s linear infinite; }
+    @keyframes report-spin { to { transform:rotate(360deg); } }
+    .slicer { display:grid; gap:14px; }
+    .slicer-group { display:grid; gap:9px; padding:14px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+    .slicer-group + .slicer-group { margin-top:14px; }
+    .filter-layout { display:grid; grid-template-columns:1fr; gap:18px; align-items:start; }
+    .date-slicers { display:none; }
+    .shared-date-drawer__panel .date-slicers { display:grid; }
+    .date-range { display:grid; gap:10px; padding:12px 14px; border-left:4px solid var(--navy); border-radius:0 10px 10px 0; background:linear-gradient(135deg,#f7f9fa,#eef3f6); box-shadow:0 6px 18px #20384912; }
+    .date-range h2 { margin:0; color:var(--navy); font-size:13px; }
+    .date-range-fields { display:flex; justify-content:flex-end; gap:12px; }
+    .date-range label { position:relative; display:grid; gap:0; min-width:0; color:#42515c; font-size:10px; font-weight:600; }
+    .date-range label { position:relative; width:145px; }
+    .date-range-target { position:relative; width:145px; height:34px; min-height:34px; padding:15px 34px 5px 9px; border:1px solid #aebdca; border-radius:5px; color:#203849; background:#fff; text-align:left; cursor:pointer; font:600 11px/1.1 "Open Sans",Arial,sans-serif; box-shadow:none; transition:border-color .15s ease,box-shadow .15s ease; }
+    .date-range label::before { position:absolute; top:4px; left:9px; z-index:1; margin:0; color:#42515c; content:attr(data-date-label); font-size:8px; font-weight:700; line-height:1; pointer-events:none; }
+    .date-range label:first-child::before { content:"Başlangıç Tarihi"; }
+    .date-range label:last-child::before { content:"Bitiş Tarihi"; }
+    .date-range-target::after { position:absolute; top:-1px; right:-1px; bottom:-1px; display:grid; width:30px; place-items:center; border-radius:0 5px 5px 0; color:#fff; background:#008eaf; content:"▦"; font-size:14px; line-height:1; }
+    .date-range-target:hover { border-color:#008eaf; box-shadow:0 0 0 2px #008eaf22; }
+    .date-range-actions { display:flex; justify-content:flex-end; width:100%; gap:8px; }
+    .report-toolbar .date-range { display:flex; align-items:center; gap:8px; padding:0; border:0; border-radius:0; background:transparent; box-shadow:none; }
+    .report-toolbar .date-range h2, .report-toolbar .date-range-actions { display:none; }
+    .report-toolbar .date-range-fields { justify-content:flex-start; }
+    .report-toolbar .date-range-target { width:145px; }
+    @media(max-width:700px) {
+      .report-toolbar .date-range-fields { gap:6px; }
+      .report-toolbar .date-range label,
+      .report-toolbar .date-range-target { width:calc((100vw - 40px) / 2); }
+    }
+    @media(max-width:900px) { .report-toolbar { align-items:flex-start; flex-wrap:wrap; } .report-actions { flex-wrap:wrap; } }
+    .shared-date-drawer { position:fixed; inset:0; z-index:20; }
+    .shared-date-drawer__backdrop { position:absolute; inset:0; background:#20384930; }
+    .shared-date-drawer { position:fixed; inset:0; z-index:20; visibility:hidden; pointer-events:none; }
+    .shared-date-drawer.is-open { visibility:visible; pointer-events:auto; }
+    .shared-date-drawer__backdrop { position:absolute; inset:0; opacity:0; background:#20384930; transition:opacity .22s ease; }
+    .shared-date-drawer.is-open .shared-date-drawer__backdrop { opacity:1; }
+    .shared-date-drawer__panel { position:absolute; top:0; right:0; bottom:0; width:25vw; min-width:320px; max-width:520px; height:100%; overflow:auto; display:grid; align-content:start; gap:16px; padding:30px 24px; border-left:4px solid var(--red); background:#fff; box-shadow:-10px 0 28px #2038492b; transform:translateX(100%); transition:transform .22s ease; }
+    .shared-date-drawer.is-open .shared-date-drawer__panel { transform:translateX(0); }
+    .shared-date-drawer__panel .action-row, .shared-date-drawer__panel #load { display:none !important; }
+    .shared-date-drawer__heading { padding-bottom:14px; border-bottom:1px solid var(--line); }
+    .shared-date-drawer__eyebrow { display:block; margin-bottom:5px; color:var(--red); font-size:10px; font-weight:700; letter-spacing:.12em; }
+    .shared-date-drawer__panel h2 { margin:0; color:var(--navy); font-size:20px; }
+    .shared-date-drawer__summary { display:grid; gap:5px; padding:12px 14px; border-left:3px solid var(--navy); border-radius:0 6px 6px 0; background:#f2f4f5; color:var(--muted); font-size:11px; font-weight:700; }
+    .shared-date-drawer__summary strong { color:var(--navy); font-size:14px; }
+    .shared-date-drawer__panel label { display:grid; gap:5px; color:var(--muted); font-size:12px; font-weight:700; }
+    .shared-date-drawer__panel input { padding:9px; border:1px solid #cbd5da; border-radius:5px; font:14px Arial,sans-serif; }
+    .shared-date-drawer__close { display:none; }
+    .shared-date-drawer__apply { margin-top:8px; padding:10px; border:0; border-radius:5px; color:#fff; background:var(--navy); cursor:pointer; font:700 13px Arial,sans-serif; }
+    @media(max-width:800px) { .filter-layout { grid-template-columns:1fr; } }
+    .slicer-label { color:var(--muted); font-size:12px; font-weight:700; }
+    .slicer-group:nth-child(1) .slicer-label::before { content:'▣'; }
+    .slicer-group:nth-child(2) .slicer-label::before { content:'◫'; }
+    .slicer-group:nth-child(3) .slicer-label::before { content:'▪'; }
+    .slicer-group .slicer-label::before { margin-right:6px; color:var(--navy); }
+    .slicer-row { display:flex; flex-wrap:wrap; gap:7px; }
+    .slicer-button { min-width:48px; min-height:34px; padding:6px 12px; border:1px solid #cbd5da; border-radius:6px; color:#42515c; background:#fff; font:700 12px Arial,sans-serif; cursor:pointer; transition:background .12s ease,color .12s ease,border-color .12s ease; }
+    .slicer-button .slicer-icon { margin-right:4px; }
+    .slicer-button.weekend { border-color:var(--red); color:var(--red); background:#fff4f5; }
+    .slicer-button.today { border-color:var(--red); color:#fff; background:var(--red); }
+    .slicer-button.today.selected { border-color:var(--red); color:#fff; background:var(--red); }
+    .calendar-weekday { color:#00cfff; text-shadow:0 0 6px #00cfff; }
+    .slicer-button:hover { position:relative; z-index:1; border-color:var(--navy); color:var(--navy); background:#eef2f4; }
+    .slicer-button.selected { position:relative; z-index:1; border-color:var(--navy); color:#fff; background:var(--navy); box-shadow:0 1px 3px #20384924; }
+    .slicer-button.selected + .slicer-button { border-left-color:var(--navy); }
+    .slicer-row.calendar-days { display:grid; grid-template-columns:repeat(7, minmax(38px, 1fr)); max-width:420px; gap:7px; }
+    .calendar-weekday { color:#00cfff; text-shadow:0 0 6px #00cfff; font-size:10px; font-weight:700; text-align:center; }
+    .slicer-row.calendar-days .slicer-button { min-width:0; width:100%; border:1px solid #cbd5da; border-radius:4px; }
+    .slicer-row.calendar-days .slicer-button:hover,
+    .slicer-row.calendar-days .slicer-button.selected { border-radius:4px; }
+    .action-row { display:flex; justify-content:flex-end; margin-top:5px; }
+    #load { width:auto; min-width:158px; min-height:40px; padding:9px 16px; border:1px solid var(--navy); border-radius:7px; color:#fff; background:var(--navy); cursor:pointer; font:700 14px Arial,sans-serif; }
+    #load:disabled { opacity:.6; cursor:wait; }
+    .summary { display:flex; align-items:center; gap:18px; margin:0; color:var(--muted); white-space:nowrap; }
+    .summary strong { color:var(--navy); }
+    .table-wrap { margin-top:14px; overflow:auto; border:1px solid var(--line); border-radius:8px; }
+    .report-wrap { display:grid; grid-template-columns:4fr 4fr 3.5fr; max-width:none; min-width:0; gap:0; margin:14px -3px 0; overflow-x:visible; overflow-y:hidden; }
+    .report-column { display:grid; align-content:start; gap:14px; min-width:0; padding:0 15px; }
+    .report-total-bar { display:flex; justify-content:center; gap:28px; margin-top:14px; padding:9px 12px; color:#fff; background:#203849; font-size:11px; font-weight:800; }
+    .report-total-bar[hidden] { display:none; }
+    .report-block { width:100%; min-width:0; border:0; border-radius:8px; overflow:hidden; background:#fff; font-size:0; }
+    .report-title { display:none; }
+    .report-card-header { display:flex; align-items:center; justify-content:space-between; height:32px; padding:0 4px 0 14px; color:#fff; background:#b9002b; }
+    .report-subtitle { margin:0; font-size:17px; line-height:1.2; font-weight:800; letter-spacing:.04em; text-align:left; }
+    .report-header-date { margin-left:auto; padding-right:8px; color:#fff; font-size:10px; font-weight:400; line-height:1.1; white-space:nowrap; }
+    .report-mode-toggle { display:flex; height:24px; }
+    .report-mode-toggle label { display:flex; align-items:center; margin:0; padding:2px 9px; color:#b9002b; background:#fff; border:0; outline:1px solid rgba(255,255,255,.55); outline-offset:-1px; font:11px/1 Arial,sans-serif; cursor:pointer; }
+    .report-mode-toggle label:last-child { color:#fff; background:#b9002b; }
+    .report-mode-toggle input { position:absolute; opacity:0; pointer-events:none; }
+    .report-mode-toggle label:first-of-type { border-radius:6px 0 0 6px; }
+    .report-mode-toggle label:last-of-type { border-radius:0 6px 6px 0; }
+    .report-tab#tab-uncounted { border-color:#667585; color:#667585; }
+    .report-tab#tab-uncounted[aria-selected="true"] { color:#fff; background:#667585; }
+    .report-date-row { display:none; }
+    .report-table { width:100%; min-width:0; margin-top:3px; table-layout:auto; font-size:small; }
+    .report-table th { background:var(--red); white-space:nowrap; }
+    .report-table th, .report-table td { padding:.3rem 0; font-size:10px; line-height:1.05; white-space:nowrap; }
+    .report-table tbody tr:not(.delivery-total) td {
+      height:18px;
+      padding-top:.12rem;
+      padding-bottom:.12rem;
+    }
+    .report-table thead tr { height:52px; font-weight:700; font-size:x-small; }
+    .report-table thead th { padding:.3rem 0; color:#111; background:#dadee1; border:1px solid #fff; font-size:10px; font-weight:700; line-height:1.05; letter-spacing:0; white-space:nowrap; overflow:hidden; text-overflow:clip; }
+    .report-table thead th:last-child { color:#111; background:#dadee1; }
+    .report-table td, .report-table th { text-align:center; }
+    .report-table thead th { text-align:center; }
+    .report-table tbody td:nth-child(2), .report-table tbody td:last-child { text-align:center; }
+    .report-table td:first-child, .report-table th:first-child,
+    .report-table td:nth-child(2), .report-table th:nth-child(2) { text-align:left; }
+    .report-table th:first-child,
+    .report-table th:nth-child(2),
+    .report-table tbody td:nth-child(2),
+    .report-table tbody td:last-child { text-align:center; }
+    .report-table th:nth-child(2) { font-size:9px; font-weight:700; white-space:nowrap; }
+    .report-table td:nth-child(2) { min-height:22px; white-space:normal; line-height:1.12; overflow-wrap:anywhere; word-break:normal; vertical-align:middle; }
+    .report-table tbody td:first-child { color:#344955; background:#f1f3f5; font-weight:700; }
+    .report-table tbody tr:not(.delivery-total):nth-child(even) td:first-child { background:#e9edf0; }
+    .report-table th:last-child { color:#111; background:#dadee1; }
+    .report-table th:last-child,
+    .report-table td:last-child { min-width:42px; padding-right:.25rem; padding-left:.25rem; }
+    .report-table tbody td:last-child { color:#203849; background:inherit; font-size:12px; font-weight:700; }
+    .report-table tbody tr:not(.delivery-total):nth-child(even) td:last-child { background:inherit; }
+    .report-table tbody tr:hover td:last-child { background:inherit; }
+    .report-table .delivery-total td:last-child { color:#203849; background:#e8ecef; }
+    .report-table tfoot tr,
+    .report-table tfoot td,
+    .report-table tfoot td:last-child {
+      color:#fff;
+      background:#667585;
+      border-color:#fff;
+      vertical-align:middle;
+      white-space:nowrap;
+      overflow:visible;
+    }
+    .report-table tfoot tr { height:auto; }
+    .report-table tbody tr:not(.delivery-total):nth-child(even) td { background:#f7f9fb; }
+    .report-table tbody tr:not(.delivery-total):hover td { background:#edf3f7; }
+    .report-table tfoot td,
+    .report-table .delivery-total td {
+      color:#fff;
+      border-color:#426477;
+      font-weight:700;
+    }
+    .report-table tfoot td {
+      color:#fff;
+      background:#667585;
+      border:1px solid #fff;
+      border-top:1px solid #fff;
+      border-radius:0;
+      min-height:30px;
+      padding:.45rem .5rem;
+      font-size:13px;
+      line-height:1.1;
+      font-weight:800;
+      letter-spacing:.01em;
+    }
+    .report-table tfoot td:last-child {
+      color:#fff;
+      background:#667585;
+      border-color:#fff;
+    }
+    .report-table .delivery-total td {
+      color:#203849;
+      background:#dadee1;
+      border-color:#fff;
+      border-top:1px solid #fff;
+      border-bottom:1px solid #fff;
+      font-size:11px;
+      font-weight:700;
+    }
+    .report-table .delivery-total td:first-child { font-weight:800; }
+    .report-table .delivery-total td:last-child {
+      color:#203849;
+      background:#dadee1;
+      border-color:#fff;
+      font-weight:800;
+    }
+    .report-table tbody tr:not(.delivery-total):nth-child(odd) td { background:#fff !important; }
+    .report-table tbody tr:not(.delivery-total):nth-child(even) td { background:#f1f1f1 !important; }
+    .report-table tbody tr.delivery-total td { background:#e5e7e9 !important; }
+    .report-table.table-striped tbody tr:nth-of-type(odd) td,
+    .report-table tbody tr:nth-of-type(odd) td { background:rgba(0, 0, 0, .05) !important; }
+    .report-table.table-striped tbody tr:nth-of-type(even) td,
+    .report-table tbody tr:nth-of-type(even) td { background:#fff !important; }
+    @media(max-width:1100px) {
+      .report-wrap { grid-template-columns:1fr; overflow-x:hidden; }
+    }
+    table { width:100%; min-width:1450px; border-collapse:collapse; background:#fff; }
+    table.report-table {
+      width:100% !important;
+      min-width:0 !important;
+      table-layout:auto !important;
+      border-collapse:collapse;
+    }
+    table.report-table th,
+    table.report-table td {
+      min-width:0;
+      box-sizing:border-box;
+    }
+    table.report-table th:last-child,
+    table.report-table td:last-child {
+      min-width:0 !important;
+      padding-left:.25rem;
+      padding-right:.25rem;
+    }
+    th,td { padding:10px 12px; border-bottom:1px solid #edf0f2; text-align:left; white-space:nowrap; }
+    th { position:sticky; top:0; color:#fff; background:var(--navy); font-size:12px; }
+    tr:nth-child(even) td { background:#fafbfb; }
+    .empty { padding:34px; color:var(--muted); text-align:center; }
+    .empty:empty { display:none; }
+    .error { color:#b0002a; }
+    #pdf-print-root { display:none; }
+    #pdf-print-root.pdf-export-mode { display:block; position:absolute; left:-100000px; top:0; width:1600px; background:#fff; }
+    #pdf-print-root.pdf-export-mode .pdf-page { width:1600px; min-height:1120px; padding:24px; background:#fff; overflow:visible; }
+    #pdf-print-root.pdf-export-mode .pdf-page-header { display:flex; align-items:center; height:84px; padding:8px 34px; background:#fff; }
+    #pdf-print-root.pdf-export-mode .pdf-page-header img { width:253px; max-height:68px; object-fit:contain; object-position:left center; }
+    #pdf-print-root.pdf-export-mode .pdf-page-header-label { display:none; }
+    #pdf-print-root.pdf-export-mode .pdf-page-title { margin:0 0 34px; color:#203849; font:700 29px/1.2 "Open Sans",Arial,sans-serif; text-align:center; }
+    #pdf-print-root.pdf-export-mode .pdf-summary { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:19px; margin-bottom:19px; }
+    #pdf-print-root.pdf-export-mode .pdf-summary .uncounted-summary-card { padding:16px; }
+    #pdf-print-root.pdf-export-mode .pdf-summary .uncounted-summary-card h3 { font-size:13px; }
+    #pdf-print-root.pdf-export-mode .pdf-summary .summary-card-total strong { font-size:25px; }
+    #pdf-print-root.pdf-export-mode .pdf-summary .summary-chart-row { grid-template-columns:minmax(0,62px) minmax(0,1fr) auto; gap:8px; min-height:34px; padding:6px 14px; font-size:12px; }
+    #pdf-print-root.pdf-export-mode .pdf-summary .delivery-card .summary-chart-row { grid-template-columns:minmax(0,145px) minmax(0,1fr) auto; }
+    #pdf-print-root.pdf-export-mode .pdf-summary .summary-chart-value { min-width:55px; font-size:12px; }
+    #pdf-print-root.pdf-export-mode .report-date-row { margin:0; padding:8px 13px; color:#203849; background:#f1f3f5; border:1px solid #dce2e6; font:700 13px/1.2 "Open Sans",Arial,sans-serif; text-align:center; }
+    #pdf-print-root.pdf-export-mode .report-wrap { display:grid !important; grid-template-columns:4fr 4fr 3.5fr; gap:10px; width:100%; max-width:none; margin:0; overflow:visible; }
+    #pdf-print-root.pdf-export-mode .report-column { gap:10px; }
+    #pdf-print-root.pdf-export-mode .report-block { min-width:0; width:100%; border:1px solid #dce2e6; border-radius:8px; overflow:hidden; }
+    #pdf-print-root.pdf-export-mode .report-table { width:100%; table-layout:auto; }
+    #pdf-print-root.pdf-export-mode .report-table th,
+    #pdf-print-root.pdf-export-mode .report-table td { min-width:0; padding:3px 3px; overflow:hidden; text-overflow:ellipsis; }
+    #pdf-print-root.pdf-export-mode .report-table th:first-child,
+    #pdf-print-root.pdf-export-mode .report-table td:first-child,
+    #pdf-print-root.pdf-export-mode .report-table th:nth-child(2),
+    #pdf-print-root.pdf-export-mode .report-table td:nth-child(2) { white-space:normal; overflow-wrap:anywhere; }
+    #pdf-print-root.pdf-export-mode .report-title, #pdf-print-root.pdf-export-mode .report-subtitle,
+    #pdf-print-root.pdf-export-mode .report-table th, #pdf-print-root.pdf-export-mode .report-table td { print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+    #pdf-print-root.pdf-export-mode .pdf-page-total { display:flex; align-items:center; justify-content:center; gap:44px; height:38px; margin-top:16px; color:#fff; background:#203849; font:700 13px/1.2 "Open Sans",Arial,sans-serif; }
+    @media print {
+      @page { size: A3 landscape; margin: 10mm; }
+      body { margin:0; background:#fff; }
+      body > *:not(#pdf-print-root) { display:none !important; }
+      #pdf-print-root { display:block !important; width:100%; }
+      #pdf-print-root .pdf-page { page-break-after:always; break-after:page; width:100%; min-height:180mm; }
+      #pdf-print-root .pdf-page:last-child { page-break-after:auto; break-after:auto; }
+      #pdf-print-root .pdf-page-header { display:flex; align-items:center; justify-content:flex-start; height:22mm; margin-bottom:0; padding:2mm 6mm; border:0; background:#fff; }
+      #pdf-print-root .pdf-page-header img { width:67mm; max-height:18mm; object-fit:contain; object-position:left center; }
+      #pdf-print-root .pdf-page-header-label { display:none; }
+      #pdf-print-root .pdf-page-title { margin:0 0 6mm; color:#203849; font:700 22pt/1.2 "Open Sans",Arial,sans-serif; text-align:center; }
+      #pdf-print-root .pdf-summary { grid-template-columns:repeat(4, minmax(0, 1fr)); gap:5mm; margin-bottom:5mm; }
+      #pdf-print-root .pdf-summary .uncounted-summary-card { padding:3mm; }
+      #pdf-print-root .pdf-summary .uncounted-summary-card h3 { font-size:10pt; }
+      #pdf-print-root .pdf-summary .summary-card-total strong { font-size:16pt; }
+      #pdf-print-root .pdf-summary .summary-chart-row { grid-template-columns:minmax(0,62px) minmax(0,1fr) auto; gap:3px; font-size:9pt; }
+      #pdf-print-root .pdf-summary .delivery-card .summary-chart-row { grid-template-columns:minmax(0,170px) minmax(0,1fr) auto; }
+      #pdf-print-root .pdf-summary .summary-chart-value { min-width:55px; font-size:14px; }
+      #pdf-print-root .report-date-row { margin:0; padding:5px 8px; color:#203849; background:#f1f3f5; border:1px solid #dce2e6; font:700 10pt/1.2 "Open Sans",Arial,sans-serif; text-align:center; }
+      #pdf-print-root .report-wrap { display:grid !important; grid-template-columns:4fr 4fr 3.5fr; gap:7px; width:100%; max-width:none; margin:0; overflow:visible; }
+      #pdf-print-root .report-column { gap:7px; }
+      #pdf-print-root .report-block { min-width:0; width:100%; border:1px solid #dce2e6; border-radius:8px; overflow:hidden; }
+      #pdf-print-root .report-table { width:100%; table-layout:auto; }
+      #pdf-print-root .report-table th,
+      #pdf-print-root .report-table td { min-width:0; padding:2px; overflow:hidden; text-overflow:ellipsis; }
+      #pdf-print-root .report-table th:first-child,
+      #pdf-print-root .report-table td:first-child,
+      #pdf-print-root .report-table th:nth-child(2),
+      #pdf-print-root .report-table td:nth-child(2) { white-space:normal; overflow-wrap:anywhere; }
+      #pdf-print-root .report-title, #pdf-print-root .report-subtitle,
+      #pdf-print-root .report-table th, #pdf-print-root .report-table td { print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+      #pdf-print-root .pdf-page-footer { display:flex; align-items:stretch; height:5mm; margin:0 0 5mm; border:0; color:#fff; background:#d50032; font:700 8.5pt/1.2 "Open Sans",Arial,sans-serif; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+      #pdf-print-root .pdf-page-footer span { display:flex; align-items:center; justify-content:center; background:#d50032; }
+      #pdf-print-root .pdf-page-footer .pdf-footer-branch { width:67mm; border-right:2mm solid #fff; }
+      #pdf-print-root .pdf-page-footer .pdf-footer-fill { flex:1; }
+      #pdf-print-root .pdf-page-total { display:flex; align-items:center; justify-content:center; gap:28mm; height:10mm; margin-top:10mm; color:#fff; background:#203849; font:700 10pt/1.2 "Open Sans",Arial,sans-serif; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+  
+    <section class="panel">
+        <div class="panel-header"><strong>Ankara Şubesi Sayılmamış Kap-Paket Listesi</strong><span class="panel-header-total"><span class="panel-header-total-label">Paket Genel Toplamı</span><strong class="panel-header-total-value" id="header-package-total">0</strong><span class="panel-header-total-unit">paket</span></span></div>
+  
+      <div class="date-card">
+      <div class="filter-layout">
+        <div class="slicer date-slicers" data-date-slicers>
+          <div class="slicer-group">
+            <div class="slicer-label">Yıl</div>
+            <div id="yearSlicer" class="slicer-row"></div>
+          </div>
+          <div class="slicer-group">
+            <div id="dayMonthLabel" class="slicer-label">Ay</div>
+            <div id="dayMonthSlicer" class="slicer-row"></div>
+          </div>
+          <div class="slicer-group">
+            <div id="optionLabel" class="slicer-label">Gün</div>
+            <div id="optionSlicer" class="slicer-row"></div>
+          </div>
+        </div>
+      </div>
+      <div id="message" class="empty"></div>
+      </div>
+      <div class="report-card">
+      <div class="report-tabs" role="tablist" aria-label="Rapor türü">
+        <button class="report-tab" id="tab-summary" type="button" role="tab" aria-selected="true">Özet Sayılmamış</button>
+        <button class="report-tab" id="tab-uncounted" type="button" role="tab" aria-selected="false">Sayılmamış Kap</button>
+        <button class="report-tab" id="tab-counted" type="button" role="tab" aria-selected="false">Sayılmış Paket</button>
+        <button class="report-tab" id="tab-delivery-analysis" type="button" role="tab" aria-selected="false">Teslim Tarihli Analiz</button>
+      </div>
+      <div class="report-card-body">
+      <div class="report-toolbar">
+      <aside class="date-range" data-date-picker aria-label="Seçilen tarih aralığı">
+        <h2>Seçilen tarih aralığı</h2>
+        <div class="date-range-fields">
+          <label><button id="startDate" class="date-range-target" data-date-start type="button"></button></label>
+          <label><button id="endDate" class="date-range-target" data-date-end type="button"></button></label>
+        </div>
+        <div class="date-range-actions">
+          <button id="load" type="button">Verileri Getir</button>
+        </div>
+      </aside>
+      <div class="summary"><span>Kayıt satırı: <strong id="count">0</strong></span><span id="range"></span></div>
+      <div class="report-actions" aria-label="Rapor işlemleri">
+        <button class="report-action primary" id="print-report" type="button">PDF İndir</button>
+        <button class="report-action" id="export-report" type="button">Excel İndir</button>
+        <button class="report-action" id="mail-report" type="button">Mail At</button>
+      </div>
+      </div>
+      <div class="uncounted-summary" id="uncounted-summary">
+        <section class="uncounted-summary-card">
+          <h3>Sayılmamış Kap</h3>
+          <div class="summary-card-total"><strong id="summary-caps-total">0</strong><span>kap</span></div>
+          <div class="summary-chart" id="summary-caps-chart"></div>
+        </section>
+        <section class="uncounted-summary-card package-card">
+          <h3>Sayılmamış Paket</h3>
+          <div class="summary-card-total"><strong id="summary-packages-total">0</strong><span>paket</span></div>
+          <div class="summary-chart" id="summary-packages-chart"></div>
+        </section>
+        <section class="uncounted-summary-card denomination-card">
+          <h3>Küpür Dağılımı</h3>
+          <div class="summary-card-total"><strong id="summary-denominations-total">0</strong><span>paket</span></div>
+          <div class="summary-chart" id="summary-denominations-chart"></div>
+        </section>
+        <section class="uncounted-summary-card delivery-card">
+          <h3>Teslim Yeri</h3>
+          <div class="summary-card-total"><strong id="summary-deliveries-total">0</strong><span>paket</span></div>
+          <div class="summary-chart" id="summary-deliveries-chart"></div>
+        </section>
+        <section class="uncounted-summary-card matrix-card">
+          <h3>ST - Küpür Kap-Paket Matrisi</h3>
+          <div class="summary-card-total"><strong id="summary-matrix-total">0</strong><span id="summary-matrix-total-detail">kap / 0 paket</span></div>
+          <table class="summary-matrix">
+            <thead><tr><th>ST Türü</th><th>200</th><th>100</th><th>50</th><th>20</th><th>10</th><th>5</th><th>Toplam</th></tr></thead>
+            <tbody id="summary-matrix-body"></tbody>
+            <tfoot><tr><td>Genel Toplam</td><td id="matrix-total-200">0</td><td id="matrix-total-100">0</td><td id="matrix-total-50">0</td><td id="matrix-total-20">0</td><td id="matrix-total-10">0</td><td id="matrix-total-5">0</td><td id="matrix-grand-total">0</td></tr></tfoot>
+          </table>
+        </section>
+      </div>
+      <section class="delivery-analysis" id="delivery-analysis" hidden>
+        <h2>Teslim Tarihine Göre Kap-Paket Matrisi</h2>
+        <div class="table-wrap delivery-analysis-table-wrap">
+          <table class="delivery-analysis-table" style="display:table !important; visibility:visible !important;">
+            <thead><tr><th>Teslim Tarihi</th><th>ST20</th><th>ST10</th><th>ST5</th><th>FERSUDE</th><th>Genel Toplam</th></tr></thead>
+            <tbody id="delivery-analysis-body"></tbody>
+            <tfoot><tr><td>Genel Toplam</td><td id="delivery-analysis-total-ST20">0 Kap / 0 Paket</td><td id="delivery-analysis-total-ST10">0 Kap / 0 Paket</td><td id="delivery-analysis-total-ST5">0 Kap / 0 Paket</td><td id="delivery-analysis-total-FERSUDE">0 Kap / 0 Paket</td><td id="delivery-analysis-grand-total">0 Kap / 0 Paket</td></tr></tfoot>
+          </table>
+        </div>
+      </section>
+      <div class="report-wrap" hidden>
+        <div class="report-column">
+        <div class="report-block" data-report-block="ST20">
+          <h2 class="report-title">Ankara Şubesi Kasada Bulunan Sayılmamış Paket Mevcudu</h2>
+          <div class="report-card-header"><h3 class="report-subtitle">ST20</h3><span class="report-header-date" data-report-date>Rapor tarihi: Tarih seçilmedi</span></div>
+          <p class="report-date-row" data-report-date>Rapor tarihi: Tarih seçilmedi</p>
+          <table class="report-table table-striped"><thead><tr>
+            <th>Teslim<br>Alınan Birim</th><th>Ankara Katılımcı</th><th>200</th><th>100</th><th>50</th><th>20</th><th>10</th><th>5</th><th>Toplam</th>
+          </tr></thead><tbody id="reportRowsST20"></tbody><tfoot><tr><td colspan="2">Genel Toplam</td><td id="reportTotalST20200">0</td><td id="reportTotalST20100">0</td><td id="reportTotalST2050">0</td><td id="reportTotalST2020">0</td><td id="reportTotalST2010">0</td><td id="reportTotalST205">0</td><td id="reportGrandTotalST20">0</td></tr></tfoot></table>
+        </div>
+        </div>
+        <div class="report-column">
+        <div class="report-block" data-report-block="ST10">
+          <h2 class="report-title">Ankara Şubesi Kasada Bulunan Sayılmamış Paket Mevcudu</h2>
+          <div class="report-card-header"><h3 class="report-subtitle">ST10</h3><span class="report-header-date" data-report-date>Rapor tarihi: Tarih seçilmedi</span></div>
+          <p class="report-date-row" data-report-date>Rapor tarihi: Tarih seçilmedi</p>
+          <table class="report-table table-striped"><thead><tr>
+            <th>Teslim<br>Alınan Birim</th><th>Ankara Katılımcı</th><th>200</th><th>100</th><th>50</th><th>20</th><th>10</th><th>5</th><th>Toplam</th>
+          </tr></thead><tbody id="reportRowsST10"></tbody><tfoot><tr><td colspan="2">Genel Toplam</td><td id="reportTotalST10200">0</td><td id="reportTotalST10100">0</td><td id="reportTotalST1050">0</td><td id="reportTotalST1020">0</td><td id="reportTotalST1010">0</td><td id="reportTotalST105">0</td><td id="reportGrandTotalST10">0</td></tr></tfoot></table>
+        </div>
+        </div>
+        <div class="report-column">
+        <div class="report-block" data-report-block="ST5">
+          <h2 class="report-title">Ankara Şubesi Kasada Bulunan Sayılmamış Paket Mevcudu</h2>
+          <div class="report-card-header"><h3 class="report-subtitle">ST5</h3><span class="report-header-date" data-report-date>Rapor tarihi: Tarih seçilmedi</span></div>
+          <p class="report-date-row" data-report-date>Rapor tarihi: Tarih seçilmedi</p>
+          <table class="report-table table-striped"><thead><tr>
+            <th>Teslim<br>Alınan Birim</th><th>Ankara Katılımcı</th><th>200</th><th>100</th><th>50</th><th>20</th><th>10</th><th>5</th><th>Toplam</th>
+          </tr></thead><tbody id="reportRowsST5"></tbody><tfoot><tr><td colspan="2">Genel Toplam</td><td id="reportTotalST5200">0</td><td id="reportTotalST5100">0</td><td id="reportTotalST550">0</td><td id="reportTotalST520">0</td><td id="reportTotalST510">0</td><td id="reportTotalST55">0</td><td id="reportGrandTotalST5">0</td></tr></tfoot></table>
+        </div>
+        <div class="report-block" data-report-block="FERSUDE">
+          <h2 class="report-title">Ankara Şubesi Kasada Bulunan Sayılmamış Paket Mevcudu</h2>
+          <div class="report-card-header"><h3 class="report-subtitle">FERSUDE</h3><span class="report-header-date" data-report-date>Rapor tarihi: Tarih seçilmedi</span></div>
+          <p class="report-date-row" data-report-date>Rapor tarihi: Tarih seçilmedi</p>
+          <table class="report-table table-striped"><thead><tr>
+            <th>Teslim<br>Alınan Birim</th><th>Ankara Katılımcı</th><th>200</th><th>100</th><th>50</th><th>20</th><th>10</th><th>5</th><th>Toplam</th>
+          </tr></thead><tbody id="reportRowsFERSUDE"></tbody><tfoot><tr><td colspan="2">Genel Toplam</td><td id="reportTotalFERSUDE200">0</td><td id="reportTotalFERSUDE100">0</td><td id="reportTotalFERSUDE50">0</td><td id="reportTotalFERSUDE20">0</td><td id="reportTotalFERSUDE10">0</td><td id="reportTotalFERSUDE5">0</td><td id="reportGrandTotalFERSUDE">0</td></tr></tfoot></table>
+        </div>
+        </div>
+      </div>
+      <div class="report-total-bar" id="report-total-bar" hidden>
+        <span>Toplam Kap: <strong id="report-total-caps">0</strong></span>
+        <span>Toplam Paket: <strong id="report-total-packages">0</strong></span>
+      </div>
+      <div class="table-wrap" hidden>
+        <table>
+          <thead><tr>
+            <th>Kayıt tarihi</th><th>Kaydeden</th><th>Bulunduğu şube/depo</th><th>İşlem tarihi</th>
+            <th>Küpür kodu</th><th>İşlem referansı</th><th>Kap işlenmiş ID</th><th>Şube/depo durumu</th>
+            <th>Katılımcı</th><th>Kap no</th><th>Paket sayısı</th><th>Kap sayım durumu</th><th>Kap türü</th>
+          </tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      </div>
+      </div>
+    </section>
+  </main>
+  <div id="pdf-print-root" aria-hidden="true"></div>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+  <script src="/shared-date-picker.js"></script>
+  <script>
+    const yearSlicer = document.getElementById('yearSlicer');
+    const dayMonthLabel = document.getElementById('dayMonthLabel');
+    const dayMonthSlicer = document.getElementById('dayMonthSlicer');
+    const optionLabel = document.getElementById('optionLabel');
+    const optionSlicer = document.getElementById('optionSlicer');
+    const load = document.getElementById('load');
+    const message = document.getElementById('message');
+    const tableWrap = document.querySelector('.table-wrap');
+    const reportWrap = document.querySelector('.report-wrap');
+    const reportTotalBar = document.getElementById('report-total-bar');
+    const reportTotalCaps = document.getElementById('report-total-caps');
+    const reportTotalPackages = document.getElementById('report-total-packages');
+    const tbody = document.getElementById('rows');
+    const count = document.getElementById('count');
+    const range = document.getElementById('range');
+    const reportTabs = Array.from(document.querySelectorAll('.report-tab'));
+    if (window.parent !== window) document.querySelector('.report-tabs').hidden = true;
+    const printReport = document.getElementById('print-report');
+    const exportReport = document.getElementById('export-report');
+    const mailReport = document.getElementById('mail-report');
+    const uncountedSummary = document.getElementById('uncounted-summary');
+    const deliveryAnalysis = document.getElementById('delivery-analysis');
+    let activeReportTab = 'summary';
+    let loadedRows = [];
+    const startDateInput = document.getElementById('startDate');
+    const endDateInput = document.getElementById('endDate');
+    const datePickerRoot = document.querySelector('[data-date-picker]');
+    const months = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+    const selectedPeriod = 'day';
+    const selectedYear = Math.min(2031, Math.max(2020, new Date().getFullYear()));
+    let yearWindowStart = selectedYear;
+    const selectedOption = new Date().getDate();
+
+    let dragging = false;
+    let dragAnchor;
+    let dragContainer;
+    function renderSlicer(container, values, selected, onSelect, multi = false, onHover, onLeave) {
+      container.replaceChildren();
+      const now = new Date();
+      const todayYear = now.getFullYear();
+      const todayMonth = now.getMonth() + 1;
+      const todayDay = now.getDate();
+      const singleDateMode = selectedYears.size === 1 && selectedMonths.size === 1;
+      const todaySelected = singleDateMode
+        && selectedYears.has(todayYear)
+        && selectedMonths.has(todayMonth)
+        && selectedOptions.has(todayDay);
+      const matrixMode = container.id === 'optionSlicer' && singleDateMode;
+      values.forEach(([value, label]) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        const numericValue = Number(value);
+        const isToday = singleDateMode && ((container.id === 'yearSlicer' && todaySelected && numericValue === todayYear)
+          || (container.id === 'dayMonthSlicer' && todaySelected && numericValue === todayMonth)
+          || (container.id === 'optionSlicer' && todaySelected && numericValue === todayDay));
+        const isWeekend = matrixMode && container.id === 'optionSlicer'
+          && [0, 6].includes(new Date([...selectedYears][0], [...selectedMonths][0] - 1, numericValue).getDay());
+        const selectedValue = selected instanceof Set ? selected.has(value) : String(value) === String(selected);
+        button.className = `slicer-button${selectedValue ? ' selected' : ''}${isToday ? ' today' : ''}${isWeekend ? ' weekend' : ''}`;
+        if (container === dayMonthSlicer && selectedPeriod === 'day') {
+          button.innerHTML = `<span class="month-number">${String(value).padStart(2, '0')}</span><span class="month-name">${label}</span>`;
+        } else {
+          button.textContent = label;
+        }
+        button.dataset.value = value;
+        button.addEventListener('mousedown', (event) => {
+          if (event.button !== 0) return;
+          event.preventDefault();
+          dragging = true;
+          dragContainer = container;
+          dragMoved = false;
+          dragAnchor = value;
+          onSelect(value, 'start', new Set(selected));
+        });
+        button.addEventListener('mouseenter', () => {
+          if (dragging && multi && dragContainer === container) {
+            dragMoved = true;
+            onSelect(value, 'drag');
+          } else if (!dragging && onHover) {
+            onHover(value);
+          }
+        });
+        button.addEventListener('click', () => { if (multi && !dragMoved) onSelect(value, 'click', new Set(selected)); });
+        container.appendChild(button);
+      });
+      if (onLeave) container.addEventListener('mouseleave', onLeave);
+    }
+    function stopDragging() {
+      dragging = false;
+      dragContainer = undefined;
+    }
+    document.addEventListener('mouseup', stopDragging);
+    window.top.document.addEventListener('mouseup', stopDragging);
+    window.top.document.addEventListener('pointerup', stopDragging);
+    function updateSelectionClasses(container, selected, multi) {
+      [...container.querySelectorAll('button')].forEach((button) => {
+        const value = button.textContent;
+        button.classList.toggle('selected', multi
+          ? [...selected].some((item) => String(item) === value || String(item) === button.dataset.value)
+          : String(selected) === String(button.dataset.value));
+      });
+    }
+    function refreshSpecialClasses() {
+      const now = new Date();
+      const singleDateMode = selectedYears.size === 1 && selectedMonths.size === 1;
+      const year = [...selectedYears][0];
+      const month = [...selectedMonths][0];
+      const todaySelected = singleDateMode
+        && selectedYears.has(now.getFullYear())
+        && selectedMonths.has(now.getMonth() + 1)
+        && selectedOptions.has(now.getDate());
+      window.top.document.querySelectorAll('.slicer-button').forEach((button) => {
+        button.classList.remove('today', 'weekend');
+        const container = button.parentElement;
+        const value = Number(button.dataset.value);
+        const isToday = singleDateMode && (
+          (container === yearSlicer && todaySelected && value === now.getFullYear()) ||
+          (container === dayMonthSlicer && todaySelected && value === now.getMonth() + 1) ||
+          (container === optionSlicer && todaySelected && value === now.getDate())
+        );
+        const isWeekend = container === optionSlicer && singleDateMode
+          && [0, 6].includes(new Date(year, month - 1, value).getDay());
+        if (isToday) button.classList.add('today');
+        if (isWeekend) button.classList.add('weekend');
+      });
+    }
+    let selectedYears = new Set([selectedYear]);
+    let selectedMonths = new Set([new Date().getMonth() + 1]);
+    let selectedOptions = new Set([selectedOption]);
+    const selectionBounds = {
+      years: { start: selectedYear, end: selectedYear },
+      months: { start: new Date().getMonth() + 1, end: new Date().getMonth() + 1 },
+      options: { start: selectedOption, end: selectedOption },
+    };
+    let hoverMonth;
+    let hoverYear;
+    let dragMoved = false;
+    function isRangeSelection() {
+      return datePickerRoot.dataset.dateTarget === 'range';
+    }
+    function contiguousValues(values, first, last) {
+      const start = values.indexOf(first);
+      const end = values.indexOf(last);
+      if (start < 0 || end < 0) return [first];
+      return values.slice(Math.min(start, end), Math.max(start, end) + 1);
+    }
+    function updateSelectionBounds(key, value, action) {
+      const numericValue = Number(value);
+      if (action === 'start' || action === 'click') {
+        selectionBounds[key] = { start: numericValue, end: numericValue };
+      } else if (action === 'drag') {
+        selectionBounds[key].end = numericValue;
+      }
+    }
+    function dateEndpoints() {
+      const years = [...selectedYears].sort((a, b) => a - b);
+      const monthsSelected = [...selectedMonths].sort((a, b) => a - b);
+      const daysSelected = [...selectedOptions].sort((a, b) => a - b);
+      if (!years.length || !monthsSelected.length || !daysSelected.length) return null;
+
+      let startYear = years[0];
+      let endYear = years[years.length - 1];
+      let startMonth = selectionBounds.months.start;
+      let endMonth = selectionBounds.months.end;
+      let startDay = selectionBounds.options.start;
+      let endDay = selectionBounds.options.end;
+
+      if (!monthsSelected.includes(startMonth) || !monthsSelected.includes(endMonth)) {
+        startMonth = monthsSelected[0];
+        endMonth = monthsSelected[monthsSelected.length - 1];
+      }
+      if (!daysSelected.includes(startDay) || !daysSelected.includes(endDay)) {
+        startDay = daysSelected[0];
+        endDay = daysSelected[daysSelected.length - 1];
+      }
+
+      if (startYear === endYear && (startMonth > endMonth
+        || (startMonth === endMonth && startDay > endDay))) {
+        [startMonth, endMonth] = [endMonth, startMonth];
+        [startDay, endDay] = [endDay, startDay];
+      }
+
+      const clampDay = (year, month, day) => Math.min(day, new Date(year, month, 0).getDate());
+      const start = new Date(startYear, startMonth - 1, clampDay(startYear, startMonth, startDay));
+      const end = new Date(endYear, endMonth - 1, clampDay(endYear, endMonth, endDay));
+      return { start, end };
+    }
+    function updateReportDateRows() {
+      const startDate = startDateInput.dataset.iso || '';
+      const endDate = endDateInput.dataset.iso || '';
+      const dateText = startDate && endDate
+        ? startDate === endDate
+          ? displayDate(startDate)
+          : `${displayDate(startDate)} – ${displayDate(endDate)}`
+        : 'Tarih seçilmedi';
+      document.querySelectorAll('[data-report-date]').forEach((row) => {
+        row.textContent = `Rapor tarihi: ${dateText}`;
+      });
+    }
+    function selectDate(isoDate) {
+      const [year, month, day] = isoDate.split('-').map(Number);
+      if (!year || !month || !day) return false;
+      selectedYears = new Set([year]);
+      selectedMonths = new Set([month]);
+      selectedOptions = new Set([day]);
+      selectionBounds.years = { start: year, end: year };
+      selectionBounds.months = { start: month, end: month };
+      selectionBounds.options = { start: day, end: day };
+      yearWindowStart = year;
+      renderYears();
+      renderOptions();
+      updateDateRange();
+      refreshSpecialClasses();
+      return true;
+    }
+    function updateDateRange() {
+      const endpoints = dateEndpoints();
+      if (!endpoints) {
+        if (datePickerRoot.dataset.dateTarget !== 'end') setDateInput(startDateInput, '');
+        if (datePickerRoot.dataset.dateTarget !== 'start') setDateInput(endDateInput, '');
+        updateReportDateRows();
+        datePickerRoot.dispatchEvent(new CustomEvent('date-selection-change', { bubbles: true }));
+        return;
+      }
+      if (datePickerRoot.dataset.dateTarget === 'start') {
+        setDateInput(startDateInput, iso(endpoints.start));
+      } else if (datePickerRoot.dataset.dateTarget === 'end') {
+        setDateInput(endDateInput, iso(endpoints.end));
+      } else {
+        setDateInput(startDateInput, iso(endpoints.start));
+        setDateInput(endDateInput, iso(endpoints.end));
+      }
+      updateReportDateRows();
+      datePickerRoot.dispatchEvent(new CustomEvent('date-selection-change', { bubbles: true }));
+    }
+    function updateDayLayout() {
+      const previewMonth = hoverMonth || (selectedMonths.size === 1 ? [...selectedMonths][0] : null);
+      const calendar = Boolean(previewMonth) && selectedYears.size === 1;
+      optionSlicer.classList.toggle('calendar-days', calendar);
+      optionSlicer.querySelectorAll('.calendar-weekday').forEach((element) => element.remove());
+      if (!calendar) return;
+      const weekdays = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+      const year = hoverYear || [...selectedYears].sort((a, b) => a - b)[0] || new Date().getFullYear();
+      const month = previewMonth;
+      const firstDay = (new Date(year, month - 1, 1).getDay() + 6) % 7;
+      weekdays.forEach((name, index) => {
+        const label = document.createElement('span');
+        label.className = 'calendar-weekday';
+        label.textContent = name;
+        label.style.gridColumn = String(index + 1);
+        label.style.gridRow = '1';
+        optionSlicer.appendChild(label);
+      });
+      optionSlicer.querySelectorAll('button').forEach((button, index) => {
+        button.style.gridColumn = String((firstDay + index) % 7 + 1);
+        button.style.gridRow = String(Math.floor((firstDay + index) / 7) + 2);
+      });
+    }
+    function renderYears() {
+      renderSlicer(yearSlicer, Array.from({ length: 7 }, (_, i) => [2030 - i, 2030 - i]), selectedYears, (value, action, previous) => {
+        const numericValue = Number(value);
+        const values = Array.from({ length: 7 }, (_, i) => 2030 - i);
+        if (action === 'start') selectedYears = new Set([numericValue]);
+        else if (action === 'drag') selectedYears = new Set(contiguousValues(values, Number(dragAnchor), numericValue));
+        else if (action === 'click') selectedYears = new Set([numericValue]);
+        updateSelectionBounds('years', numericValue, action);
+        updateSelectionClasses(yearSlicer, selectedYears, true);
+        refreshSpecialClasses();
+        updateDayLayout();
+        updateDateRange();
+        if (selectedPeriod === 'year') renderOptions();
+      }, isRangeSelection());
+    }
+    datePickerRoot.addEventListener('date-year-window-change', (event) => {
+      yearWindowStart = Math.max(2020, yearWindowStart + (event.detail?.direction || 0) * 5);
+      renderYears();
+      renderOptions();
+      updateDateRange();
+    });
+    function renderOptions() {
+      const options = selectedPeriod === 'day'
+        ? Array.from({ length: 31 }, (_, i) => [i + 1, i + 1])
+        : selectedPeriod === 'week'
+          ? Array.from({ length: 53 }, (_, i) => [i + 1, `${i + 1}. hafta`])
+          : selectedPeriod === 'month'
+            ? months.map((name, i) => [i + 1, name])
+            : selectedPeriod === 'quarter'
+              ? [1, 2, 3, 4].map((value) => [value, `${value}. çeyrek`])
+              : [[selectedYear, String(selectedYear)]];
+      if (!options.some(([value]) => selectedOptions.has(value))) selectedOptions = new Set([options[0][0]]);
+      dayMonthLabel.hidden = selectedPeriod !== 'day';
+      dayMonthSlicer.hidden = selectedPeriod !== 'day';
+      optionLabel.hidden = selectedPeriod === 'year';
+      optionSlicer.hidden = selectedPeriod === 'year';
+      function selectDayMonth(value, action, previous) {
+        const numericValue = Number(value);
+        const values = months.map((_, i) => i + 1);
+        if (action === 'start') selectedMonths = new Set([numericValue]);
+        else if (action === 'drag') selectedMonths = new Set(contiguousValues(values, Number(dragAnchor), numericValue));
+        else if (action === 'click') selectedMonths = new Set([numericValue]);
+        updateSelectionBounds('months', numericValue, action);
+        updateSelectionClasses(dayMonthSlicer, selectedMonths, true);
+        refreshSpecialClasses();
+        updateDayLayout();
+        updateDateRange();
+      }
+      if (selectedPeriod === 'day') renderSlicer(dayMonthSlicer, months.map((name, i) => [i + 1, name]), selectedMonths, selectDayMonth, isRangeSelection());
+      updateDayLayout();
+      if (selectedPeriod !== 'year') {
+        optionLabel.textContent = selectedPeriod === 'day' ? 'Gün' : selectedPeriod === 'week' ? 'Hafta' : selectedPeriod === 'month' ? 'Ay' : 'Çeyrek';
+        renderSlicer(optionSlicer, options, selectedOptions, (value, action, previous) => {
+          const numericValue = Number(value);
+          const values = options.map(([option]) => option);
+          if (action === 'start') selectedOptions = new Set([numericValue]);
+          else if (action === 'drag') selectedOptions = new Set(contiguousValues(values, Number(dragAnchor), numericValue));
+          else if (action === 'click') selectedOptions = new Set([numericValue]);
+          updateSelectionBounds('options', numericValue, action);
+          updateSelectionClasses(optionSlicer, selectedOptions, true);
+          refreshSpecialClasses();
+          updateDateRange();
+        }, isRangeSelection());
+        updateDayLayout();
+      } else {
+        optionSlicer.replaceChildren();
+      }
+    }
+    function pad(value) { return String(value).padStart(2, '0'); }
+    function iso(date) { return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`; }
+    function displayDate(isoDate) {
+      if (!isoDate) return '';
+      const [year, month, day] = isoDate.split('-');
+      return `${day}.${month}.${year}`;
+    }
+    function setDateInput(input, isoDate) {
+      input.dataset.iso = isoDate || '';
+      input.textContent = displayDate(isoDate);
+      input.setAttribute('aria-label', input.id === 'startDate' ? `Başlangıç ${input.textContent}` : `Bitiş ${input.textContent}`);
+    }
+    function rangeForSelection() {
+      const years = [...selectedYears].sort();
+      const monthsSelected = [...selectedMonths].sort((a, b) => a - b);
+      const options = [...selectedOptions].sort((a, b) => a - b);
+      if (selectedPeriod === 'day') {
+        const endpoints = dateEndpoints();
+        const dates = [];
+        if (endpoints) {
+          for (const date = new Date(endpoints.start); date <= endpoints.end; date.setDate(date.getDate() + 1)) {
+            dates.push(iso(date));
+          }
+        }
+        return { dates };
+      }
+      if (selectedPeriod === 'month') {
+        return { dates: years.flatMap((year) => options.flatMap((month) => {
+          const last = new Date(year, month, 0).getDate();
+          return Array.from({ length: last }, (_, i) => `${year}-${pad(month)}-${pad(i + 1)}`);
+        })) };
+      }
+      if (selectedPeriod === 'quarter') {
+        return { dates: years.flatMap((year) => options.flatMap((quarter) => {
+          const first = (quarter - 1) * 3 + 1;
+          return Array.from({ length: new Date(year, first + 2, 0).getDate() + new Date(year, first + 1, 0).getDate() + new Date(year, first, 0).getDate() }, (_, i) => {
+            const date = new Date(year, first - 1, i + 1);
+            return iso(date);
+          });
+        })) };
+      }
+      if (selectedPeriod === 'year') {
+        return { dates: years.flatMap((year) => Array.from({ length: 365 + (new Date(year, 1, 29).getMonth() === 1 ? 1 : 0) }, (_, i) => iso(new Date(year, 0, i + 1)))) };
+      }
+      return { dates: years.flatMap((year) => options.flatMap((week) => Array.from({ length: 7 }, (_, i) => iso(new Date(year, 0, 1 + (week - 1) * 7 + i))))) };
+    }
+    function cell(value) {
+      const td = document.createElement('td');
+      if (typeof value === 'number' && value === 0) {
+        td.textContent = '';
+        return td;
+      }
+      td.textContent = typeof value === 'number' && Number.isFinite(value)
+        ? value.toLocaleString('tr-TR', { maximumFractionDigits: 2 })
+        : value ?? '';
+      return td;
+    }
+    function normalizeReportType(value) {
+      const normalized = String(value ?? '')
+        .toLocaleUpperCase('tr-TR')
+        .replace(/İ/g, 'I')
+        .replace(/[^A-Z0-9]/g, '');
+      if (normalized === 'FE' || normalized.includes('FERSUDE')) return 'FERSUDE';
+      if (normalized === 'ST') return 'ST20';
+      if (normalized === 'S1') return 'ST10';
+      if (normalized === 'SA') return 'ST5';
+      const stMatch = normalized.match(/ST(?:ANDART)?0*(20|10|5)/);
+      return stMatch ? `ST${stMatch[1]}` : '';
+    }
+    function parseNumber(value) {
+      const text = String(value ?? '').trim().replace(/\s/g, '');
+      if (!text) return 0;
+      const normalized = text.includes(',')
+        ? text.replace(/\./g, '').replace(',', '.')
+        : text;
+      const number = Number(normalized);
+      return Number.isFinite(number) ? number : 0;
+    }
+    function isUncounted(row) {
+      const status = String(row.kapSayimDurumKodu || '').trim().toLocaleUpperCase('tr-TR');
+      return !status || status.includes('BEKLEME') || status.includes('SAYILMAMIŞ') || status.includes('SAYILMAMIS');
+    }
+    function renderUncountedSummary(rows) {
+      const uncountedRows = rows.filter(isUncounted);
+      const typeTotals = new Map();
+      const denominationTotals = new Map();
+      const deliveryTotals = new Map();
+      const denominations = [200, 100, 50, 20, 10, 5];
+      const matrixTotals = new Map();
+      uncountedRows.forEach((row) => {
+        const type = normalizeReportType(row.kapTuru) || 'Diğer';
+        const packages = parseNumber(row.paketSayisi);
+        const caps = 1;
+        const denomination = parseNumber(String(row.kupurKodu || '').match(/\d+(?:[.,]\d+)?/)?.[0]);
+        const denominationLabel = denomination ? denomination.toLocaleString('tr-TR') : 'Diğer';
+        const delivery = String(row.subeDepoVmDurumAdi || '').trim() || 'Belirtilmemiş';
+        const typeTotal = typeTotals.get(type) || { caps: 0, packages: 0 };
+        typeTotal.caps += caps;
+        typeTotal.packages += packages;
+        typeTotals.set(type, typeTotal);
+        denominationTotals.set(denominationLabel, (denominationTotals.get(denominationLabel) || 0) + packages);
+        deliveryTotals.set(delivery, (deliveryTotals.get(delivery) || 0) + packages);
+        if (denominations.includes(denomination)) {
+          const matrix = matrixTotals.get(type) || Object.fromEntries(denominations.map((value) => [value, { caps: 0, packages: 0 }]));
+          matrix[denomination].caps += caps;
+          matrix[denomination].packages += packages;
+          matrixTotals.set(type, matrix);
+        }
+      });
+      const format = (value) => value.toLocaleString('tr-TR', { maximumFractionDigits: 2 });
+      const typeOrder = ['ST20', 'ST10', 'ST5', 'FERSUDE', 'Diğer'];
+      const totals = typeOrder.map((type) => [type, typeTotals.get(type) || { caps: 0, packages: 0 }]);
+      const totalCaps = totals.reduce((sum, [, total]) => sum + total.caps, 0);
+      const totalPackages = totals.reduce((sum, [, total]) => sum + total.packages, 0);
+      const chart = (entries, unit) => {
+        const total = entries.reduce((sum, [, value]) => sum + value, 0);
+        const rows = entries
+        .filter(([, value]) => value > 0)
+        .map(([label, value]) => {
+          const percentage = total ? (value / total) * 100 : 0;
+          const width = total ? Math.max(2, percentage) : 0;
+          const percentageText = percentage.toLocaleString('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+          return `<div class="summary-chart-row"><span>${label}</span><div class="summary-chart-track"><div class="summary-chart-bar" style="width:${width}%"></div><span class="summary-chart-percent">${percentageText}%</span></div><strong class="summary-chart-value">${format(value)}</strong></div>`;
+        }).join('');
+        return `<div class="summary-chart-header"><span>Tür</span><span>% Dağılımı</span><span>${unit}</span></div>${rows || '<div class="summary-chart-row">Kayıt yok</div>'}`;
+      };
+      document.getElementById('summary-caps-total').textContent = format(totalCaps);
+      document.getElementById('summary-packages-total').textContent = format(totalPackages);
+      document.getElementById('header-package-total').textContent = format(totalPackages);
+      document.getElementById('summary-denominations-total').textContent = format(totalPackages);
+      document.getElementById('summary-deliveries-total').textContent = format(totalPackages);
+      document.getElementById('summary-caps-chart').innerHTML = chart(totals.map(([type, total]) => [type, total.caps]), 'Kap');
+      document.getElementById('summary-packages-chart').innerHTML = chart(totals.map(([type, total]) => [type, total.packages]), 'Paket');
+      document.getElementById('summary-denominations-chart').innerHTML = chart([...denominationTotals.entries()].sort((left, right) => right[1] - left[1]), 'Paket');
+      const deliveryEntries = [...deliveryTotals.entries()].sort((left, right) => right[1] - left[1]).slice(0, 8);
+      uncountedSummary.classList.toggle(
+        'has-long-delivery-labels',
+        deliveryEntries.some(([label]) => String(label).length > 18)
+      );
+      document.getElementById('summary-deliveries-chart').innerHTML = chart(deliveryEntries, 'Paket');
+      const matrixTypes = ['ST20', 'ST10', 'ST5', 'FERSUDE'];
+      const matrixBody = document.getElementById('summary-matrix-body');
+      const display = (cell) => {
+        const parts = [];
+        if (cell.caps !== 0) parts.push(`<span class="matrix-cap">${format(cell.caps)} Kap</span>`);
+        if (cell.packages !== 0) parts.push(`<span class="matrix-package">${format(cell.packages)} Paket</span>`);
+        return parts.join('<span class="matrix-separator"> / </span>');
+      };
+      matrixBody.innerHTML = matrixTypes.map((type) => {
+        const matrix = matrixTotals.get(type) || Object.fromEntries(denominations.map((value) => [value, { caps: 0, packages: 0 }]));
+        const rowTotal = denominations.reduce((sum, value) => ({
+          caps: sum.caps + matrix[value].caps,
+          packages: sum.packages + matrix[value].packages,
+        }), { caps: 0, packages: 0 });
+        return `<tr><td>${type}</td>${denominations.map((value) => `<td>${display(matrix[value])}</td>`).join('')}<td>${display(rowTotal)}</td></tr>`;
+      }).join('');
+      denominations.forEach((value) => {
+        const total = matrixTypes.reduce((sum, type) => {
+          const cell = matrixTotals.get(type)?.[value] || { caps: 0, packages: 0 };
+          return {
+            caps: sum.caps + cell.caps,
+            packages: sum.packages + cell.packages,
+          };
+        }, { caps: 0, packages: 0 });
+        document.getElementById(`matrix-total-${value}`).innerHTML = display(total);
+      });
+      const matrixGrandTotal = matrixTypes.reduce((sum, type) => {
+        const matrix = matrixTotals.get(type);
+        return matrix
+          ? denominations.reduce((rowTotal, value) => ({
+            caps: rowTotal.caps + matrix[value].caps,
+            packages: rowTotal.packages + matrix[value].packages,
+          }), sum)
+          : sum;
+      }, { caps: 0, packages: 0 });
+      document.getElementById('summary-matrix-total').textContent = format(matrixGrandTotal.caps);
+      document.getElementById('summary-matrix-total-detail').textContent = `kap / ${format(matrixGrandTotal.packages)} paket`;
+      document.getElementById('matrix-grand-total').innerHTML = display(matrixGrandTotal);
+    }
+    function renderReport(rows) {
+      const denominations = [200, 100, 50, 20, 10, 5];
+      const reportTypes = ['ST20', 'ST10', 'ST5', 'FERSUDE'];
+      const filteredRows = activeReportTab === 'uncounted'
+        ? rows.filter(isUncounted)
+        : rows;
+      const totalPackages = filteredRows.reduce((total, row) => total + parseNumber(row.paketSayisi), 0);
+      const totalCaps = filteredRows.length;
+      reportTotalCaps.textContent = totalCaps.toLocaleString('tr-TR', { maximumFractionDigits: 2 });
+      reportTotalPackages.textContent = totalPackages.toLocaleString('tr-TR', { maximumFractionDigits: 2 });
+      reportTotalBar.hidden = activeReportTab === 'summary' || !filteredRows.length;
+      deliveryAnalysis.hidden = true;
+      document.querySelectorAll('.report-title').forEach((title) => {
+        title.textContent = activeReportTab === 'uncounted'
+          ? 'Ankara Şubesi Kasada Bulunan Sayılmamış Kap Mevcudu'
+          : 'Ankara Şubesi Kasada Bulunan Sayılmış Paket Mevcudu';
+      });
+      let hasRows = false;
+      reportTypes.forEach((reportType) => {
+        const groups = new Map();
+        const reportBlock = document.querySelector(`[data-report-block="${reportType}"]`);
+        filteredRows.filter((row) => normalizeReportType(row.kapTuru) === reportType)
+          .forEach((row) => {
+            const delivery = String(row.subeDepoVmDurumAdi || '').trim();
+            const type = normalizeReportType(row.kapTuru);
+            const key = [delivery, row.katilimciAdi, type].map((value) => String(value || '').trim()).join('\u0000');
+            if (!groups.has(key)) groups.set(key, {
+              delivery,
+              participant: row.katilimciAdi || '',
+              type,
+              values: Object.fromEntries(denominations.map((value) => [value, 0])),
+            });
+            const group = groups.get(key);
+            const denomination = parseNumber(String(row.kupurKodu || '').match(/\d+(?:[.,]\d+)?/)?.[0]);
+            if (denominations.includes(denomination)) {
+              const packageCount = parseNumber(row.paketSayisi);
+              const value = activeReportTab === 'uncounted'
+                ? 1
+                : packageCount;
+              group.values[denomination] += value;
+            }
+          });
+        const tbody = document.getElementById(`reportRows${reportType}`);
+        tbody.replaceChildren();
+        const totals = Object.fromEntries(denominations.map((value) => [value, 0]));
+        let grandTotal = 0;
+        const orderedGroups = [...groups.values()].sort((left, right) =>
+          left.delivery.localeCompare(right.delivery, 'tr') ||
+          String(left.participant).localeCompare(String(right.participant), 'tr') ||
+          String(left.type).localeCompare(String(right.type), 'tr'));
+        reportBlock.hidden = groups.size === 0;
+        const deliveryTotals = new Map();
+        orderedGroups.forEach((group) => {
+          if (!deliveryTotals.has(group.delivery)) deliveryTotals.set(group.delivery, Object.fromEntries(denominations.map((value) => [value, 0])));
+          const deliveryTotal = deliveryTotals.get(group.delivery);
+          denominations.forEach((value) => { deliveryTotal[value] += group.values[value]; });
+        });
+        let currentDelivery;
+        orderedGroups.forEach((group) => {
+          if (currentDelivery !== group.delivery) {
+            const subtotal = deliveryTotals.get(group.delivery);
+            const subtotalRow = document.createElement('tr');
+            subtotalRow.className = 'delivery-total';
+            const subtotalValue = denominations.reduce((sum, value) => sum + subtotal[value], 0);
+            [group.delivery, '', ...denominations.map((value) => subtotal[value]), subtotalValue]
+              .forEach((value) => subtotalRow.appendChild(cell(value)));
+            tbody.appendChild(subtotalRow);
+            currentDelivery = group.delivery;
+          }
+          const tr = document.createElement('tr');
+          ['', group.participant, ...denominations.map((value) => group.values[value])].forEach((value) => tr.appendChild(cell(value)));
+          const total = denominations.reduce((sum, value) => sum + group.values[value], 0);
+          tr.appendChild(cell(total));
+          tbody.appendChild(tr);
+          denominations.forEach((value) => { totals[value] += group.values[value]; });
+          grandTotal += total;
+        });
+        denominations.forEach((value) => { document.getElementById(`reportTotal${reportType}${value}`).textContent = totals[value]; });
+        const grandTotalCell = document.getElementById(`reportGrandTotal${reportType}`);
+        grandTotalCell.textContent = grandTotal.toLocaleString('tr-TR', { maximumFractionDigits: 2 });
+        hasRows = hasRows || groups.size > 0;
+      });
+      reportWrap.hidden = !hasRows;
+      reportTotalBar.hidden = activeReportTab === 'summary' || !hasRows;
+    }
+    function deliveryDateKey(value) {
+      const text = String(value || '').trim();
+      const isoMatch = text.match(/\d{4}-\d{2}-\d{2}/);
+      if (isoMatch) return isoMatch[0];
+      const trMatch = text.match(/(\d{2})[./-](\d{2})[./-](\d{4})/);
+      if (trMatch) return `${trMatch[3]}-${trMatch[2]}-${trMatch[1]}`;
+      const parsed = new Date(text);
+      return Number.isNaN(parsed.getTime()) ? '' : parsed.toISOString().slice(0, 10);
+    }
+    function renderDeliveryAnalysis(rows) {
+      const typeOrder = ['ST20', 'ST10', 'ST5', 'FERSUDE'];
+      const dateTotals = new Map();
+      rows.forEach((row) => {
+        const date = deliveryDateKey(row.islemTarihi || row.teslimTarihi || row.teslimTarih);
+        const type = normalizeReportType(row.kapTuru);
+        if (!date || !typeOrder.includes(type)) return;
+        const packages = parseNumber(row.paketSayisi);
+        const caps = 1;
+        if (!dateTotals.has(date)) dateTotals.set(date, Object.fromEntries(typeOrder.map((item) => [item, { caps: 0, packages: 0 }])));
+        dateTotals.get(date)[type].caps += caps;
+        dateTotals.get(date)[type].packages += packages;
+      });
+      const formatCell = (cell) => {
+        const parts = [];
+        if (cell.caps !== 0) parts.push(`<span class="delivery-cap">${cell.caps.toLocaleString('tr-TR', { maximumFractionDigits: 2 })} Kap</span>`);
+        if (cell.packages !== 0) parts.push(`<span class="delivery-package">${cell.packages.toLocaleString('tr-TR', { maximumFractionDigits: 2 })} Paket</span>`);
+        return parts.join('<span class="delivery-separator"> / </span>');
+      };
+      const totals = Object.fromEntries(typeOrder.map((type) => [type, { caps: 0, packages: 0 }]));
+      const body = document.getElementById('delivery-analysis-body');
+      body.innerHTML = [...dateTotals.entries()].sort(([left], [right]) => left.localeCompare(right)).map(([date, values]) => {
+        const rowTotal = { caps: 0, packages: 0 };
+        const cells = typeOrder.map((type) => {
+          rowTotal.caps += values[type].caps;
+          rowTotal.packages += values[type].packages;
+          totals[type].caps += values[type].caps;
+          totals[type].packages += values[type].packages;
+          return `<td>${formatCell(values[type])}</td>`;
+        }).join('');
+        return `<tr><td>${displayDate(date)}</td>${cells}<td>${formatCell(rowTotal)}</td></tr>`;
+      }).join('') || `<tr><td colspan="6">Teslim tarihi bulunan kayıt yok. Yüklenen kayıt: ${rows.length}</td></tr>`;
+      let grandTotal = { caps: 0, packages: 0 };
+      typeOrder.forEach((type) => {
+        document.getElementById(`delivery-analysis-total-${type}`).innerHTML = formatCell(totals[type]);
+        grandTotal.caps += totals[type].caps;
+        grandTotal.packages += totals[type].packages;
+      });
+      document.getElementById('delivery-analysis-grand-total').innerHTML = formatCell(grandTotal);
+      deliveryAnalysis.hidden = false;
+    }
+    renderYears();
+    renderOptions();
+    updateDateRange();
+    refreshSpecialClasses();
+    function restoreReportView() {
+      const activeTab = [...reportTabs].find((tab) => (
+        (activeReportTab === 'summary' && tab.id === 'tab-summary') ||
+        (activeReportTab === 'counted' && tab.id === 'tab-counted') ||
+        (activeReportTab === 'delivery-analysis' && tab.id === 'tab-delivery-analysis') ||
+        (activeReportTab === 'uncounted' && tab.id === 'tab-uncounted')
+      ));
+      reportTabs.forEach((tab) => tab.setAttribute('aria-selected', String(tab === activeTab)));
+      const isSummary = activeReportTab === 'summary';
+      const isDeliveryAnalysis = activeReportTab === 'delivery-analysis';
+      uncountedSummary.hidden = !isSummary;
+      deliveryAnalysis.hidden = !isDeliveryAnalysis;
+      reportWrap.hidden = isSummary || isDeliveryAnalysis || !loadedRows.length;
+      reportTotalBar.hidden = isSummary || isDeliveryAnalysis || !loadedRows.length;
+      if (isSummary) renderUncountedSummary(loadedRows);
+      else if (isDeliveryAnalysis) renderDeliveryAnalysis(loadedRows);
+      else renderReport(loadedRows);
+    }
+    reportTabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        activeReportTab = tab.id === 'tab-summary'
+          ? 'summary'
+          : tab.id === 'tab-counted' ? 'counted'
+            : tab.id === 'tab-delivery-analysis' ? 'delivery-analysis'
+              : 'uncounted';
+        reportTabs.forEach((item) => item.setAttribute('aria-selected', String(item === tab)));
+        const isSummary = tab.id === 'tab-summary';
+        const isDeliveryAnalysis = tab.id === 'tab-delivery-analysis';
+        uncountedSummary.hidden = !isSummary;
+        deliveryAnalysis.hidden = !isDeliveryAnalysis;
+        reportWrap.hidden = isSummary || isDeliveryAnalysis || !loadedRows.length;
+        reportTotalBar.hidden = isSummary || isDeliveryAnalysis || !loadedRows.length;
+        if (isDeliveryAnalysis) renderDeliveryAnalysis(loadedRows);
+        else if (!isSummary) renderReport(loadedRows);
+      });
+    });
+    window.addEventListener('message', (event) => {
+      if (event.origin !== window.location.origin || event.source !== window.parent) return;
+      const tab = reportTabs.find((item) => item.id === `tab-${event.data?.tab}`);
+      if (event.data?.type === 'sayilmamis-report-tab' && tab) tab.click();
+    });
+    const pdfPrintRoot = document.getElementById('pdf-print-root');
+    function setReportActionLoading(button, isLoading) {
+      button.classList.toggle('is-loading', isLoading);
+      button.setAttribute('aria-busy', String(isLoading));
+      button.disabled = isLoading;
+    }
+    printReport.addEventListener('click', async () => {
+      setReportActionLoading(printReport, true);
+      if (!loadedRows.length) {
+        message.className = 'empty error';
+        message.textContent = 'PDF için önce verileri getirin.';
+        setReportActionLoading(printReport, false);
+        return;
+      }
+      if (!window.html2canvas || !window.jspdf?.jsPDF) {
+        message.className = 'empty error';
+        message.textContent = 'PDF bileşenleri yüklenemedi. Sayfayı yenileyip tekrar deneyin.';
+        setReportActionLoading(printReport, false);
+        return;
+      }
+      const previousTab = activeReportTab;
+      const startDate = startDateInput.dataset.iso || '';
+      const endDate = endDateInput.dataset.iso || '';
+      const pdfDate = startDate && endDate
+        ? startDate === endDate
+          ? displayDate(startDate)
+          : `${displayDate(startDate)}-${displayDate(endDate)}`
+        : 'Tarih Seçilmedi';
+      const pdfFileName = `Ankara Şubesi Sayılmamış Kap-Paket Verileri (Akşam-${pdfDate})`;
+      pdfPrintRoot.replaceChildren();
+      pdfPrintRoot.classList.add('pdf-export-mode');
+      ['summary', 'counted', 'uncounted', 'delivery-analysis'].forEach((reportType) => {
+        activeReportTab = reportType;
+        if (reportType === 'delivery-analysis') renderDeliveryAnalysis(loadedRows);
+        else if (reportType !== 'summary') renderReport(loadedRows);
+        const page = document.createElement('section');
+        page.className = 'pdf-page';
+        const pageHeader = document.createElement('header');
+        pageHeader.className = 'pdf-page-header';
+        const logo = document.createElement('img');
+        logo.src = '/logo/logo.png';
+        logo.alt = 'Türkiye Cumhuriyet Merkez Bankası';
+        const headerLabel = document.createElement('span');
+        headerLabel.className = 'pdf-page-header-label';
+        headerLabel.textContent = 'T.C. MERKEZ BANKASI';
+        pageHeader.append(logo, headerLabel);
+        page.appendChild(pageHeader);
+        const pageTitle = document.createElement('h1');
+        pageTitle.className = 'pdf-page-title';
+        pageTitle.textContent = reportType === 'summary'
+          ? `Ankara Şubesi Sayılmamış Kap-Paket Özeti (Akşam ${pdfDate})`
+          : reportType === 'delivery-analysis'
+            ? `Ankara Şubesi Teslim Tarihli Analiz (Akşam ${pdfDate})`
+            : `Ankara Şubesi ${reportType === 'counted' ? 'Paket' : 'Sayılmamış Kap'} Verileri (Akşam ${pdfDate})`;
+        page.appendChild(pageTitle);
+        if (reportType === 'summary') {
+          const summaryClone = uncountedSummary.cloneNode(true);
+          summaryClone.hidden = false;
+          summaryClone.removeAttribute('hidden');
+          summaryClone.classList.add('pdf-summary');
+          page.appendChild(summaryClone);
+        } else if (reportType === 'delivery-analysis') {
+          const analysisClone = deliveryAnalysis.cloneNode(true);
+          analysisClone.hidden = false;
+          analysisClone.removeAttribute('hidden');
+          page.appendChild(analysisClone);
+        } else {
+          const reportClone = reportWrap.cloneNode(true);
+          reportClone.hidden = false;
+          reportClone.removeAttribute('hidden');
+          page.appendChild(reportClone);
+          const pageRows = reportType === 'counted' ? loadedRows : loadedRows.filter(isUncounted);
+          const totalPackages = pageRows.reduce((total, row) => total + parseNumber(row.paketSayisi), 0);
+          const totalCaps = pageRows.length;
+          const pageTotal = document.createElement('footer');
+          pageTotal.className = 'pdf-page-total';
+          pageTotal.innerHTML = `<span>Toplam Paket: ${totalPackages.toLocaleString('tr-TR', { maximumFractionDigits: 2 })}</span><span>Toplam Kap: ${totalCaps.toLocaleString('tr-TR')}</span>`;
+          page.appendChild(pageTotal);
+        }
+        pdfPrintRoot.appendChild(page);
+      });
+      activeReportTab = previousTab;
+      restoreReportView();
+      try {
+        if (document.fonts?.ready) await document.fonts.ready;
+        const images = [...pdfPrintRoot.querySelectorAll('img')];
+        await Promise.all(images.map(async (image) => {
+          if (typeof image.decode === 'function') await image.decode();
+        }));
+        const pdf = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a3', compress: true });
+        const pages = [...pdfPrintRoot.querySelectorAll('.pdf-page')];
+        const pageWidth = 420;
+        const pageHeight = 297;
+        const margin = 6;
+        for (let index = 0; index < pages.length; index += 1) {
+          const canvas = await window.html2canvas(pages[index], {
+            backgroundColor: '#ffffff',
+            scale: 4,
+            useCORS: true,
+            logging: false,
+          });
+          const availableWidth = pageWidth - margin * 2;
+          const availableHeight = pageHeight - margin * 2;
+          const ratio = Math.min(availableWidth / canvas.width, availableHeight / canvas.height);
+          const imageWidth = canvas.width * ratio;
+          const imageHeight = canvas.height * ratio;
+          const x = (pageWidth - imageWidth) / 2;
+          const y = (pageHeight - imageHeight) / 2;
+          if (index > 0) pdf.addPage('a3', 'landscape');
+          pdf.addImage(canvas.toDataURL('image/jpeg', 0.98), 'JPEG', x, y, imageWidth, imageHeight);
+        }
+        pdf.save(`${pdfFileName}.pdf`);
+      } catch (error) {
+        message.className = 'empty error';
+        message.textContent = `PDF oluşturulamadı: ${error.message}`;
+      } finally {
+        pdfPrintRoot.replaceChildren();
+        pdfPrintRoot.classList.remove('pdf-export-mode');
+        restoreReportView();
+        setReportActionLoading(printReport, false);
+      }
+    });
+    async function exportWithExcelJs() {
+      if (!loadedRows.length) {
+        message.className = 'empty error';
+        message.textContent = 'Excel için önce verileri getirin.';
+        return;
+      }
+      if (!window.ExcelJS) {
+        message.className = 'empty error';
+        message.textContent = 'Excel dışa aktarma bileşeni yüklenemedi.';
+        return;
+      }
+      const workbook = new ExcelJS.Workbook();
+      workbook.creator = 'Kasa Vaziyeti';
+      const colors = {
+        navy: '203849',
+        red: 'D50032',
+        light: 'F7F9FB',
+        first: 'F1F3F5',
+        subtotal: 'E8ECEF',
+      };
+      const border = { style: 'thin', color: { argb: 'FFDCE2E6' } };
+      const whiteBorder = { style: 'thin', color: { argb: 'FFFFFFFF' } };
+      const previousTab = activeReportTab;
+      function addReportSheet(reportType, sheetName) {
+        activeReportTab = reportType;
+        renderReport(loadedRows);
+        const sheet = workbook.addWorksheet(sheetName);
+        const blocks = [...document.querySelectorAll('.report-block:not([hidden])')];
+        const width = 9;
+        blocks.forEach((block, blockIndex) => {
+          const startColumn = blockIndex * (width + 1) + 1;
+          const rows = [...block.querySelectorAll('tr')];
+          const title = block.querySelector('.report-title')?.textContent.trim() || '';
+          const subtitle = block.querySelector('.report-subtitle')?.textContent.trim() || '';
+          sheet.mergeCells(1, startColumn, 1, startColumn + width - 1);
+          const titleCell = sheet.getCell(1, startColumn);
+          const startDate = startDateInput.dataset.iso || '';
+          const endDate = endDateInput.dataset.iso || '';
+          const dateText = startDate && endDate
+            ? startDate === endDate
+              ? displayDate(startDate)
+              : `${displayDate(startDate)} – ${displayDate(endDate)}`
+            : 'Tarih seçilmedi';
+          titleCell.value = title;
+          titleCell.font = { name: 'Open Sans', size: 18, bold: true, color: { argb: 'FFFFFFFF' } };
+          titleCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: `FF${colors.navy}` } };
+          titleCell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+          titleCell.border = { top: whiteBorder, left: whiteBorder, bottom: whiteBorder, right: whiteBorder };
+          sheet.getRow(1).height = 54;
+          sheet.mergeCells(2, startColumn, 2, startColumn + width - 1);
+          const subtitleCell = sheet.getCell(2, startColumn);
+          subtitleCell.value = subtitle;
+          subtitleCell.font = { name: 'Open Sans', size: 16, bold: true, color: { argb: 'FFFFFFFF' } };
+          subtitleCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: `FF${colors.red}` } };
+          subtitleCell.alignment = { horizontal: 'center', vertical: 'middle' };
+          subtitleCell.border = { top: whiteBorder, left: whiteBorder, bottom: whiteBorder, right: whiteBorder };
+          sheet.getRow(2).height = 40;
+          sheet.mergeCells(3, startColumn, 3, startColumn + width - 1);
+          const dateCell = sheet.getCell(3, startColumn);
+          dateCell.value = `Rapor tarihi: ${dateText}`;
+          dateCell.font = { name: 'Open Sans', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
+          dateCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: `FF${colors.navy}` } };
+          dateCell.alignment = { horizontal: 'center', vertical: 'middle' };
+          dateCell.border = { top: whiteBorder, left: whiteBorder, bottom: whiteBorder, right: whiteBorder };
+          sheet.getRow(3).height = 22;
+          rows.forEach((htmlRow, rowIndex) => {
+            const excelRow = rowIndex + 4;
+            const row = sheet.getRow(excelRow);
+            row.height = htmlRow.parentElement.tagName === 'THEAD' ? 20 : htmlRow.classList.contains('delivery-total') ? 18 : 18;
+            let columnOffset = startColumn;
+            [...htmlRow.cells].forEach((htmlCell, cellIndex) => {
+              const span = htmlCell.colSpan || 1;
+              if (span > 1) sheet.mergeCells(excelRow, columnOffset, excelRow, columnOffset + span - 1);
+              const cell = row.getCell(columnOffset);
+              const isHeader = htmlRow.parentElement.tagName === 'THEAD';
+              const isSubtotal = htmlRow.classList.contains('delivery-total');
+              const isGrandTotal = htmlRow.parentElement.tagName === 'TFOOT';
+              const value = htmlCell.textContent.trim();
+              cell.value = !isHeader && cellIndex >= 2 && value !== '' && Number.isFinite(Number(value.replace(/\./g, '').replace(',', '.')))
+                ? Number(value.replace(/\./g, '').replace(',', '.'))
+                : value;
+              if (!isHeader && cellIndex >= 2 && typeof cell.value === 'number') cell.numFmt = '#,##0';
+              cell.font = { name: 'Open Sans', size: isHeader ? 10 : 10, bold: isHeader || isSubtotal || isGrandTotal, color: { argb: isSubtotal || isGrandTotal ? 'FF203849' : 'FF203849' } };
+              cell.alignment = { horizontal: cellIndex < 2 ? 'left' : 'center', vertical: 'middle' };
+              cell.border = { top: border, left: border, bottom: border, right: border };
+              if (isHeader) {
+                cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: `FF${colors.red}` } };
+                cell.font.color = { argb: 'FFFFFFFF' };
+              } else if (isGrandTotal) {
+                cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: `FF${colors.navy}` } };
+                cell.font.color = { argb: 'FFFFFFFF' };
+              } else if (isSubtotal) {
+                cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: `FF${colors.subtotal}` } };
+              } else {
+                cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: cellIndex === 0 ? `FF${colors.first}` : `FF${colors.light}` } };
+              }
+              if (isGrandTotal) {
+                cell.border = {
+                  top: border,
+                  left: border,
+                  bottom: { style: 'medium', color: { argb: 'FF203849' } },
+                  right: cellIndex === htmlRow.cells.length - 1
+                    ? { style: 'medium', color: { argb: 'FF203849' } }
+                    : border,
+                };
+              }
+              columnOffset += span;
+            });
+          });
+          sheet.getColumn(startColumn).width = 18;
+          sheet.getColumn(startColumn + 1).width = 32;
+          for (let column = startColumn + 2; column < startColumn + width; column += 1) sheet.getColumn(column).width = 10;
+        });
+      }
+      function addSheetHeader(sheet, title, endColumn) {
+        const startDate = startDateInput.dataset.iso || '';
+        const endDate = endDateInput.dataset.iso || '';
+        const dateText = startDate && endDate
+          ? startDate === endDate
+            ? displayDate(startDate)
+            : `${displayDate(startDate)} – ${displayDate(endDate)}`
+          : 'Tarih seçilmedi';
+        sheet.mergeCells(1, 1, 1, endColumn);
+        const titleCell = sheet.getCell(1, 1);
+        titleCell.value = title;
+        titleCell.font = { name: 'Open Sans', size: 18, bold: true, color: { argb: 'FFFFFFFF' } };
+        titleCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: `FF${colors.navy}` } };
+        titleCell.alignment = { horizontal: 'center', vertical: 'middle' };
+        sheet.getRow(1).height = 36;
+        sheet.mergeCells(2, 1, 2, endColumn);
+        const dateCell = sheet.getCell(2, 1);
+        dateCell.value = `Rapor tarihi: ${dateText}`;
+        dateCell.font = { name: 'Open Sans', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
+        dateCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: `FF${colors.red}` } };
+        dateCell.alignment = { horizontal: 'center', vertical: 'middle' };
+        sheet.getRow(2).height = 22;
+      }
+      function createSummaryKpiImage() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 1920;
+        canvas.height = 420;
+        const context = canvas.getContext('2d');
+        const cards = [
+          ['Sayılmamış Kap', 'summary-caps-total', 'summary-caps-chart', '#d50032'],
+          ['Sayılmamış Paket', 'summary-packages-total', 'summary-packages-chart', '#087c4b'],
+          ['Küpür Dağılımı', 'summary-denominations-total', 'summary-denominations-chart', '#315b7b'],
+          ['Teslim Yeri', 'summary-deliveries-total', 'summary-deliveries-chart', '#a49a3a'],
+        ];
+        context.fillStyle = '#ffffff';
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        cards.forEach(([title, totalId, chartId, color], index) => {
+          const x = index * 480 + 10;
+          const chart = document.getElementById(chartId);
+          context.fillStyle = '#ffffff';
+          context.fillRect(x, 10, 460, 400);
+          context.strokeStyle = '#d5dce2';
+          context.strokeRect(x, 10, 460, 400);
+          context.fillStyle = '#203849';
+          context.font = '600 20px Arial';
+          context.fillText(title, x + 18, 58);
+          context.font = 'bold 38px Arial';
+          context.fillText(document.getElementById(totalId).textContent, x + 18, 105);
+          context.font = 'bold 14px Arial';
+          context.fillStyle = '#697780';
+          context.fillText(title.includes('Kap') && !title.includes('Küpür') ? 'kap' : 'paket', x + 150, 103);
+          context.fillStyle = '#111111';
+          context.font = 'bold 13px Arial';
+          context.fillText('Tür', x + 18, 132);
+          context.fillText('% Dağılımı', x + 110, 132);
+          context.textAlign = 'right';
+          context.fillText(title.includes('Kap') && !title.includes('Küpür') ? 'Kap' : 'Paket', x + 442, 132);
+          context.textAlign = 'left';
+          [...chart.querySelectorAll('.summary-chart-row')].forEach((row, rowIndex) => {
+            const y = 145 + rowIndex * 42;
+            const label = row.querySelector('span')?.textContent.trim() || '';
+            const value = row.querySelector('.summary-chart-value')?.textContent.trim() || '';
+            const percentage = row.querySelector('.summary-chart-percent')?.textContent.trim() || '';
+            const bar = row.querySelector('.summary-chart-bar');
+            const width = bar ? Math.max(2, (parseFloat(bar.style.width) || 0) * 2.2) : 0;
+            context.strokeStyle = '#dce2e6';
+            context.beginPath();
+            context.moveTo(x, y - 7);
+            context.lineTo(x + 460, y - 7);
+            context.stroke();
+            context.fillStyle = '#111111';
+            context.font = '13px Arial';
+            context.fillText(label, x + 18, y + 14, 80);
+            context.fillStyle = '#e9edf1';
+            const chartX = x + 110;
+            context.fillRect(chartX, y, 220, 18);
+            context.fillStyle = color;
+            context.fillRect(chartX, y, Math.min(width, 220), 18);
+            context.fillStyle = '#ffffff';
+            context.font = 'bold 10px Arial';
+            context.textAlign = 'center';
+            context.fillText(percentage, chartX + 110, y + 13, 220);
+            context.fillStyle = '#111111';
+            context.font = '13px Arial';
+            context.textAlign = 'right';
+            context.fillText(value, x + 442, y + 14, 70);
+            context.textAlign = 'left';
+          });
+        });
+        return canvas.toDataURL('image/png');
+      }
+      function addSummarySheet() {
+        activeReportTab = 'summary';
+        renderUncountedSummary(loadedRows);
+        const sheet = workbook.addWorksheet('Özet');
+        addSheetHeader(sheet, 'Ankara Şubesi Sayılmamış Kap-Paket Özeti', 8);
+        const kpiImageId = workbook.addImage({ base64: createSummaryKpiImage(), extension: 'png' });
+        sheet.addImage(kpiImageId, { tl: { col: 0, row: 3 }, ext: { width: 1300, height: 310 } });
+        const matrix = document.querySelector('.summary-matrix');
+        const matrixStart = 20;
+        [...matrix.querySelectorAll('tr')].forEach((htmlRow, rowIndex) => {
+          const row = sheet.getRow(matrixStart + rowIndex);
+          [...htmlRow.cells].forEach((htmlCell, cellIndex) => {
+            const cell = row.getCell(cellIndex + 1);
+            const text = htmlCell.textContent.trim();
+            const richMatch = text.match(/^(.+?) Kap \/ (.+?) Paket$/);
+            const isTotal = htmlRow.parentElement.tagName === 'TFOOT';
+            cell.value = richMatch
+              ? {
+                richText: [
+                  { text: `${richMatch[1]} Kap`, font: { color: { argb: isTotal ? 'FFFFFFFF' : 'FF315B7B' }, size: 10, bold: true } },
+                  { text: ' / ', font: { color: { argb: isTotal ? 'FFFFFFFF' : 'FF697780' }, size: 10 } },
+                  { text: `${richMatch[2]} Paket`, font: { color: { argb: isTotal ? 'FFFFFFFF' : 'FF111111' }, size: 10, bold: true } },
+                ],
+              }
+              : text;
+            cell.alignment = { horizontal: cellIndex === 0 ? 'left' : 'center', vertical: 'middle', wrapText: true };
+            cell.border = { top: border, left: border, bottom: border, right: border };
+            const isHeader = htmlRow.parentElement.tagName === 'THEAD';
+            const isStriped = htmlRow.parentElement.tagName === 'TBODY' && rowIndex % 2 === 0;
+            cell.font = { name: 'Arial', size: 10, bold: isHeader || isTotal, color: { argb: isHeader || isTotal ? 'FFFFFFFF' : 'FF203849' } };
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: isHeader || isTotal ? 'FF315B7B' : isStriped ? 'FFE9EDF0' : 'FFF7F9FB' } };
+          });
+        });
+        sheet.getColumn(1).width = 18;
+        for (let column = 2; column <= 8; column += 1) sheet.getColumn(column).width = 24;
+      }
+      function addDeliveryAnalysisSheet() {
+        activeReportTab = 'delivery-analysis';
+        renderDeliveryAnalysis(loadedRows);
+        const sheet = workbook.addWorksheet('Teslim Tarihli Analiz');
+        addSheetHeader(sheet, 'Ankara Şubesi Teslim Tarihli Analiz', 6);
+        const table = document.querySelector('.delivery-analysis-table');
+        [...table.querySelectorAll('tr')].forEach((htmlRow, rowIndex) => {
+          const row = sheet.getRow(rowIndex + 4);
+          [...htmlRow.cells].forEach((htmlCell, cellIndex) => {
+            const cell = row.getCell(cellIndex + 1);
+            cell.value = htmlCell.textContent.trim();
+            cell.alignment = { horizontal: cellIndex === 0 ? 'left' : 'center', vertical: 'middle', wrapText: true };
+            cell.border = { top: border, left: border, bottom: border, right: border };
+            cell.font = { name: 'Open Sans', size: 10, bold: htmlRow.parentElement.tagName !== 'TBODY', color: { argb: 'FF203849' } };
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: htmlRow.parentElement.tagName === 'THEAD' ? `FF${colors.navy}` : htmlRow.parentElement.tagName === 'TFOOT' ? `FFE8ECEF` : 'FFF7F9FB' } };
+            if (htmlRow.parentElement.tagName === 'THEAD') cell.font.color = { argb: 'FFFFFFFF' };
+          });
+        });
+        sheet.getColumn(1).width = 18;
+        for (let column = 2; column <= 6; column += 1) sheet.getColumn(column).width = 28;
+      }
+      addSummarySheet();
+      addReportSheet('uncounted', 'Sayılmamış Kap');
+      addReportSheet('counted', 'Sayılmış Paket');
+      addDeliveryAnalysisSheet();
+      activeReportTab = previousTab;
+      restoreReportView();
+      const buffer = await workbook.xlsx.writeBuffer();
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+      const fileDate = startDateInput.dataset.iso && endDateInput.dataset.iso
+        ? startDateInput.dataset.iso === endDateInput.dataset.iso
+          ? displayDate(startDateInput.dataset.iso)
+          : `${displayDate(startDateInput.dataset.iso)}-${displayDate(endDateInput.dataset.iso)}`
+        : 'Tarih Seçilmedi';
+      link.download = `Ankara Şubesi Sayılmamış Kap-Paket Verileri (Akşam-${fileDate}).xlsx`;
+      link.click();
+      URL.revokeObjectURL(link.href);
+    }
+    exportReport.addEventListener('click', async () => {
+      setReportActionLoading(exportReport, true);
+      try {
+        await exportWithExcelJs();
+      } finally {
+        setReportActionLoading(exportReport, false);
+      }
+      return;
+      if (!loadedRows.length) {
+        message.className = 'empty error';
+        message.textContent = 'Excel için önce verileri getirin.';
+        return;
+      }
+      const xml = (value) => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+      const columnName = (index) => {
+        let name = '';
+        for (let value = index + 1; value; value = Math.floor((value - 1) / 26)) name = String.fromCharCode(65 + ((value - 1) % 26)) + name;
+        return name;
+      };
+      const cell = (reference, value, style = 0, numeric = false) => {
+        const text = String(value ?? '');
+        if (numeric && /^-?\d+(?:[.,]\d+)?$/.test(text)) {
+          const number = Number(text.replace(/\./g, '').replace(',', '.'));
+          if (Number.isFinite(number)) return `<c r="${reference}" s="${style}"><v>${number}</v></c>`;
+        }
+        return `<c r="${reference}" s="${style}" t="inlineStr"><is><t>${xml(text)}</t></is></c>`;
+      };
+      function sheetRows(reportType) {
+        const previousTab = activeReportTab;
+        activeReportTab = reportType;
+        renderReport(loadedRows);
+        const blocks = [...document.querySelectorAll('.report-block')].filter((block) => !block.hidden);
+        const blockRows = blocks.map((block) => {
+          const rows = [
+            { cells: [{ value: block.querySelector('.report-title')?.textContent || '', style: 2, colSpan: 9, height: 54 }], height: 54 },
+            { cells: [{ value: block.querySelector('.report-subtitle')?.textContent || '', style: 1, colSpan: 9, height: 40 }], height: 40 },
+          ];
+          [...block.querySelectorAll('tr')].forEach((row) => {
+            const isHeader = row.parentElement.tagName === 'THEAD';
+            const isSubtotal = row.classList.contains('delivery-total');
+            const isGrandTotal = row.parentElement.tagName === 'TFOOT';
+            const rowStyle = isSubtotal ? 7 : isGrandTotal ? 6 : 0;
+            rows.push({
+              height: isHeader ? 20 : isSubtotal ? 54 : isGrandTotal ? 20 : 18,
+              cells: [...row.cells].map((item, index) => ({
+                value: item.textContent.trim(),
+                colSpan: item.colSpan || 1,
+                style: isHeader ? 11 : rowStyle || (index === 0 ? 7 : index === row.cells.length - 1 ? 8 : row.classList.contains('even') ? 4 : 0),
+                numeric: !isHeader && index >= 2,
+              })),
+            });
+          });
+          return rows;
+        });
+        activeReportTab = previousTab;
+        renderReport(loadedRows);
+        const gap = 1;
+        const blockWidth = 9;
+        const offsets = blockRows.map((rows, index) => index * (blockWidth + gap));
+        const maxRows = Math.max(...blockRows.map((rows) => rows.length), 1);
+        const output = [];
+        const merges = [];
+        for (let rowIndex = 0; rowIndex < maxRows; rowIndex += 1) {
+          const values = [];
+          blockRows.forEach((rows, blockIndex) => {
+            const row = rows[rowIndex] || { cells: [] };
+            let columnOffset = offsets[blockIndex];
+            row.cells.forEach((item) => {
+              values.push({ column: columnOffset, ...item });
+              if (item.colSpan > 1) {
+                merges.push(`${columnName(columnOffset)}${rowIndex + 1}:${columnName(columnOffset + item.colSpan - 1)}${rowIndex + 1}`);
+              }
+              columnOffset += item.colSpan;
+            });
+          });
+          const rowHeight = blockRows.find((rows) => rows[rowIndex])?.[rowIndex]?.height || 18;
+          output.push(`<row r="${rowIndex + 1}" ht="${rowHeight}" customHeight="1">${values.map((item) => cell(`${columnName(item.column)}${rowIndex + 1}`, item.value, item.style, item.numeric)).join('')}</row>`);
+        }
+        return { rows: output.join(''), merges };
+      }
+      const sheetXml = (name, data) => {
+        const columns = Array.from({ length: 40 }, (_, index) => {
+          const position = index % 10;
+          const width = position === 0 ? 18 : position === 1 ? 32 : position === 9 ? 3 : 10;
+          return `<col min="${index + 1}" max="${index + 1}" width="${width}" customWidth="1"/>`;
+        }).join('');
+        const mergeXml = data.merges.length ? `<mergeCells count="${data.merges.length}">${data.merges.map((merge) => `<mergeCell ref="${merge}"/>`).join('')}</mergeCells>` : '';
+        return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols>${columns}</cols><sheetData>${data.rows}</sheetData>${mergeXml}</worksheet>`;
+      };
+      const contentTypes = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`;
+      const workbookXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Sayılmamış Kap" sheetId="1" r:id="rId1"/><sheet name="Sayılmış Paket" sheetId="2" r:id="rId2"/></sheets></workbook>`;
+      const relationships = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`;
+      const rootRelationships = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`;
+      const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="5"><font><sz val="10"/><name val="Open Sans"/><color rgb="FF203849"/></font><font><b/><sz val="10"/><name val="Open Sans"/><color rgb="FFFFFFFF"/></font><font><b/><sz val="10"/><name val="Open Sans"/><color rgb="FF203849"/></font><font><b/><sz val="10"/><name val="Open Sans"/><color rgb="FFFFFFFF"/></font><font><b/><sz val="18"/><name val="Open Sans"/><color rgb="FF203849"/></font></fonts><fills count="7"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF203849"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFD50032"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF7F9FB"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF1F3F5"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFD50032"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FF172B3A"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="3"><border><left style="thin"><color rgb="FFDCE2E6"/></left><right style="thin"><color rgb="FFDCE2E6"/></right><top style="thin"><color rgb="FFDCE2E6"/></top><bottom style="thin"><color rgb="FFDCE2E6"/></bottom></border><border><left style="thin"><color rgb="FFFFFFFF"/></left><right style="thin"><color rgb="FFFFFFFF"/></right><top style="thin"><color rgb="FFFFFFFF"/></top><bottom style="thin"><color rgb="FFFFFFFF"/></bottom></border><border><left/><right/><top/><bottom/></border></borders>      <cellXfs count="10"><xf numFmtId="0" fontId="0" fillId="0" borderId="1" applyAlignment="1"><alignment vertical="center"/></xf><xf numFmtId="0" fontId="1" fillId="1" borderId="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="0" fontId="1" fillId="2" borderId="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="0" fontId="1" fillId="2" borderId="2" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="0" fontId="0" fillId="3" borderId="1" applyAlignment="1"><alignment vertical="center"/></xf><xf numFmtId="0" fontId="1" fillId="5" borderId="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="0" fontId="1" fillId="6" borderId="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="0" fontId="2" fillId="4" borderId="1" applyAlignment="1"><alignment vertical="center"/></xf><xf numFmtId="0" fontId="2" fillId="3" borderId="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf></cellXfs></styleSheet>`;
+      const finalStyles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+        <styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+          <fonts count="3">
+            <font><sz val="10"/><name val="Open Sans"/><color rgb="FF203849"/></font>
+            <font><b/><sz val="10"/><name val="Open Sans"/><color rgb="FFFFFFFF"/></font>
+            <font><b/><sz val="16"/><name val="Open Sans"/><color rgb="FFFFFFFF"/></font>
+          </fonts>
+          <fills count="6">
+            <fill><patternFill patternType="none"/></fill>
+            <fill><patternFill patternType="solid"><fgColor rgb="FFD50032"/></patternFill></fill>
+            <fill><patternFill patternType="solid"><fgColor rgb="FF203849"/></patternFill></fill>
+            <fill><patternFill patternType="solid"><fgColor rgb="FFF7F9FB"/></patternFill></fill>
+            <fill><patternFill patternType="solid"><fgColor rgb="FFF1F3F5"/></patternFill></fill>
+            <fill><patternFill patternType="solid"><fgColor rgb="FF172B3A"/></patternFill></fill>
+          </fills>
+          <borders count="3">
+            <border><left style="thin"><color rgb="FFDCE2E6"/></left><right style="thin"><color rgb="FFDCE2E6"/></right><top style="thin"><color rgb="FFDCE2E6"/></top><bottom style="thin"><color rgb="FFDCE2E6"/></bottom></border>
+            <border><left style="thin"><color rgb="FFFFFFFF"/></left><right style="thin"><color rgb="FFFFFFFF"/></right><top style="thin"><color rgb="FFFFFFFF"/></top><bottom style="thin"><color rgb="FFFFFFFF"/></bottom></border>
+            <border><left/><right/><top/><bottom/></border>
+          </borders>
+          <cellXfs count="12">
+            <xf numFmtId="0" fontId="0" fillId="0" borderId="0" applyAlignment="1"><alignment vertical="center"/></xf>
+            <xf numFmtId="0" fontId="1" fillId="1" borderId="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+            <xf numFmtId="0" fontId="2" fillId="2" borderId="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+            <xf numFmtId="0" fontId="1" fillId="2" borderId="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+            <xf numFmtId="0" fontId="0" fillId="3" borderId="0" applyAlignment="1"><alignment vertical="center"/></xf>
+            <xf numFmtId="0" fontId="0" fillId="4" borderId="1" applyAlignment="1"><alignment vertical="center"/></xf>
+            <xf numFmtId="0" fontId="1" fillId="5" borderId="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+            <xf numFmtId="0" fontId="0" fillId="4" borderId="1" applyAlignment="1"><alignment vertical="center"/></xf>
+            <xf numFmtId="0" fontId="0" fillId="3" borderId="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+            <xf numFmtId="0" fontId="0" fillId="1" borderId="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+            <xf numFmtId="0" fontId="1" fillId="2" borderId="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+            <xf numFmtId="0" fontId="1" fillId="2" borderId="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+          </cellXfs>
+        </styleSheet>`;
+      const files = {
+        '[Content_Types].xml': contentTypes,
+        '_rels/.rels': rootRelationships,
+        'xl/workbook.xml': workbookXml,
+        'xl/_rels/workbook.xml.rels': relationships,
+        'xl/styles.xml': finalStyles,
+        'xl/worksheets/sheet1.xml': sheetXml('Sayılmamış Kap', sheetRows('uncounted')),
+        'xl/worksheets/sheet2.xml': sheetXml('Sayılmış Paket', sheetRows('counted')),
+      };
+      const crcTable = (() => {
+        const table = [];
+        for (let n = 0; n < 256; n += 1) {
+          let c = n;
+          for (let k = 0; k < 8; k += 1) c = (c & 1) ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+          table[n] = c >>> 0;
+        }
+        return table;
+      })();
+      const crc32 = (bytes) => {
+        let crc = 0xffffffff;
+        bytes.forEach((byte) => { crc = crcTable[(crc ^ byte) & 0xff] ^ (crc >>> 8); });
+        return (crc ^ 0xffffffff) >>> 0;
+      };
+      const u16 = (value) => new Uint8Array([value & 255, (value >>> 8) & 255]);
+      const u32 = (value) => new Uint8Array([value & 255, (value >>> 8) & 255, (value >>> 16) & 255, (value >>> 24) & 255]);
+      const joinBytes = (parts) => {
+        const result = new Uint8Array(parts.reduce((total, part) => total + part.length, 0));
+        let position = 0;
+        parts.forEach((part) => { result.set(part, position); position += part.length; });
+        return result;
+      };
+      const encoder = new TextEncoder();
+      const localParts = [];
+      const centralParts = [];
+      let offset = 0;
+      Object.entries(files).forEach(([name, content]) => {
+        const nameBytes = encoder.encode(name);
+        const data = encoder.encode(content);
+        const header = joinBytes([u32(0x04034b50), u16(20), u16(0), u16(0), u16(0), u16(0), u32(crc32(data)), u32(data.length), u32(data.length), u16(nameBytes.length), u16(0), nameBytes, data]);
+        localParts.push(header);
+        centralParts.push(joinBytes([u32(0x02014b50), u16(20), u16(20), u16(0), u16(0), u16(0), u16(0), u32(crc32(data)), u32(data.length), u32(data.length), u16(nameBytes.length), u16(0), u16(0), u16(0), u16(0), u32(0), u32(offset), nameBytes]));
+        offset += header.length;
+      });
+      const central = joinBytes(centralParts);
+      const archive = joinBytes([...localParts, central, joinBytes([u32(0x06054b50), u16(0), u16(0), u16(centralParts.length), u16(centralParts.length), u32(central.length), u32(offset), u16(0)])]);
+      const blob = new Blob([archive], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'kasa-vaziyeti-raporu.xlsx';
+      link.click();
+      URL.revokeObjectURL(link.href);
+    });
+    function toBase64Lines(bytes) {
+      let binary = '';
+      bytes.forEach((byte) => {
+        binary += String.fromCharCode(byte);
+      });
+      const encoded = btoa(binary);
+      return encoded.match(/.{1,76}/g)?.join('\r\n') || '';
+    }
+    function createMailKpiImage() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1920;
+      canvas.height = 420;
+      const context = canvas.getContext('2d');
+      const cards = [
+        ['Sayılmamış Kap', 'summary-caps-total', 'summary-caps-chart', '#d50032'],
+        ['Sayılmamış Paket', 'summary-packages-total', 'summary-packages-chart', '#087c4b'],
+        ['Küpür Dağılımı', 'summary-denominations-total', 'summary-denominations-chart', '#315b7b'],
+        ['Teslim Yeri', 'summary-deliveries-total', 'summary-deliveries-chart', '#a49a3a'],
+      ];
+      context.fillStyle = '#ffffff';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      cards.forEach(([title, totalId, chartId, color], index) => {
+        const x = index * 480 + 10;
+        const chart = document.getElementById(chartId);
+        context.fillStyle = '#ffffff';
+        context.fillRect(x, 10, 460, 400);
+        context.strokeStyle = '#d5dce2';
+        context.strokeRect(x, 10, 460, 400);
+        context.fillStyle = '#203849';
+        context.font = '600 20px Arial';
+        context.fillText(title, x + 18, 58);
+        context.font = 'bold 38px Arial';
+        context.fillText(document.getElementById(totalId).textContent, x + 18, 105);
+        context.fillStyle = '#111111';
+        context.font = 'bold 13px Arial';
+        context.fillText('Tür', x + 18, 132);
+        context.fillText('% Dağılımı', x + 110, 132);
+        context.textAlign = 'right';
+        context.fillText(title.includes('Kap') && !title.includes('Küpür') ? 'Kap' : 'Paket', x + 442, 132);
+        context.textAlign = 'left';
+        [...chart.querySelectorAll('.summary-chart-row')].forEach((row, rowIndex) => {
+          const y = 145 + rowIndex * 42;
+          const label = row.querySelector('span')?.textContent.trim() || '';
+          const value = row.querySelector('.summary-chart-value')?.textContent.trim() || '';
+          const percentage = row.querySelector('.summary-chart-percent')?.textContent.trim() || '';
+          const bar = row.querySelector('.summary-chart-bar');
+          const width = bar ? Math.max(2, (parseFloat(bar.style.width) || 0) * 2.2) : 0;
+          context.strokeStyle = '#dce2e6';
+          context.beginPath();
+          context.moveTo(x, y - 7);
+          context.lineTo(x + 460, y - 7);
+          context.stroke();
+          context.fillStyle = '#111111';
+          context.font = '13px Arial';
+          context.fillText(label, x + 18, y + 14, 80);
+          context.fillStyle = '#e9edf1';
+          const chartX = x + 110;
+          context.fillRect(chartX, y, 220, 18);
+          context.fillStyle = color;
+          context.fillRect(chartX, y, Math.min(width, 220), 18);
+          context.fillStyle = '#ffffff';
+          context.font = 'bold 10px Arial';
+          context.textAlign = 'center';
+          context.fillText(percentage, chartX + 110, y + 13, 220);
+          context.fillStyle = '#111111';
+          context.font = '13px Arial';
+          context.textAlign = 'right';
+          context.fillText(value, x + 442, y + 14, 70);
+          context.textAlign = 'left';
+        });
+      });
+      return canvas.toDataURL('image/png');
+    }
+    async function createReportPdfAttachment() {
+      if (!window.html2canvas || !window.jspdf?.jsPDF) {
+        throw new Error('PDF bileşenleri yüklenemedi. Sayfayı yenileyip tekrar deneyin.');
+      }
+      const startDate = startDateInput.dataset.iso || '';
+      const endDate = endDateInput.dataset.iso || '';
+      const pdfDate = startDate && endDate
+        ? startDate === endDate
+          ? displayDate(startDate)
+          : `${displayDate(startDate)}-${displayDate(endDate)}`
+        : 'Tarih Seçilmedi';
+      const previousTab = activeReportTab;
+      const pages = [];
+      ['summary', 'counted', 'uncounted', 'delivery-analysis'].forEach((reportType) => {
+        activeReportTab = reportType;
+        if (reportType === 'delivery-analysis') renderDeliveryAnalysis(loadedRows);
+        else if (reportType !== 'summary') renderReport(loadedRows);
+        const page = document.createElement('section');
+        page.className = 'pdf-page';
+        const pageHeader = document.createElement('header');
+        pageHeader.className = 'pdf-page-header';
+        const logo = document.createElement('img');
+        logo.src = '/logo/logo.png';
+        logo.alt = 'Türkiye Cumhuriyet Merkez Bankası';
+        pageHeader.appendChild(logo);
+        page.appendChild(pageHeader);
+        const pageTitle = document.createElement('h1');
+        pageTitle.className = 'pdf-page-title';
+        pageTitle.textContent = reportType === 'summary'
+          ? `Ankara Şubesi Sayılmamış Kap-Paket Özeti (Akşam ${pdfDate})`
+          : reportType === 'delivery-analysis'
+            ? `Ankara Şubesi Teslim Tarihli Analiz (Akşam ${pdfDate})`
+            : `Ankara Şubesi ${reportType === 'counted' ? 'Paket' : 'Sayılmamış Kap'} Verileri (Akşam ${pdfDate})`;
+        page.appendChild(pageTitle);
+        if (reportType === 'summary') {
+          const clone = uncountedSummary.cloneNode(true);
+          clone.hidden = false;
+          clone.removeAttribute('hidden');
+          clone.classList.add('pdf-summary');
+          page.appendChild(clone);
+        } else if (reportType === 'delivery-analysis') {
+          const clone = deliveryAnalysis.cloneNode(true);
+          clone.hidden = false;
+          clone.removeAttribute('hidden');
+          page.appendChild(clone);
+        } else {
+          const clone = reportWrap.cloneNode(true);
+          clone.hidden = false;
+          clone.removeAttribute('hidden');
+          page.appendChild(clone);
+          const pageRows = reportType === 'counted' ? loadedRows : loadedRows.filter(isUncounted);
+          const totalPackages = pageRows.reduce((total, row) => total + parseNumber(row.paketSayisi), 0);
+          const totalCaps = pageRows.length;
+          const pageTotal = document.createElement('footer');
+          pageTotal.className = 'pdf-page-total';
+          pageTotal.innerHTML = `<span>Toplam Paket: ${totalPackages.toLocaleString('tr-TR', { maximumFractionDigits: 2 })}</span><span>Toplam Kap: ${totalCaps.toLocaleString('tr-TR')}</span>`;
+          page.appendChild(pageTotal);
+        }
+        pages.push(page);
+      });
+      activeReportTab = previousTab;
+      restoreReportView();
+      pdfPrintRoot.replaceChildren(...pages);
+      pdfPrintRoot.classList.add('pdf-export-mode');
+      try {
+        if (document.fonts?.ready) await document.fonts.ready;
+        const images = [...pdfPrintRoot.querySelectorAll('img')];
+        await Promise.all(images.map(async (image) => {
+          if (typeof image.decode === 'function') await image.decode();
+        }));
+        const pdf = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a3', compress: true });
+        for (let index = 0; index < pages.length; index += 1) {
+          const canvas = await window.html2canvas(pages[index], {
+            backgroundColor: '#ffffff',
+            scale: 4,
+            useCORS: true,
+            logging: false,
+          });
+          const margin = 10;
+          const ratio = Math.min((420 - margin * 2) / canvas.width, (297 - margin * 2) / canvas.height);
+          const imageWidth = canvas.width * ratio;
+          const imageHeight = canvas.height * ratio;
+          if (index > 0) pdf.addPage('a3', 'landscape');
+          pdf.addImage(canvas.toDataURL('image/jpeg', 0.98), 'JPEG', (420 - imageWidth) / 2, (297 - imageHeight) / 2, imageWidth, imageHeight);
+        }
+        return new Uint8Array(pdf.output('arraybuffer'));
+      } finally {
+        pdfPrintRoot.replaceChildren();
+        pdfPrintRoot.classList.remove('pdf-export-mode');
+      }
+    }
+    mailReport.addEventListener('click', async () => {
+      setReportActionLoading(mailReport, true);
+      if (!loadedRows.length) {
+        message.className = 'empty error';
+        message.textContent = 'Mail için önce verileri getirin.';
+        setReportActionLoading(mailReport, false);
+        return;
+      }
+      try {
+        const pdf = await createReportPdfAttachment();
+        const startDate = startDateInput.dataset.iso || '';
+        const endDate = endDateInput.dataset.iso || '';
+        const fileDate = startDate && endDate
+          ? startDate === endDate
+            ? displayDate(startDate)
+            : `${displayDate(startDate)}-${displayDate(endDate)}`
+          : 'Tarih Seçilmedi';
+        const filename = `Ankara Şubesi Sayılmamış Kap-Paket Verileri (Akşam-${fileDate}).pdf`;
+        const subject = `Ankara Şubesi Sayılmamış Kap/Paket Listesi`;
+        renderUncountedSummary(loadedRows);
+        const kpiImage = createMailKpiImage();
+        const matrix = uncountedSummary.querySelector('.summary-matrix').cloneNode(true);
+        matrix.removeAttribute('class');
+        matrix.style.cssText = 'width:100%;border-collapse:collapse;font-family:Arial,sans-serif;font-size:12px;margin-top:16px';
+        matrix.querySelectorAll('th,td').forEach((cell, cellIndex) => {
+          const section = cell.parentElement.parentElement.tagName;
+          const isHeader = section === 'THEAD';
+          const isTotal = section === 'TFOOT';
+          const isStriped = section === 'TBODY' && cell.parentElement.rowIndex % 2 === 0;
+          cell.style.cssText = `border:1px solid #dce2e6;padding:9px 11px;text-align:${cellIndex === 0 ? 'left' : 'center'};color:${isHeader || isTotal ? '#ffffff' : '#203849'};background:${isHeader || isTotal ? '#315b7b' : isStriped ? '#e9edf0' : '#f7f9fb'};font:13px/1.3 Arial,sans-serif`;
+        });
+        matrix.querySelectorAll('.matrix-cap').forEach((cell) => {
+          cell.style.cssText = 'color:#315b7b;font-size:11px;font-weight:700';
+        });
+        matrix.querySelectorAll('.matrix-package').forEach((cell) => {
+          cell.style.cssText = 'color:#111;font-weight:700';
+        });
+        matrix.querySelectorAll('.matrix-separator').forEach((cell) => {
+          cell.style.cssText = 'color:#697780';
+        });
+        matrix.querySelectorAll('tfoot .matrix-cap, tfoot .matrix-package, tfoot .matrix-separator').forEach((cell) => {
+          cell.style.color = '#ffffff';
+        });
+        const startDateText = startDateInput.dataset.iso ? displayDate(startDateInput.dataset.iso) : '';
+        const endDateText = endDateInput.dataset.iso ? displayDate(endDateInput.dataset.iso) : '';
+        const reportDateText = startDateText && endDateText && startDateText !== endDateText
+          ? `${startDateText} - ${endDateText} tarihleri arasında`
+          : `${startDateText || endDateText || 'Seçilen tarihte'}`;
+        const dateSuffix = startDateText && endDateText && startDateText !== endDateText ? '' : ' tarihi itibarıyla';
+        const reportSentence = `${reportDateText}${dateSuffix} şubemiz şambrfortunda bulunan kap mevcutlarına ilişkin bilgiler ekte PDF formatında sunulmuş olup, özet tablolarına aşağıda yer verilmiştir.`;
+        const bodyHtml = `<div style="font-family:Arial,sans-serif;color:#203849"><p>Sayın Yöneticim,</p><p><strong>${reportDateText}${dateSuffix} şubemiz şambrfortunda bulunan kap mevcutlarına ilişkin</strong> bilgiler ekte PDF formatında sunulmuş olup, özet tablolarına aşağıda yer verilmiştir.</p><p>Bilgilerinize arz ederim.</p><p>Saygılarımla,</p><h2>Ankara Şubesi Sayılmamış Kap-Paket Raporu</h2><p><strong>Kayıt Sayısı:</strong> ${count.textContent}<br><strong>Rapor Tarihi:</strong> ${range.textContent || reportDateText}</p><img src="${kpiImage}" alt="KPI özet grafikleri" style="display:block;width:100%;max-width:1200px;height:auto;margin:12px 0 20px"><h3>ST-Küpür Kap-Paket Matrisi</h3>${matrix.outerHTML}</div>`;
+        const body = `Sayın Yöneticim,\r\n\r\n${reportSentence}\r\n\r\nBilgilerinize arz ederim.\r\n\r\nSaygılarımla,\r\n\r\nAnkara Şubesi Sayılmamış Kap-Paket Raporu\r\n\r\nKayıt Sayısı: ${count.textContent}\r\nRapor Tarihi: ${range.textContent || reportDateText}\r\n\r\nKPI özeti ve ST-Küpür Kap-Paket matrisi aşağıdadır.`;
+        const boundary = `sayilmamis-kap-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+        const alternativeBoundary = `${boundary}-alternative`;
+        const toRecipient = 'Ercan Akdoğan';
+        const ccRecipients = 'Ankara Şubesi Başveznedar Yardımcıları, Ankara Şubesi Vezne Büro';
+        const messageContent = [
+          'X-Unsent: 1',
+          `To: ${toRecipient}`,
+          `Cc: ${ccRecipients}`,
+          `Subject: =?UTF-8?B?${btoa(unescape(encodeURIComponent(subject)))}?=`,
+          'MIME-Version: 1.0',
+          `Content-Type: multipart/mixed; boundary="${boundary}"`,
+          '',
+          `--${boundary}`,
+          `Content-Type: multipart/alternative; boundary="${alternativeBoundary}"`,
+          '',
+          `--${alternativeBoundary}`,
+          'Content-Type: text/plain; charset=UTF-8',
+          'Content-Transfer-Encoding: base64',
+          '',
+          toBase64Lines(new TextEncoder().encode(body)),
+          `--${alternativeBoundary}`,
+          'Content-Type: text/html; charset=UTF-8',
+          'Content-Transfer-Encoding: base64',
+          '',
+          toBase64Lines(new TextEncoder().encode(bodyHtml)),
+          `--${alternativeBoundary}--`,
+          `--${boundary}`,
+          `Content-Type: application/pdf; name="${filename}"`,
+          'Content-Transfer-Encoding: base64',
+          `Content-Disposition: attachment; filename="${filename}"`,
+          '',
+          toBase64Lines(pdf),
+          `--${boundary}--`,
+          '',
+        ].join('\r\n');
+        const url = URL.createObjectURL(new Blob([messageContent], { type: 'message/rfc822' }));
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `${filename.replace(/\.pdf$/i, '')}.eml`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+        message.className = 'empty success';
+        message.textContent = 'PDF ekli e-posta taslağı indirildi.';
+      } catch (error) {
+        message.className = 'empty error';
+        message.textContent = `Mail taslağı oluşturulamadı: ${error.message}`;
+      } finally {
+        setReportActionLoading(mailReport, false);
+      }
+    });
+    datePickerRoot.addEventListener('date-selection-mode-change', () => {
+      renderYears();
+      renderOptions();
+      updateDateRange();
+      refreshSpecialClasses();
+    });
+    datePickerRoot.addEventListener('date-range-change', (event) => {
+      const target = event.detail?.target;
+      if (target === 'start' || target === 'end') {
+        datePickerRoot.dataset.dateTarget = '';
+        }
+      load.click();
+    });
+    load.addEventListener('click', async () => {
+      if (window.location.protocol === 'file:') {
+        message.className = 'empty error';
+        message.textContent = 'Veriler için bu dosyayı doğrudan açmayın. Uygulamayı sunucu üzerinden http://localhost:3000/sayilmamiskapekleme adresinden açın.';
+        return;
+      }
+      const startDate = startDateInput.dataset.iso || '';
+      const endDate = endDateInput.dataset.iso || '';
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(startDate)
+        || !/^\d{4}-\d{2}-\d{2}$/.test(endDate)
+        || startDate > endDate) {
+        message.className = 'empty error';
+        message.textContent = 'Başlangıç ve bitiş tarihlerini geçerli bir sırayla seçin.';
+        return;
+      }
+      load.disabled = true;
+      message.className = 'empty';
+      message.textContent = 'Veriler yükleniyor...';
+      tableWrap.hidden = true;
+      reportWrap.hidden = true;
+      try {
+        const params = new URLSearchParams({ startDate, endDate });
+        const response = await fetch(`/api/sayilmamiskapekleme?${params.toString()}`);
+        const responseText = await response.text();
+        let data;
+        try {
+          data = JSON.parse(responseText);
+        } catch {
+          throw new Error(response.status === 403
+            ? 'Bu sayfaya veya verilere erişim yetkiniz yok. Uygulamaya tekrar giriş yapın.'
+            : `Veriler alınamadı (HTTP ${response.status}).`);
+        }
+        if (!response.ok) throw new Error(data.error || 'Veriler alınamadı.');
+        loadedRows = Array.isArray(data.rows) ? data.rows : [];
+        renderUncountedSummary(loadedRows);
+        if (activeReportTab === 'summary') {
+          uncountedSummary.hidden = false;
+          deliveryAnalysis.hidden = true;
+          reportWrap.hidden = true;
+          reportTotalBar.hidden = true;
+        } else if (activeReportTab === 'delivery-analysis') {
+          uncountedSummary.hidden = true;
+          reportWrap.hidden = true;
+          reportTotalBar.hidden = true;
+          renderDeliveryAnalysis(loadedRows);
+        } else {
+          uncountedSummary.hidden = true;
+          deliveryAnalysis.hidden = true;
+          renderReport(loadedRows);
+        }
+        count.textContent = data.count;
+        range.textContent = `${displayDate(startDate)} – ${displayDate(endDate)}`;
+        if (data.count) { message.textContent = ''; } else message.textContent = 'Seçilen dönemde kayıt bulunamadı.';
+      } catch (error) {
+        message.className = 'empty error';
+        message.textContent = error.message;
+      } finally {
+        load.disabled = false;
+      }
+    });
+    (async function loadLatestReport() {
+      try {
+        const response = await fetch('/api/sayilmamiskapekleme/latest-date');
+        if (!response.ok) throw new Error('En güncel kayıt tarihi alınamadı.');
+        const data = await response.json();
+        if (data.latestDate && selectDate(data.latestDate)) load.click();
+      } catch (error) {
+        message.className = 'empty error';
+        message.textContent = error.message;
+      }
+    }());
+    function notifyHeight() {
+      window.parent.postMessage({ type: 'sayilmamis-kap-height', height: Math.max(document.body.scrollHeight, document.documentElement.scrollHeight) }, window.location.origin);
+    }
+    window.addEventListener('load', notifyHeight);
+    if (window.ResizeObserver) new ResizeObserver(notifyHeight).observe(document.body);
+  </script>
+</body>
+</html>

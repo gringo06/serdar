@@ -1,0 +1,2333 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ŞAMBRFORT Türk Lirası Çıkış Raporu</title>
+  <link rel="stylesheet" href="/icons/bootstrap-icons.min.css">
+  <style>
+    :root {
+      color-scheme: light;
+      color: #263746;
+      background: #f4f4f4;
+      font-family: Arial, sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      --navy: #1d4054;
+      --red: #c91f3a;
+      --line: #d3dde2;
+      --muted: #657782;
+      --section-width: 32px;
+      --label-width: 110px;
+      --metric-width: 46px;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { min-width: 320px; min-height: 0; max-width: 100%; margin: 0; overflow-x: hidden; background: #edf2f5; font-size: 13px; line-height: 1.5; }
+    main { max-width: none; margin: 0; padding: 10px 12px 18px; }
+    button, input { font: inherit; }
+    .workspace { overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: #fff; box-shadow: 0 8px 24px #1d405410; }
+    .workspace-heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 84px; padding: 16px 22px; color: #fff; background: var(--navy); text-align: left; }
+    .workspace-heading-copy { display: grid; justify-items: start; gap: 4px; }
+    .workspace-heading h1 { margin: 0; color: inherit; font: 800 clamp(18px, 2vw, 24px)/1.2 "Open Sans", Arial, sans-serif; letter-spacing: 0; }
+    .workspace-heading p { margin: 0; color: #b9d1e2; font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .workspace-content { padding: 12px; }
+    .toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+    .toolbar-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 6px; }
+    .date-picker { display: grid; gap: 3px; }
+    .date-picker-label { color: #53656f; font-size: 10px; font-weight: 700; }
+    .date-trigger-field { position: relative; display: grid; width: 145px; color: #333; font-size: 10px; font-weight: 600; }
+    .date-trigger-field::before { display: none; }
+    .date-trigger { position: relative; display: flex; align-items: center; width: 145px; height: 35px; min-height: 35px; padding: 4px 33px 4px 9px; border: 1px solid #aebdc5; border-radius: 6px; color: var(--navy); background: #fff; text-align: left; cursor: pointer; font: 600 11px/1.1 Arial, sans-serif; }
+    .date-trigger:hover { border-color: #55778a; box-shadow: 0 0 0 2px #315b7b18; }
+    .date-trigger:focus-visible, .action-button:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+    .date-value { display: block; }
+    .date-trigger-icon { position: absolute; top: -1px; right: -1px; bottom: -1px; display: grid; width: 29px; place-items: center; border-radius: 0 6px 6px 0; color: #fff; background: var(--red); font-size: 13px; line-height: 1; pointer-events: none; }
+    .date-slicers { display: none; }
+    .action-button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 35px; padding: 7px 11px; border: 1px solid #c8d2d7; border-radius: 6px; color: #40535d; background: #fff; cursor: pointer; font-size: 10px; font-weight: 700; transition: background .15s ease, border-color .15s ease, transform .15s ease; }
+    .action-button:hover { border-color: #91a6b0; background: #f5f8f9; transform: translateY(-1px); }
+    .action-button i { font-size: 13px; }
+    .action-button--pdf { border-color: #c91f3a; color: #fff; background: #c91f3a; }
+    .action-button--excel { border-color: #117a55; color: #fff; background: #117a55; }
+    .action-button--mail { border-color: #315b7b; color: #fff; background: #315b7b; }
+    .action-button--save { border-color: #117a55; color: #fff; background: #117a55; }
+    .action-button--clear { border-color: #d8c8a9; color: #775719; background: #fffaf0; }
+    .action-button--pdf:hover { border-color: #a51d31; color: #fff; background: #a51d31; }
+    .action-button--excel:hover, .action-button--save:hover { border-color: #0c6545; color: #fff; background: #0c6545; }
+    .action-button--mail:hover { border-color: #203d56; color: #fff; background: #203d56; }
+    .action-button:disabled { cursor: not-allowed; opacity: .55; transform: none; }
+    .entry-guide { margin: 0 0 14px; padding: 8px 11px; border-left: 3px solid #7d8da0; color: #52636d; background: #f6f8fb; font-size: 10px; line-height: 1.55; }
+    .entry-guide strong { color: var(--navy); }
+    .status { min-height: 18px; margin: 0 0 16px; padding: 3px 8px; border-left: 3px solid #708b99; color: #315b7b; background: #f5f8f9; font-size: 10px; font-weight: 700; }
+    .status.success { color: #087c4b; }
+    .status.error { color: #a42a38; }
+    .summary-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0 0 14px; }
+    .summary-card { display: grid; gap: 4px; min-width: 0; padding: 10px 13px; border: 1px solid #dce4e9; border-top: 3px solid #315b7b; border-radius: 7px; background: #fbfcfd; }
+    .summary-card:nth-child(2) { border-top-color: #647883; }
+    .summary-card:nth-child(3) { border-top-color: var(--red); }
+    .summary-label { color: var(--muted); font-size: 9px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+    .summary-value { overflow: hidden; color: var(--navy); font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
+    .summary-unit { color: var(--muted); font-size: 9px; font-weight: 700; }
+    .report-sections { display: grid; gap: 12px; }
+    .table-panel { overflow: hidden; border: 1px solid #d5dfe4; border-radius: 9px; background: #fff; box-shadow: 0 3px 10px #1d405408; }
+    .table-card-heading { display: none; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; padding: 7px 12px; border-bottom: 1px solid #d5dfe4; background: #fbfcfd; }
+    .table-card-heading h2 { margin: 0; color: var(--navy); font-size: 16px; font-weight: 800; letter-spacing: .035em; text-transform: uppercase; }
+    .table-card-heading p { margin: 2px 0 0; color: var(--muted); font-size: 13px; font-weight: 700; }
+    .row-name-input { display: block; flex: 1; width: auto; min-width: 0; height: 23px; padding: 2px 4px; border: 1px solid #cbd8c5; border-radius: 4px; color: #233b2f; background: #f8fbf4; font: 600 13px/1.2 Arial, sans-serif; }
+    .row-name-input:focus { border-color: #36805b; outline: 0; background: #fff; box-shadow: 0 0 0 2px #36805b24; }
+    .row-label-controls { display: flex; align-items: center; gap: 4px; min-width: 0; }
+    .row-icon-button { display: inline-grid; flex: 0 0 23px; width: 23px; height: 23px; place-items: center; padding: 0; border: 1px solid #ccd7dc; border-radius: 4px; color: #315b7b; background: #fff; cursor: pointer; }
+    .row-icon-button:hover { border-color: #91a6b0; background: #f3f7f8; }
+    .row-icon-button--add { color: #117a55; }
+    .row-icon-button--delete { color: #a42a38; }
+    .cash-table .row-label--with-add { padding-right: 32px; }
+    .row-label-text { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .row-label--with-add .row-icon-button--add { position: absolute; top: 50%; right: 4px; transform: translateY(-50%); }
+    .table-panel--grand .table-card-heading { border-left: 4px solid var(--red); }
+    .table-scroll { max-width: 100%; overflow: auto; overscroll-behavior: contain; scrollbar-color: #777 #e5e5e5; scrollbar-width: auto; }
+    .cash-table { width: 100%; min-width: 1120px; table-layout: fixed; border-collapse: separate; border-spacing: 0; color: #24353d; font-size: 13px; font-variant-numeric: tabular-nums; }
+    .cash-table col.section-column { width: var(--section-width); }
+    .cash-table col.label-column { width: var(--label-width); }
+    .cash-table col.metric-column { width: var(--metric-width); }
+    .cash-table col.denomination-gap-column { width: 12px; }
+    .cash-table th, .cash-table td { min-width: 43px; height: 30px; padding: 2px 4px; border-right: 1px solid #d5dfe4; border-bottom: 1px solid #d5dfe4; text-align: right; white-space: nowrap; }
+    .cash-table thead th { position: sticky; z-index: 3; top: 0; color: #fff; background: #294858; text-align: center; font-weight: 700; }
+    .cash-table thead tr:first-child th { height: 28px; border-bottom-color: #718996; font-size: 13px; }
+    .cash-table thead tr:nth-child(2) th { top: 28px; height: 32px; color: #29414d; background: #e9f0f3; font-size: 12px; line-height: 1.1; white-space: normal; }
+    .cash-table thead .total-heading { color: #fff; background: #a52e42; }
+    .cash-table thead tr:nth-child(2) .total-heading { color: #57333a; background: #f3e7e9; }
+    .cash-table .denomination-gap { width: 12px; min-width: 12px; max-width: 12px; padding: 0 !important; border: 0 !important; background: #f1f4f5 !important; }
+    .cash-table .banknote-heading, .cash-table .section-cell { position: sticky; left: 0; z-index: 5; width: var(--section-width); min-width: var(--section-width); max-width: var(--section-width); text-align: center; }
+    .cash-table .banknote-heading { width: calc(var(--section-width) + var(--label-width)); min-width: calc(var(--section-width) + var(--label-width)); max-width: calc(var(--section-width) + var(--label-width)); }
+    .cash-table .row-label { position: sticky; left: var(--section-width); z-index: 5; width: var(--label-width); min-width: var(--label-width); max-width: var(--label-width); text-align: left; }
+    .cash-table .merged-label { left: 0; width: calc(var(--section-width) + var(--label-width)); min-width: calc(var(--section-width) + var(--label-width)); max-width: calc(var(--section-width) + var(--label-width)); z-index: 5; }
+    .cash-table thead .banknote-heading { z-index: 7; background: #203d4c; }
+    .cash-table tbody .section-cell { color: #52616a; background: #f3f5f6; font-size: 11px; font-weight: 600; letter-spacing: .02em; text-align: center; text-transform: uppercase; white-space: nowrap; writing-mode: vertical-rl; }
+    .cash-table tbody .row-label { overflow: hidden; color: #35434a; background: #fff; font-size: 11px; font-weight: 500; text-overflow: ellipsis; text-transform: uppercase; }
+    .cash-table tbody tr[data-row-key="middleCash"] .row-label,
+    .cash-table tbody tr[data-row-key="counterUncounted"] .row-label,
+    .cash-table tbody tr[data-row-key="middleTotal"] .row-label,
+    .cash-table tbody tr[data-row-key="emission"] .row-label,
+    .cash-table tbody tr[data-row-key="middleObim"] .row-label,
+    .cash-table tbody tr[data-row-key="std5"] .row-label,
+    .cash-table tbody tr[data-row-key="st10"] .row-label,
+    .cash-table tbody tr[data-row-key="st20"] .row-label,
+    .cash-table tbody tr[data-row-key="fersudePackages"] .row-label,
+    .cash-table tbody tr[data-row-key="branchSubtotal"] .row-label,
+    .cash-table tbody tr[data-row-key="branchSubtotal"] > th,
+    .cash-table tbody tr[data-row-key="branchSubtotal"] > td,
+    .cash-table tbody tr[data-row-key="middleTotal"] > th,
+    .cash-table tbody tr[data-row-key="middleTotal"] > td { color: #33434b; background: #f2f5f6; font-weight: 700; }
+    .cash-table tbody tr[data-row-key="middleCash"] .row-label,
+    .cash-table tbody tr[data-row-key="counterUncounted"] .row-label,
+    .cash-table tbody tr[data-row-key="middleTotal"] .row-label,
+    .cash-table tbody tr[data-row-key="emission"] .row-label,
+    .cash-table tbody tr[data-row-key="middleObim"] .row-label,
+    .cash-table tbody tr[data-row-key="std5"] .row-label,
+    .cash-table tbody tr[data-row-key="st10"] .row-label,
+    .cash-table tbody tr[data-row-key="st20"] .row-label,
+    .cash-table tbody tr[data-row-key="fersudePackages"] .row-label,
+    .cash-table tbody tr[data-row-key="branchSubtotal"] .row-label { color: #35434a; background: #fff; font-size: 11px; font-weight: 500; }
+    .cash-table tbody tr:hover:not(.summary-row) td { background: inherit; }
+    .cash-table td.group-start, .cash-table th.group-start { border-left: 1px solid #d5dfe4; }
+    .cash-table td.total-col { background: #f5f7f8; font-weight: 700; }
+    .cash-table td.numeric-input { position: relative; padding: 2px; background: #eef5e8; }
+    .cell-input { display: block; width: 100%; min-width: 0; height: 24px; padding: 2px; border: 1px solid #cbd8c5; border-radius: 4px; color: #233b2f; background: #f8fbf4; text-align: right; font: 600 13px/1.2 Arial, sans-serif; font-variant-numeric: tabular-nums; transition: border-color .15s ease, background .15s ease, box-shadow .15s ease; }
+    .cell-input::placeholder { color: #a0aaa4; font-weight: 400; opacity: 1; }
+    .cell-input:hover { border-color: #92ae83; background: #fff; }
+    .cell-input:focus { border-color: #36805b; outline: 0; background: #fff; box-shadow: 0 0 0 2px #36805b24; }
+    .cell-output { display: block; min-height: 16px; color: #111; font-size: 13px; font-weight: 600; }
+    .cash-table tr.summary-row td, .cash-table tr.summary-row .row-label { color: #35454d; background: #f5f7f8; font-weight: 600; }
+    .cash-table tr.subtotal-row td, .cash-table tr.subtotal-row .row-label { background: #f7f8f9; }
+    .cash-table tr.section-total-row td, .cash-table tr.section-total-row .row-label { background: #f3f5f6; }
+    .cash-table tr.grand-total-row td, .cash-table tr.grand-total-row .row-label { border-top: 1px solid #d5c3c6; color: #393235; background: #f8f4f5; font-weight: 700; }
+    .cash-table tr.grand-total-row .section-cell { border-top: 1px solid #d5c3c6; background: #f8f4f5; }
+    .cash-table tr.grand-total-row .cell-output { color: #111; }
+    .cash-table tbody tr[data-row-key="branchSubtotal"] > th,
+    .cash-table tbody tr[data-row-key="branchSubtotal"] > td,
+    .cash-table tbody tr[data-row-key="middleTotal"] > th,
+    .cash-table tbody tr[data-row-key="middleTotal"] > td { color: #172d38; background: #d8e2e7; font-weight: 800; }
+    .cash-table tbody tr[data-row-key="branchSubtotal"] .row-label,
+    .cash-table tbody tr[data-row-key="middleTotal"] .row-label { color: #172d38; background: #d8e2e7; font-weight: 400; }
+    .cash-table tbody tr[data-row-key="uncountedTotal"] .row-label,
+    .cash-table tbody tr[data-row-key="countedTotal"] .row-label { font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .cash-table tr.grand-total-row td { border-color: #d8b9be; }
+    .cash-table tr.grand-total-row td.group-start, .cash-table tr[data-row-key="fersiye"] td.group-start { border-left: 1px solid #d5dfe4; }
+    .cash-table tr[data-row-key="fersiye"] > th, .cash-table tr[data-row-key="fersiye"] > td { border-top: 1px solid #d5dfe4; }
+    .cash-table tr[data-row-key="uncountedTotal"] > th, .cash-table tr[data-row-key="uncountedTotal"] > td,
+    .cash-table tr[data-row-key="countedTotal"] > th, .cash-table tr[data-row-key="countedTotal"] > td { border-top: 2px solid #8ea1aa; }
+    .cash-table tr[data-row-key="emission"] > th, .cash-table tr[data-row-key="emission"] > td,
+    .cash-table tr[data-row-key="middleObim"] > th, .cash-table tr[data-row-key="middleObim"] > td,
+    .cash-table tr[data-row-key="middleCash"] > th, .cash-table tr[data-row-key="middleCash"] > td { border-top: 1px solid #d5dfe4; }
+    .cash-table tr.section-gap td { height: 12px; min-width: 0; padding: 0; border: 0 !important; background: #f1f4f5 !important; }
+    .cash-table tr.section-gap--half-row td { height: 15px; }
+    .cash-table tr.section-gap--emission-middle td { height: 8px; }
+    .table-footnote { margin: 4px 0 0; color: var(--muted); font-size: 9px; }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    .report-print-layout { display: none; }
+    @media (max-width: 760px) {
+      :root { --section-width: 26px; --label-width: 100px; --metric-width: 42px; }
+      main { padding: 9px 8px 18px; }
+      .workspace-heading { align-items: flex-start; flex-direction: column; gap: 10px; min-height: 72px; padding: 12px 14px; }
+      .workspace-heading h1 { font-size: clamp(15px, 3.8vw, 20px); }
+      .workspace-heading p { font-size: 8px; }
+      .workspace-content { padding: 5px; }
+      .toolbar { align-items: flex-start; }
+      .toolbar-actions { justify-content: flex-start; }
+      .cash-table { min-width: 1000px; }
+      .cash-table th, .cash-table td { min-width: 39px; }
+    }
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 0 1cm 1cm;
+        @top-left { content: none; }
+        @top-center { content: none; }
+        @top-right { content: none; }
+        @bottom-left {
+          content: "TÜRKİYE CUMHURİYET MERKEZ BANKASI · ANKARA ŞUBESİ";
+          border-top: .5pt solid #7d858a;
+          padding-top: 4pt;
+          color: #5f6b72;
+          font: 7pt "Times New Roman", serif;
+        }
+        @bottom-right {
+          content: "Sayfa " counter(page) " / " counter(pages);
+          border-top: .5pt solid #7d858a;
+          padding-top: 4pt;
+          color: #5f6b72;
+          font: 7pt "Times New Roman", serif;
+        }
+      }
+      html, body { width: 100%; max-width: 100%; margin: 0 !important; background: #fff !important; }
+      body, body > main { min-width: 0; padding: 0; color: #000; background: #fff; }
+      body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      body > main { display: none !important; }
+      .report-print-layout { display: block !important; width: 100%; max-width: 100%; margin: 0; padding: 1cm 0 0; box-sizing: border-box; overflow: visible; color: #000; font: 8pt "Times New Roman", serif; }
+      .print-report-heading { width: 100%; box-sizing: border-box; margin: 0 0 10px; text-align: center; }
+      .print-report-heading h1 { margin: 0 0 7px; color: #000; font: 700 20pt "Times New Roman", serif; }
+      .print-report-meta { display: flex; width: 100%; box-sizing: border-box; flex-wrap: wrap; align-items: center; gap: 3px 16px; margin: 0; padding: 5px 7px; border-top: .5pt solid #7d858a; border-bottom: .5pt solid #7d858a; color: #303b40; font-size: 8pt; text-align: left; }
+      .print-report-meta p { margin: 0; line-height: 1.35; white-space: nowrap; }
+      .print-template-table { width: 100%; max-width: 100%; margin: 0; box-sizing: border-box; table-layout: fixed; border-collapse: collapse; border-spacing: 0; color: #000; font: 8pt "Times New Roman", serif; }
+      .print-template-table col.print-label-column { width: 10.5%; }
+      .print-template-table col.print-stub-gap-column { width: 1%; }
+      .print-template-table col.print-metric-column { width: 3.9%; }
+      .print-template-table col.print-denomination-gap-column { width: .36%; }
+      .print-template-table th, .print-template-table td { height: 17.6px; padding: 1px 3px; border: .5pt solid #000; color: #000; font: 8pt "Times New Roman", serif; }
+      .print-template-table thead th { text-align: center; vertical-align: middle; }
+      .print-template-table .print-denomination-heading { height: 20.8px; background: #d9d9d9 !important; font-size: 10pt; font-weight: 700; }
+      .print-template-table .print-metric-heading { height: 24px; background: #e7e6e6 !important; font-size: 6pt; font-weight: 700; white-space: normal; }
+      .print-template-table .print-obim-heading { background: #d9d9d9 !important; font-size: 12pt; font-weight: 700; }
+      .print-template-table .print-blank-gap { border: 0 !important; background: #fff !important; }
+      .print-template-table .print-row-label { text-align: right; }
+      .print-template-table .print-value-cell { text-align: right; }
+      .print-template-table .print-group-start { border-left: .5pt solid #000 !important; }
+      .print-template-table .print-section-title-row td:not(.print-section-title) { border: 0; background: #fff; }
+      .print-template-table .print-section-title { height: 16px; border: 0; background: #d9d9d9; font-size: 12pt; font-weight: 700; text-align: center; }
+      .print-template-table .print-gap-row td { height: 9.6px; border: 0; background: #fff; }
+      .print-template-table .print-middle-obim-gap-row td { height: 30px; }
+      .print-template-table .print-counted-grand-gap-row td { height: 51px; }
+      .print-template-table .print-counted-total-gap-row td { height: 50px; }
+      .print-template-table .print-emission-middle-gap-row td { height: 8px; }
+      .print-template-table .print-obim-bank-gap-row td { height: 50px; }
+      .print-template-table .print-subtotal-row td { background: #e7e6e6; font-weight: 700; }
+      .print-template-table .print-data-row .print-row-label--normal { font-weight: 400; }
+      .print-template-table .print-data-row .print-row-label--emphasis { font-size: 8pt; font-weight: 700; white-space: nowrap; }
+      .print-template-table .print-grand-total-row td { height: 23.2px; background: #d9d9d9; font-size: 10pt; font-weight: 700; }
+      .print-template-table .print-grand-total-row .print-row-label { font-size: 8pt; white-space: nowrap; }
+      .print-template-table .print-data-row { break-inside: avoid; page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="workspace" aria-labelledby="page-title">
+      <header class="workspace-heading">
+        <div class="workspace-heading-copy">
+          <h1 id="page-title">ŞAMBRFORT TÜRK LİRASI GİRİŞ RAPORU</h1>
+        </div>
+      </header>
+      <div class="workspace-content">
+        <div class="toolbar">
+          <div class="date-picker" data-date-picker aria-label="Rapor tarihi seçimi">
+            <span class="date-picker-label">Rapor tarihi</span>
+            <label class="date-trigger-field">
+              <button id="report-date" class="date-trigger" data-date-start type="button" aria-label="Rapor tarihini seç"></button>
+            </label>
+            <div class="date-slicers" data-date-slicers>
+              <div class="slicer-group date-year-range">
+                <div class="slicer-label">Yıl</div>
+                <div class="slicer-row" id="date-year-slicer"></div>
+              </div>
+              <div class="slicer-group">
+                <div class="slicer-label">Ay</div>
+                <div class="slicer-row" id="date-month-slicer"></div>
+              </div>
+              <div class="slicer-group">
+                <div class="slicer-label">Gün</div>
+                <div class="slicer-row calendar-days" id="date-day-slicer"></div>
+              </div>
+            </div>
+          </div>
+          <div class="toolbar-actions" aria-label="Rapor işlemleri">
+            <button class="action-button action-button--pdf" id="downloadPdf" type="button" disabled><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>PDF Yazdır</button>
+            <button class="action-button action-button--excel" id="downloadExcel" type="button" disabled><i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i>Excel İndir</button>
+            <button class="action-button action-button--mail" id="emailReport" type="button" title="PDF ekli e-posta taslağı oluşturur" disabled><i class="bi bi-envelope" aria-hidden="true"></i>Mail At</button>
+            <button class="action-button action-button--clear" id="clearTable" type="button"><i class="bi bi-eraser" aria-hidden="true"></i>Tabloyu Temizle</button>
+            <button class="action-button action-button--save" id="saveTable" type="button"><i class="bi bi-floppy" aria-hidden="true"></i>Listeyi Kaydet</button>
+          </div>
+        </div>
+        <p class="status" id="tableStatus" role="status" aria-live="polite"></p>
+        <div class="report-sections" aria-label="Rapor bölümleri">
+          <section class="table-panel" aria-labelledby="obim-card-title">
+            <header class="table-card-heading">
+              <div><h2 id="obim-card-title">TAHSİLAT</h2><p>Sayılmamış Toplam</p></div>
+            </header>
+            <div class="table-scroll">
+              <table class="cash-table" aria-label="Tahsilat ve sayılmamış toplam">
+                <thead id="cashTableHeadObim"></thead>
+                <tbody id="cashTableBodyObim"></tbody>
+              </table>
+            </div>
+          </section>
+          <section class="table-panel" aria-labelledby="counted-card-title">
+            <header class="table-card-heading">
+              <div><h2 id="counted-card-title">Sayılmış Toplam</h2><p>Bankalar ve Orta Kasa</p></div>
+            </header>
+            <div class="table-scroll">
+              <table class="cash-table" aria-label="Bankalar, orta kasa ve sayılmış toplam">
+                <thead id="cashTableHeadCounted"></thead>
+                <tbody id="cashTableBodyCounted"></tbody>
+              </table>
+            </div>
+          </section>
+          <section class="table-panel table-panel--grand" aria-labelledby="grand-card-title">
+            <header class="table-card-heading">
+              <div><h2 id="grand-card-title">Genel Toplam</h2><p>Sayılmamış ve sayılmış toplam</p></div>
+            </header>
+            <div class="table-scroll">
+              <table class="cash-table" aria-label="Genel toplam">
+                <thead id="cashTableHeadGrand"></thead>
+                <tbody id="cashTableBodyGrand"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+        <p class="table-footnote" id="tableInputHint">Tutarlar Bin TL cinsindendir. Tutar hücrelerinde 125+ = 125.000.000 TL, 125- = 125.000 TL (akıllı giriş). STD5, STD10 ve STD20 torbaları sırasıyla 5, 10 ve 20 paket içerir.</p>
+      </div>
+    </section>
+  </main>
+  <section class="report-print-layout" id="reportPrintLayout" aria-hidden="true"></section>
+  <script src="/shared-date-picker.js"></script>
+  <script>
+    (() => {
+      const denominations = [200, 100, 50, 20, 10, 5];
+      const monthNames = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+      const weekdays = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+      const rows = [
+        { key: 'std5', section: 'TAHSİLAT', label: 'STD5', base: 1, type: 'bag', bagMultiplier: 5, displayOrder: 1 },
+        { key: 'st10', section: 'TAHSİLAT', label: 'STD10', base: 22, type: 'bag', bagMultiplier: 10, displayOrder: 2 },
+        { key: 'st20', section: 'TAHSİLAT', label: 'STD20', base: 43, type: 'bag', bagMultiplier: 20, displayOrder: 3 },
+        { key: 'fersudePackages', section: 'TAHSİLAT', label: 'FERSUDE', base: 337, type: 'packagesBags', displayOrder: 4 },
+        { key: 'branchSubtotal', section: 'TAHSİLAT', label: 'ŞB. ARA TOPLAM', base: 64, type: 'sum', sources: ['std5', 'st10', 'st20', 'fersudePackages'], style: 'subtotal-row', displayOrder: 5 },
+        { key: 'branchCorum', section: 'TAHSİLAT', label: 'ÇORUM', base: 1000000, type: 'amountBag', branchRow: true },
+        { key: 'branchKastamonu', section: 'TAHSİLAT', label: 'KASTAMONU', base: 1000021, type: 'amountBag', branchRow: true },
+        { key: 'uncountedTotal', section: '', label: 'SAYILMAMIŞ TOP.', base: 127, type: 'sum', sources: ['branchSubtotal'], style: 'section-total-row', mergeLabel: true, displayOrder: 7 },
+        { key: 'emission', section: 'Bankalar', label: 'EMİSYON', base: 148, type: 'amount', hideSectionCell: true, displayOrder: 8, breakBefore: true },
+        { key: 'middleCash', section: 'Orta Kasa', label: 'ORTA KASA', base: 211, type: 'amount', displayOrder: 11, breakBefore: true },
+        { key: 'counterUncounted', section: 'Orta Kasa', label: 'GİŞE SAYILMAMIŞ', base: 232, type: 'amount', displayOrder: 12 },
+        { key: 'middleTotal', section: 'Orta Kasa', label: 'ORTA K. TOPLAM', base: 253, type: 'sum', sources: ['middleCash', 'counterUncounted'], style: 'section-total-row', displayOrder: 13 },
+        { key: 'middleObim', section: 'Orta Kasa', label: 'OBİM', base: 1000042, type: 'amount', hideSectionCell: true, breakBefore: true },
+        { key: 'countedTotal', section: '', label: 'SAYILMIŞ TOP.', base: 274, type: 'sum', sources: ['emission', 'middleTotal', 'middleObim'], style: 'subtotal-row', mergeLabel: true, displayOrder: 14, breakBefore: true },
+        { key: 'grandTotal', section: '', label: 'GENEL TOPLAM', base: 295, type: 'sum', sources: ['uncountedTotal', 'countedTotal'], style: 'grand-total-row', mergeLabel: true, displayOrder: 15, breakBefore: true },
+        { key: 'fersiye', section: '', label: 'FERSUDEYE ALINAN -İMHA', base: 316, type: 'amount', mergeLabel: true, style: 'subtotal-row', displayOrder: 16, breakBefore: true },
+      ];
+      const datePicker = document.querySelector('[data-date-picker]');
+      const dateButton = document.getElementById('report-date');
+      const saveButton = document.getElementById('saveTable');
+      const clearButton = document.getElementById('clearTable');
+      const exportButtons = ['downloadPdf', 'downloadExcel', 'emailReport']
+        .map((id) => document.getElementById(id));
+      const yearSlicer = document.getElementById('date-year-slicer');
+      const monthSlicer = document.getElementById('date-month-slicer');
+      const daySlicer = document.getElementById('date-day-slicer');
+      const status = document.getElementById('tableStatus');
+      const reportPrintLayout = document.getElementById('reportPrintLayout');
+      const rowSettingsStorageKey = 'tlGirisRaporuRowSettings';
+      const reportPendingDateStorageKey = 'tlGirisRaporuPendingDate';
+      let rowSettings;
+      try {
+        rowSettings = readRowSettings();
+      } catch (error) {
+        rowSettings = {
+          labels: {},
+          extraRows: [],
+          nextCustomIndex: 2,
+          fersudeCustomIndex: 1,
+        };
+        setStatus(`Satır ayarları yüklenemedi: ${error.message}`, 'error');
+      }
+      rows.forEach((row) => {
+        if (row.labelInput && rowSettings.labels[row.key] !== undefined) row.label = rowSettings.labels[row.key];
+      });
+      rows.find((row) => row.key === 'fersudePackages').base =
+        337 + (rowSettings.fersudeCustomIndex - 1) * 21;
+      const uncountedTotalRow = rows.find((row) => row.key === 'uncountedTotal');
+      rowSettings.extraRows.forEach(({ id, label }) => {
+        const row = {
+          key: `customObim${id}`,
+          section: 'TAHSİLAT',
+          label,
+          base: 337 + (id - 1) * 21,
+          type: 'amountBag',
+          labelInput: true,
+          customRow: true,
+          customIndex: id,
+        };
+        rows.splice(rows.indexOf(uncountedTotalRow), 0, row);
+      });
+      uncountedTotalRow.sources = rows
+        .filter((row) => row.key === 'branchSubtotal' || row.branchRow || row.customRow)
+        .map((row) => row.key);
+      rows.forEach((row, index) => { row.displayOrder = index + 1; });
+      const tableGroups = [
+        {
+          head: document.getElementById('cashTableHeadObim'),
+          body: document.getElementById('cashTableBodyObim'),
+          rowKeys: rows.slice(0, rows.findIndex((row) => row.key === 'emission')).map((row) => row.key),
+        },
+        {
+          head: document.getElementById('cashTableHeadCounted'),
+          body: document.getElementById('cashTableBodyCounted'),
+          rowKeys: ['emission', 'middleCash', 'counterUncounted', 'middleTotal', 'middleObim', 'countedTotal'],
+        },
+        {
+          head: document.getElementById('cashTableHeadGrand'),
+          body: document.getElementById('cashTableBodyGrand'),
+          rowKeys: ['grandTotal', 'fersiye'],
+        },
+      ];
+      const editableValues = new Map();
+      const outputElements = new Map();
+      const rowValues = new Map();
+      const editableInputs = [];
+      const metricColumnWidthLimits = {
+        amount: { max: 150, totalMin: 106, totalMax: 210 },
+        packages: { max: 116, totalMin: 82, totalMax: 160 },
+        bags: { max: 100, totalMin: 66, totalMax: 130 },
+      };
+      const metricWidthMeasureContext = document.createElement('canvas').getContext('2d');
+      let allValues = new Map();
+      let selectedDate = new Date();
+      selectedDate.setHours(0, 0, 0, 0);
+      let loadedDate = '';
+      let activeReportData = null;
+      let currentReportRecord = null;
+      let reportLoadGeneration = 0;
+      let pendingReportDate = '';
+      let dateLoadReady = false;
+      let dirty = false;
+      let saveInProgress = false;
+      let confirmationCounter = 0;
+      let exportBusy = false;
+      let excelJsLoading = null;
+      const pendingConfirmations = new Map();
+
+      window.addEventListener('message', (event) => {
+        const data = event.data;
+        if (event.origin !== location.origin || event.source !== window.parent ||
+          data?.type !== 'tl-giris-raporu-confirm-result') return;
+        const resolve = pendingConfirmations.get(data.requestId);
+        if (!resolve) return;
+        pendingConfirmations.delete(data.requestId);
+        resolve(data.confirmed === true);
+      });
+
+      function toIso(date) {
+        return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+      }
+
+      function displayDate(isoDate) {
+        const [year, month, day] = isoDate.split('-');
+        return `${day}.${month}.${year}`;
+      }
+
+      function formatRecordTimestamp(timestamp) {
+        const date = new Date(timestamp);
+        return Number.isNaN(date.getTime()) ? timestamp : date.toLocaleString('tr-TR');
+      }
+
+      function formatNumber(value) {
+        return value === 0n ? '' : value.toLocaleString('tr-TR');
+      }
+
+      function parseDigits(value) {
+        const digits = String(value ?? '').replace(/\D/g, '');
+        return digits ? BigInt(digits) : 0n;
+      }
+
+      function parseAmountInput(value) {
+        const text = String(value ?? '').replace(/\s/g, '');
+        const shortcut = text.match(/^(\d+)([+-])$/);
+        if (!shortcut) return parseDigits(text);
+        return BigInt(shortcut[1]) * (shortcut[2] === '+' ? 1000000n : 1000n);
+      }
+
+      function setStatus(message, type = '') {
+        status.textContent = message;
+        status.className = `status${type ? ` ${type}` : ''}`;
+      }
+
+      function setReportInputsDisabled(disabled) {
+        document.querySelectorAll('.cash-table input')
+          .forEach((input) => { input.disabled = disabled; });
+      }
+
+      function updateExportButtonState() {
+        exportButtons.forEach((button) => {
+          button.disabled = !dateLoadReady || exportBusy || saveInProgress;
+        });
+      }
+
+      function notifyCenter(title, content) {
+        if (window.parent === window) {
+          setStatus(`${title}: ${content}`);
+          return;
+        }
+        window.parent.postMessage({ type: 'tl-giris-raporu-notice', title, content }, location.origin);
+      }
+
+      function confirmInNotificationCenter(title, content, confirmLabel, cancelLabel) {
+        if (window.parent === window) return Promise.resolve(window.confirm(content));
+        const requestId = `${Date.now()}-${++confirmationCounter}`;
+        return new Promise((resolve) => {
+          pendingConfirmations.set(requestId, resolve);
+          window.parent.postMessage({
+            type: 'tl-giris-raporu-confirm',
+            requestId,
+            title,
+            content,
+            confirmLabel,
+            cancelLabel,
+          }, location.origin);
+        });
+      }
+
+      function readRowSettings() {
+        const stored = localStorage.getItem(rowSettingsStorageKey);
+        if (stored === null) {
+          return {
+            labels: {},
+            extraRows: [],
+            nextCustomIndex: 2,
+            fersudeCustomIndex: 1,
+          };
+        }
+        const parsed = JSON.parse(stored);
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+          throw new Error('Tahsilat satır ayarlarının kayıt biçimi geçersiz.');
+        }
+        const labels = parsed.labels && typeof parsed.labels === 'object' && !Array.isArray(parsed.labels)
+          ? parsed.labels
+          : {};
+        const extraRows = Array.isArray(parsed.extraRows)
+          ? parsed.extraRows
+          : Array.isArray(parsed.extraNames)
+            ? parsed.extraNames.map((label, index) => ({ id: index + 1, label }))
+            : null;
+        if (!extraRows || !extraRows.every((row) => row && Number.isSafeInteger(row.id) &&
+          row.id > 0 && typeof row.label === 'string' && row.label.length <= 40)) {
+          throw new Error('Ek tahsilat satır adları geçersiz.');
+        }
+        const rowIds = extraRows.map((row) => row.id);
+        if (new Set(rowIds).size !== rowIds.length) throw new Error('Ek tahsilat satır kimlikleri yineleniyor.');
+        const highestId = rowIds.reduce((highest, id) => Math.max(highest, id), 0);
+        const nextCustomIndex = parsed.nextCustomIndex ?? highestId + 1;
+        if (!Number.isSafeInteger(nextCustomIndex) || nextCustomIndex <= highestId) {
+          throw new Error('Yeni tahsilat satır kimliği geçersiz.');
+        }
+        const fersudeCustomIndex = parsed.fersudeCustomIndex ?? nextCustomIndex;
+        if (!Number.isSafeInteger(fersudeCustomIndex) || fersudeCustomIndex <= 0 ||
+          rowIds.includes(fersudeCustomIndex) ||
+          (parsed.fersudeCustomIndex !== undefined && nextCustomIndex <= fersudeCustomIndex)) {
+          throw new Error('Fersude satırı kimliği geçersiz.');
+        }
+        return {
+          labels,
+          extraRows,
+          nextCustomIndex: Math.max(nextCustomIndex, fersudeCustomIndex + 1),
+          fersudeCustomIndex,
+        };
+      }
+
+      function serializeRowSettings(sourceRows = rows) {
+        const labels = {};
+        sourceRows.filter((row) => row.labelInput && !row.customRow)
+          .forEach((row) => { labels[row.key] = row.label; });
+        const extraRows = sourceRows.filter((row) => row.customRow)
+          .map((row) => ({ id: row.customIndex, label: row.label }));
+        return JSON.stringify({
+          labels,
+          extraRows,
+          nextCustomIndex: rowSettings.nextCustomIndex,
+          fersudeCustomIndex: rowSettings.fersudeCustomIndex,
+        });
+      }
+
+      function saveRowSettings() {
+        localStorage.setItem(rowSettingsStorageKey, serializeRowSettings());
+      }
+
+      function updateRowLabel(row, input) {
+        const previousLabel = row.label;
+        const nextLabel = input.value.trim();
+        if (!nextLabel) {
+          input.value = previousLabel;
+          setStatus('Satır adı boş bırakılamaz.', 'error');
+          return;
+        }
+        row.label = nextLabel;
+        input.value = nextLabel;
+        try {
+          saveRowSettings();
+          setStatus('Satır adı kaydedildi.', 'success');
+        } catch (error) {
+          row.label = previousLabel;
+          input.value = previousLabel;
+          setStatus(`Satır adı kaydedilemedi: ${error.message}`, 'error');
+        }
+      }
+
+      function setDateButton(isoDate) {
+        const display = displayDate(isoDate);
+        dateButton.dataset.iso = isoDate;
+        const value = document.createElement('span');
+        value.className = 'date-value';
+        value.textContent = display;
+        const icon = document.createElement('i');
+        icon.className = 'bi bi-calendar3 date-trigger-icon';
+        icon.setAttribute('aria-hidden', 'true');
+        dateButton.replaceChildren(value, icon);
+        dateButton.setAttribute('aria-label', `Rapor tarihi ${display}`);
+      }
+
+      function isEditable(row, metric) {
+        if (row.type === 'bag') return metric === 'bags';
+        if (row.type === 'packagesBags') return metric === 'packages' || metric === 'bags';
+        if (row.type === 'amountBag') return metric === 'amount' || metric === 'bags';
+        if (row.type === 'amount') return metric === 'amount';
+        return false;
+      }
+
+      function makeTableHeader(tableHead) {
+        const table = tableHead.parentElement;
+        let columnGroup = table.querySelector('colgroup');
+        if (!columnGroup) {
+          columnGroup = document.createElement('colgroup');
+          table.insertBefore(columnGroup, tableHead);
+        }
+        columnGroup.replaceChildren();
+        const addColumn = (className) => {
+          const column = document.createElement('col');
+          column.className = className;
+          columnGroup.append(column);
+        };
+        const addMetricColumn = (denomination, metric) => {
+          const column = document.createElement('col');
+          column.className = 'metric-column';
+          column.dataset.denomination = String(denomination);
+          column.dataset.metric = metric;
+          columnGroup.append(column);
+        };
+        addColumn('section-column');
+        addColumn('label-column');
+        denominations.forEach((denomination) => {
+          ['amount', 'packages', 'bags'].forEach((metric) => addMetricColumn(denomination, metric));
+          addColumn('denomination-gap-column');
+        });
+        ['amount', 'packages', 'bags'].forEach((metric) => addMetricColumn('total', metric));
+
+        const firstRow = document.createElement('tr');
+        const banknoteHeading = document.createElement('th');
+        banknoteHeading.className = 'banknote-heading';
+        banknoteHeading.colSpan = 2;
+        banknoteHeading.rowSpan = 2;
+        banknoteHeading.scope = 'colgroup';
+        banknoteHeading.textContent = 'BANKNOT';
+        firstRow.append(banknoteHeading);
+        [...denominations.map((value) => `${value} TL`), 'TOPLAM'].forEach((label, index) => {
+          const heading = document.createElement('th');
+          heading.colSpan = 3;
+          heading.scope = 'colgroup';
+          heading.classList.add('group-start');
+          heading.textContent = label;
+          if (index === denominations.length) heading.classList.add('total-heading');
+          firstRow.append(heading);
+          if (index < denominations.length) {
+            const gap = document.createElement('th');
+            gap.className = 'denomination-gap';
+            gap.rowSpan = 2;
+            gap.setAttribute('aria-hidden', 'true');
+            firstRow.append(gap);
+          }
+        });
+
+        const secondRow = document.createElement('tr');
+        [...denominations, 'total'].forEach((value, groupIndex) => {
+          ['TUTAR (Bin)', 'PAKET', 'TORBA'].forEach((label, metricIndex) => {
+            const heading = document.createElement('th');
+            heading.scope = 'col';
+            heading.textContent = label;
+            if (metricIndex === 0) heading.classList.add('group-start');
+            if (groupIndex === denominations.length) heading.classList.add('total-heading');
+            secondRow.append(heading);
+          });
+        });
+        tableHead.replaceChildren(firstRow, secondRow);
+      }
+
+      function makeEditableCell(row, id, denomination, metric) {
+        const cell = document.createElement('td');
+        cell.className = 'numeric-input';
+        cell.dataset.denomination = String(denomination);
+        cell.dataset.metric = metric;
+        if (metric === 'amount') cell.classList.add('group-start');
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.inputMode = metric === 'amount' ? 'text' : 'numeric';
+        input.autocomplete = 'off';
+        input.spellcheck = false;
+        input.className = 'cell-input';
+        input.disabled = !dateLoadReady;
+        input.id = `input${id}`;
+        input.dataset.legacyId = String(id);
+        input.dataset.rowKey = row.key;
+        input.dataset.metric = metric;
+        input.dataset.denomination = String(denomination);
+        input.dataset.binAmount = String(metric === 'amount');
+        input.setAttribute('aria-label', `${row.label}, ${denomination} TL, ${metric === 'amount' ? 'Tutar Bin TL' : metric === 'packages' ? 'Paket' : 'Torba'}`);
+        if (metric === 'amount') {
+          input.title = 'Akıllı giriş: 125+ = 125.000.000 TL, 125- = 125.000 TL';
+          input.setAttribute('aria-describedby', 'tableInputHint');
+        }
+        input.value = formatNumber(editableValues.get(id) || 0n);
+        input.addEventListener('focus', () => {
+          const savedValue = editableValues.get(id) || 0n;
+          const rawValue = metric === 'amount' ? savedValue * 1000n : savedValue;
+          input.value = rawValue === 0n ? '' : rawValue.toString();
+          updateMetricColumnWidths();
+        });
+        input.addEventListener('input', () => {
+          const suffix = metric === 'amount' && /[+-]$/.test(input.value) ? input.value.slice(-1) : '';
+          const cleaned = `${input.value.replace(/\D/g, '')}${suffix}`;
+          if (cleaned !== input.value) input.value = cleaned;
+          updateInputValue(input);
+        });
+        input.addEventListener('keydown', (event) => handleInputKeydown(event, input));
+        input.addEventListener('blur', () => {
+          updateInputValue(input);
+          input.value = formatNumber(editableValues.get(id) || 0n);
+          updateMetricColumnWidths();
+        });
+        cell.append(input);
+        editableInputs.push(input);
+        return cell;
+      }
+
+      function makeOutputCell(id, metric, denomination, isTotal = false) {
+        const cell = document.createElement('td');
+        cell.dataset.denomination = isTotal ? 'total' : String(denomination);
+        cell.dataset.metric = metric;
+        if (metric === 'amount') cell.classList.add('group-start');
+        if (isTotal) cell.classList.add('total-col');
+        const output = document.createElement('span');
+        output.className = 'cell-output';
+        output.id = `input${id}`;
+        outputElements.set(id, output);
+        cell.append(output);
+        return cell;
+      }
+
+      function makeTableBody(tableBody, rowKeys) {
+        const visibleRows = rows
+          .filter((row) => row.visible !== false && rowKeys.includes(row.key))
+          .sort((left, right) => left.displayOrder - right.displayOrder);
+        const uncountedTotalIndex = rowKeys.indexOf('uncountedTotal');
+        const addButtonRowKey = uncountedTotalIndex > 0 ? rowKeys[uncountedTotalIndex - 1] : '';
+        const sectionCounts = new Map();
+        visibleRows.forEach((row) => {
+          if (row.section && !row.hideSectionCell) {
+            sectionCounts.set(row.section, (sectionCounts.get(row.section) || 0) + 1);
+          }
+        });
+        const seenSections = new Set();
+        visibleRows.forEach((row) => {
+          if (row.breakBefore && tableBody.childElementCount > 0) {
+            const spacerRow = document.createElement('tr');
+            spacerRow.className = 'section-gap';
+            if (row.key === 'middleObim') spacerRow.classList.add('section-gap--half-row');
+            if (row.key === 'middleCash') spacerRow.classList.add('section-gap--emission-middle');
+            spacerRow.setAttribute('aria-hidden', 'true');
+            const spacerCell = document.createElement('td');
+            spacerCell.colSpan = 2 + denominations.length * 4 + 3;
+            spacerRow.append(spacerCell);
+            tableBody.append(spacerRow);
+          }
+          const tr = document.createElement('tr');
+          tr.dataset.rowKey = row.key;
+          if (row.style) tr.classList.add('summary-row', row.style);
+          if (row.section && !row.hideSectionCell && !seenSections.has(row.section)) {
+            const sectionCell = document.createElement('th');
+            sectionCell.className = 'section-cell';
+            sectionCell.scope = 'rowgroup';
+            sectionCell.rowSpan = sectionCounts.get(row.section);
+            sectionCell.textContent = row.section;
+            tr.append(sectionCell);
+            seenSections.add(row.section);
+          }
+          const label = document.createElement('th');
+          const labelSpansSectionColumn = row.mergeLabel || row.hideSectionCell;
+          label.className = `row-label${labelSpansSectionColumn ? ' merged-label' : ''}`;
+          label.scope = 'row';
+          if (labelSpansSectionColumn) label.colSpan = 2;
+          if (row.labelInput) {
+            const nameInput = document.createElement('input');
+            nameInput.type = 'text';
+            nameInput.disabled = !dateLoadReady;
+            nameInput.maxLength = 40;
+            nameInput.className = 'row-name-input';
+            nameInput.value = row.label;
+            nameInput.placeholder = row.customRow ? 'Satır adı' : 'Birim adı';
+            nameInput.dataset.rowNameKey = row.key;
+            nameInput.setAttribute('aria-label', `${row.label || 'Yeni tahsilat satırı'} adı`);
+            nameInput.addEventListener('change', () => updateRowLabel(row, nameInput));
+            const controls = document.createElement('span');
+            controls.className = 'row-label-controls';
+            controls.append(nameInput);
+            if (row.customRow) {
+              const deleteButton = document.createElement('button');
+              deleteButton.type = 'button';
+              deleteButton.className = 'row-icon-button row-icon-button--delete';
+              deleteButton.title = 'Eklenen satırı sil';
+              deleteButton.setAttribute('aria-label', `${row.label || 'Yeni satır'} satırını sil`);
+              const deleteIcon = document.createElement('i');
+              deleteIcon.className = 'bi bi-trash3';
+              deleteIcon.setAttribute('aria-hidden', 'true');
+              deleteButton.append(deleteIcon);
+              deleteButton.addEventListener('click', () => deleteObimRow(row));
+              controls.append(deleteButton);
+            }
+            if (row.key === addButtonRowKey) {
+              const addButton = document.createElement('button');
+              addButton.type = 'button';
+              addButton.className = 'row-icon-button row-icon-button--add';
+              addButton.title = 'Tahsilat satırı ekle';
+              addButton.setAttribute('aria-label', 'Tahsilat satırı ekle');
+              const addIcon = document.createElement('i');
+              addIcon.className = 'bi bi-plus-lg';
+              addIcon.setAttribute('aria-hidden', 'true');
+              addButton.append(addIcon);
+              addButton.addEventListener('click', addObimRow);
+              controls.append(addButton);
+            }
+            label.append(controls);
+          } else {
+            const labelText = document.createElement('span');
+            labelText.className = 'row-label-text';
+            labelText.textContent = row.label;
+            labelText.title = row.label;
+            label.append(labelText);
+            if (row.key === addButtonRowKey) {
+              label.classList.add('row-label--with-add');
+              const addButton = document.createElement('button');
+              addButton.type = 'button';
+              addButton.className = 'row-icon-button row-icon-button--add';
+              addButton.title = 'Tahsilat satırı ekle';
+              addButton.setAttribute('aria-label', 'Tahsilat satırı ekle');
+              const addIcon = document.createElement('i');
+              addIcon.className = 'bi bi-plus-lg';
+              addIcon.setAttribute('aria-hidden', 'true');
+              addButton.append(addIcon);
+              addButton.addEventListener('click', addObimRow);
+              label.append(addButton);
+            }
+          }
+          tr.append(label);
+          for (let column = 0; column < denominations.length; column += 1) {
+            const base = row.base + column * 3;
+            const metrics = ['amount', 'packages', 'bags'];
+            metrics.forEach((metric, metricIndex) => {
+              const id = base + metricIndex;
+              tr.append(isEditable(row, metric)
+                ? makeEditableCell(row, id, denominations[column], metric)
+                : makeOutputCell(id, metric, denominations[column]));
+            });
+            const gap = document.createElement('td');
+            gap.className = 'denomination-gap';
+            gap.setAttribute('aria-hidden', 'true');
+            tr.append(gap);
+          }
+          ['amount', 'packages', 'bags'].forEach((metric, metricIndex) => {
+            const id = row.base + 18 + metricIndex;
+            tr.append(makeOutputCell(id, metric, 'total', true));
+          });
+          tableBody.append(tr);
+        });
+      }
+
+      function renderTables() {
+        editableInputs.length = 0;
+        outputElements.clear();
+        tableGroups.forEach(({ head, body, rowKeys }) => {
+          body.replaceChildren();
+          makeTableHeader(head);
+          makeTableBody(body, rowKeys);
+        });
+        calculateTable();
+      }
+
+      function addObimRow() {
+        if (!dateLoadReady || saveInProgress) {
+          setStatus('Rapor yüklenirken veya kaydedilirken satır eklenemez.');
+          return;
+        }
+        const customIndex = rowSettings.nextCustomIndex;
+        rowSettings.nextCustomIndex += 1;
+        const row = {
+          key: `customObim${customIndex}`,
+          section: 'TAHSİLAT',
+          label: '',
+          base: 337 + (customIndex - 1) * 21,
+          type: 'amountBag',
+          labelInput: true,
+          customRow: true,
+          customIndex,
+        };
+        const rowIndex = rows.indexOf(uncountedTotalRow);
+        const obimGroup = tableGroups[0];
+        const groupIndex = obimGroup.rowKeys.indexOf('uncountedTotal');
+        rows.splice(rowIndex, 0, row);
+        obimGroup.rowKeys.splice(groupIndex, 0, row.key);
+        rows.forEach((item, index) => { item.displayOrder = index + 1; });
+        uncountedTotalRow.sources = rows
+          .filter((item) => item.key === 'branchSubtotal' || item.branchRow || item.customRow)
+          .map((item) => item.key);
+        try {
+          saveRowSettings();
+        } catch (error) {
+          rowSettings.nextCustomIndex = customIndex;
+          rows.splice(rows.indexOf(row), 1);
+          obimGroup.rowKeys.splice(obimGroup.rowKeys.indexOf(row.key), 1);
+          rows.forEach((item, index) => { item.displayOrder = index + 1; });
+          uncountedTotalRow.sources = rows
+            .filter((item) => item.key === 'branchSubtotal' || item.branchRow || item.customRow)
+            .map((item) => item.key);
+          setStatus(`Satır eklenemedi: ${error.message}`, 'error');
+          return;
+        }
+        renderTables();
+        setStatus('Yeni satır eklendi. Adını girin.', 'success');
+        const nameInput = Array.from(document.querySelectorAll('.row-name-input'))
+          .find((input) => input.dataset.rowNameKey === row.key);
+        nameInput?.focus();
+      }
+
+      function getSavedRowUpdates(row) {
+        const updates = [];
+        for (let index = 0; index < localStorage.length; index += 1) {
+          const key = localStorage.key(index);
+          if (!key || !key.startsWith('formattedInputs_')) continue;
+          const previous = localStorage.getItem(key);
+          if (previous === null) continue;
+          const parsed = JSON.parse(previous);
+          if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+            throw new Error(`${key} kaydının biçimi geçersiz.`);
+          }
+          for (let id = row.base; id <= row.base + 20; id += 1) {
+            delete parsed[`input${id}`];
+          }
+          updates.push({ key, previous, next: JSON.stringify(parsed) });
+        }
+        return updates;
+      }
+
+      async function deleteObimRow(row) {
+        if (!row.customRow) return;
+        if (!dateLoadReady || saveInProgress) {
+          setStatus('Rapor yüklenirken veya kaydedilirken satır silinemez.');
+          return;
+        }
+        const rowName = row.label || 'Yeni satır';
+        const confirmed = await confirmInNotificationCenter(
+          'Satırı Sil',
+          `"${rowName}" satırı ve tüm tarihlerdeki kayıtlı değerleri silinsin mi?`,
+          'Satırı Sil',
+          'Vazgeç',
+        );
+        if (!confirmed) return;
+        const updates = [];
+        try {
+          updates.push(...getSavedRowUpdates(row));
+        } catch (error) {
+          setStatus(`Satır silinemedi: ${error.message}`, 'error');
+          return;
+        }
+
+        const previousSettings = localStorage.getItem(rowSettingsStorageKey);
+        const updatedRows = rows.filter((candidate) => candidate !== row);
+        const updatedSettings = serializeRowSettings(updatedRows);
+        const appliedUpdates = [];
+        try {
+          localStorage.setItem(rowSettingsStorageKey, updatedSettings);
+          updates.forEach((update) => {
+            localStorage.setItem(update.key, update.next);
+            appliedUpdates.push(update);
+          });
+        } catch (error) {
+          try {
+            appliedUpdates.reverse().forEach((update) => localStorage.setItem(update.key, update.previous));
+            if (previousSettings === null) localStorage.removeItem(rowSettingsStorageKey);
+            else localStorage.setItem(rowSettingsStorageKey, previousSettings);
+          } catch (rollbackError) {
+            setStatus(`Satır silinirken hata oluştu: ${error.message}. Geri alma da başarısız oldu: ${rollbackError.message}`, 'error');
+            return;
+          }
+          setStatus(`Satır silinemedi: ${error.message}`, 'error');
+          return;
+        }
+
+        rows.splice(rows.indexOf(row), 1);
+        const obimGroup = tableGroups[0];
+        obimGroup.rowKeys.splice(obimGroup.rowKeys.indexOf(row.key), 1);
+        uncountedTotalRow.sources = rows
+          .filter((item) => item.key === 'branchSubtotal' || item.branchRow || item.customRow)
+          .map((item) => item.key);
+        for (let id = row.base; id <= row.base + 20; id += 1) editableValues.delete(id);
+        rows.forEach((item, index) => { item.displayOrder = index + 1; });
+        renderTables();
+        setStatus(`"${rowName}" satırı ve kayıtlı değerleri silindi.`, 'success');
+      }
+
+      function updateInputValue(input) {
+        const id = Number(input.dataset.legacyId);
+        const parsed = input.dataset.binAmount === 'true' ? parseAmountInput(input.value) : parseDigits(input.value);
+        const normalized = input.dataset.binAmount === 'true' ? parsed / 1000n : parsed;
+        const previous = editableValues.get(id) || 0n;
+        editableValues.set(id, normalized);
+        if (normalized !== previous) {
+          dirty = true;
+          setStatus('Kaydedilmemiş hücre değişiklikleri var.');
+        }
+        calculateTable();
+      }
+
+      function handleInputKeydown(event, input) {
+        if (input.dataset.binAmount === 'true' && !event.ctrlKey && !event.metaKey && !event.altKey &&
+          (event.key.toLocaleLowerCase('tr-TR') === 'b' || event.key.toLocaleLowerCase('tr-TR') === 'm')) {
+          event.preventDefault();
+          const multiplier = event.key.toLocaleLowerCase('tr-TR') === 'm' ? 1000000n : 1000n;
+          const amount = /[+-]$/.test(input.value)
+            ? parseAmountInput(input.value)
+            : parseDigits(input.value) * multiplier;
+          input.value = amount.toString();
+          updateInputValue(input);
+          return;
+        }
+        if (event.ctrlKey || event.metaKey || event.altKey) return;
+        if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+          const atEdge = event.key === 'ArrowLeft'
+            ? input.selectionStart === 0
+            : input.selectionEnd === input.value.length;
+          if (!atEdge) return;
+          const direction = event.key === 'ArrowLeft' ? -1 : 1;
+          const next = editableInputs[editableInputs.indexOf(input) + direction];
+          if (next) {
+            event.preventDefault();
+            next.focus();
+          }
+          return;
+        }
+        if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown' && event.key !== 'Enter') return;
+        event.preventDefault();
+        const direction = event.key === 'ArrowUp' || (event.key === 'Enter' && event.shiftKey) ? -1 : 1;
+        const currentIndex = editableInputs.indexOf(input);
+        const sameColumn = editableInputs
+          .map((candidate, index) => ({ candidate, index }))
+          .filter(({ candidate }) => candidate.dataset.denomination === input.dataset.denomination &&
+            candidate.dataset.metric === input.dataset.metric);
+        const currentColumnIndex = sameColumn.findIndex(({ candidate }) => candidate === input);
+        const destination = sameColumn[currentColumnIndex + direction];
+        const fallback = editableInputs[currentIndex + direction];
+        (destination?.candidate || fallback)?.focus();
+      }
+
+      function readEditableData(date, sourceData) {
+        const stored = sourceData === undefined
+          ? loadedDate === date && activeReportData !== null
+            ? activeReportData
+            : localStorage.getItem(`formattedInputs_${date}`)
+          : sourceData;
+        if (stored === null || stored === undefined) return { found: false, values: new Map() };
+        const parsed = typeof stored === 'string' ? JSON.parse(stored) : stored;
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+          throw new Error('Seçili tarihin kayıt biçimi geçersiz.');
+        }
+        const values = new Map();
+        editableInputs.forEach((input) => {
+          const id = Number(input.dataset.legacyId);
+          let rawValue = parsed[`input${id}`];
+          if ((rawValue === undefined || rawValue === null || rawValue === '') &&
+            input.dataset.rowKey.startsWith('unit:') && input.dataset.metric === 'packages') {
+            const previousAmount = parsed[`input${id - 1}`];
+            if (previousAmount !== undefined && previousAmount !== null && previousAmount !== '') {
+              if (!/^\d+$/.test(String(previousAmount))) {
+                throw new Error(`input${id - 1} hücresindeki kayıt okunamadı.`);
+              }
+              const denomination = BigInt(input.dataset.denomination);
+              rawValue = (BigInt(previousAmount) / denomination).toString();
+            }
+          }
+          if (rawValue === undefined || rawValue === null || rawValue === '') {
+            values.set(id, 0n);
+            return;
+          }
+          if (!/^\d+$/.test(String(rawValue))) throw new Error(`input${id} hücresindeki kayıt okunamadı.`);
+          values.set(id, BigInt(rawValue));
+        });
+        return { found: true, values };
+      }
+
+      async function loadDate(date) {
+        const requestGeneration = ++reportLoadGeneration;
+        pendingReportDate = date;
+        const previousDate = loadedDate || dateButton.dataset.iso || date;
+        dateLoadReady = false;
+        saveButton.disabled = true;
+        clearButton.disabled = true;
+        updateExportButtonState();
+        setReportInputsDisabled(true);
+        setStatus(`${displayDate(date)} tarihli kayıt veritabanından yükleniyor.`);
+        try {
+          const response = await fetch(`/api/tl-report-data/giris/${date}`, {
+            credentials: 'same-origin',
+            cache: 'no-store',
+            headers: { Accept: 'application/json' },
+          });
+          const result = await response.json();
+          if (!response.ok) throw new Error(result.error || 'Rapor kaydı veritabanından alınamadı.');
+          if (requestGeneration !== reportLoadGeneration) return;
+          if (result.settings?.extraRows && result.settings?.labels &&
+            JSON.stringify(result.settings) !== serializeRowSettings()) {
+            localStorage.setItem(rowSettingsStorageKey, JSON.stringify(result.settings));
+            sessionStorage.setItem(reportPendingDateStorageKey, date);
+            setStatus('Veritabanındaki satır düzeni eşitleniyor; rapor yeniden açılıyor.');
+            location.reload();
+            return;
+          }
+          const sourceData = result.found ? result.data : localStorage.getItem(`formattedInputs_${date}`);
+          const stored = readEditableData(date, sourceData);
+          activeReportData = sourceData;
+          editableValues.clear();
+          stored.values.forEach((value, id) => editableValues.set(id, value));
+          loadedDate = date;
+          currentReportRecord = result.record;
+          dateLoadReady = true;
+          saveButton.disabled = false;
+          clearButton.disabled = false;
+          updateExportButtonState();
+          selectedDate = new Date(`${date}T00:00:00`);
+          setDateButton(date);
+          editableInputs.forEach((input) => {
+            input.value = formatNumber(editableValues.get(Number(input.dataset.legacyId)) || 0n);
+          });
+          setReportInputsDisabled(false);
+          dirty = false;
+          calculateTable();
+          setStatus(result.found
+            ? `${displayDate(date)} tarihli kayıt veritabanından yüklendi. Son kaydeden: ${result.record.displayName} · ${formatRecordTimestamp(result.record.savedAt)}.`
+            : stored.found
+              ? `${displayDate(date)} için veritabanı kaydı yok; bu cihazdaki eski yerel kayıt yüklendi. Kaydet ile veritabanına aktarabilirsiniz.`
+              : `${displayDate(date)} için veritabanında kayıt yok; yeni giriş yapabilirsiniz.`);
+          pendingReportDate = '';
+        } catch (error) {
+          if (requestGeneration !== reportLoadGeneration) return;
+          pendingReportDate = '';
+          selectedDate = new Date(`${previousDate}T00:00:00`);
+          setDateButton(previousDate);
+          renderCalendar();
+          datePicker.dispatchEvent(new CustomEvent('date-selection-change', { bubbles: true }));
+          dateLoadReady = Boolean(loadedDate);
+          saveButton.disabled = !dateLoadReady;
+          clearButton.disabled = !dateLoadReady;
+          updateExportButtonState();
+          setReportInputsDisabled(!dateLoadReady);
+          setStatus(`Veritabanı kaydı yüklenemedi: ${error.message}`, 'error');
+          notifyCenter('Rapor Yüklenemedi', `Veritabanı kaydı yüklenemedi: ${error.message}`);
+        }
+      }
+
+      function calculateTable() {
+        const calculated = new Map();
+        rowValues.clear();
+        rows.forEach((row) => {
+          let cells;
+          if (row.type === 'sum') {
+            const sources = row.sources.map((key) => rowValues.get(key));
+            cells = denominations.map((_denomination, column) => ({
+              amount: sources.reduce((sum, source) => sum + source[column].amount, 0n),
+              packages: sources.reduce((sum, source) => sum + source[column].packages, 0n),
+              bags: sources.reduce((sum, source) => sum + source[column].bags, 0n),
+            }));
+          } else {
+            cells = denominations.map((denomination, column) => {
+              const base = row.base + column * 3;
+              if (row.type === 'bag') {
+                const bags = editableValues.get(base + 2) || 0n;
+                const packages = bags * BigInt(row.bagMultiplier);
+                return { amount: packages * BigInt(denomination), packages, bags };
+              }
+              if (row.type === 'packagesBags') {
+                const packages = editableValues.get(base + 1) || 0n;
+                const bags = editableValues.get(base + 2) || 0n;
+                return { amount: packages * BigInt(denomination), packages, bags };
+              }
+              const amount = editableValues.get(base) || 0n;
+              const packages = amount / BigInt(denomination);
+              const bags = row.type === 'amountBag' ? editableValues.get(base + 2) || 0n : 0n;
+              return { amount, packages, bags };
+            });
+          }
+          const totals = {
+            amount: cells.reduce((sum, cell) => sum + cell.amount, 0n),
+            packages: cells.reduce((sum, cell) => sum + cell.packages, 0n),
+            bags: cells.reduce((sum, cell) => sum + cell.bags, 0n),
+          };
+          rowValues.set(row.key, cells);
+          cells.forEach((cell, column) => {
+            const base = row.base + column * 3;
+            calculated.set(base, cell.amount);
+            calculated.set(base + 1, cell.packages);
+            calculated.set(base + 2, cell.bags);
+          });
+          calculated.set(row.base + 18, totals.amount);
+          calculated.set(row.base + 19, totals.packages);
+          calculated.set(row.base + 20, totals.bags);
+        });
+        allValues = calculated;
+        outputElements.forEach((element, id) => {
+          element.textContent = formatNumber(calculated.get(id) || 0n);
+        });
+        updateMetricColumnWidths();
+      }
+
+      function updateMetricColumnWidths() {
+        if (!metricWidthMeasureContext) {
+          throw new Error('Sütun genişliği ölçümü için metin ölçüm desteği kullanılamıyor.');
+        }
+        const toPixels = (value) => Number.parseFloat(value) || 0;
+        const measuredWidths = new Map();
+        document.querySelectorAll('.cash-table td[data-metric][data-denomination]').forEach((cell) => {
+          const content = cell.querySelector('input, .cell-output');
+          if (!content) return;
+          const contentStyle = getComputedStyle(content);
+          const cellStyle = getComputedStyle(cell);
+          const font = `${contentStyle.fontWeight} ${contentStyle.fontSize} ${contentStyle.fontFamily}`;
+          metricWidthMeasureContext.font = font;
+          const text = content instanceof HTMLInputElement ? content.value : content.textContent;
+          const width = metricWidthMeasureContext.measureText(text || '').width +
+            toPixels(contentStyle.paddingLeft) + toPixels(contentStyle.paddingRight) +
+            toPixels(contentStyle.borderLeftWidth) + toPixels(contentStyle.borderRightWidth) +
+            toPixels(cellStyle.paddingLeft) + toPixels(cellStyle.paddingRight) +
+            toPixels(cellStyle.borderLeftWidth) + toPixels(cellStyle.borderRightWidth) + 4;
+          const key = `${cell.dataset.denomination}:${cell.dataset.metric}`;
+          measuredWidths.set(key, Math.max(measuredWidths.get(key) || 0, Math.ceil(width)));
+        });
+
+        const defaultMinWidth = toPixels(getComputedStyle(document.documentElement)
+          .getPropertyValue('--metric-width')) || 46;
+        document.querySelectorAll('.cash-table col.metric-column[data-metric][data-denomination]')
+          .forEach((column) => {
+            const isTotal = column.dataset.denomination === 'total';
+            const limits = metricColumnWidthLimits[column.dataset.metric];
+            const minWidth = isTotal ? limits.totalMin : defaultMinWidth;
+            const maxWidth = isTotal ? limits.totalMax : limits.max;
+            const key = `${column.dataset.denomination}:${column.dataset.metric}`;
+            const measuredWidth = measuredWidths.get(key) || minWidth;
+            const width = Math.min(maxWidth, Math.max(minWidth, measuredWidth));
+            column.style.width = `${width}px`;
+          });
+      }
+
+      async function saveTable(overwrite = false, expectedSavedAt = '', expectedVersion = 0) {
+        if (!dateLoadReady || !loadedDate) {
+          setStatus('Önce seçili tarihin kayıtları yüklenmelidir.', 'error');
+          return;
+        }
+        if (saveInProgress) return;
+        saveInProgress = true;
+        saveButton.disabled = true;
+        clearButton.disabled = true;
+        setReportInputsDisabled(true);
+        try {
+          calculateTable();
+          const legacyData = {};
+          rows.forEach((row) => {
+            for (let offset = 0; offset <= 20; offset += 1) {
+              const id = row.base + offset;
+              const value = allValues.get(id) || 0n;
+              legacyData[`input${id}`] = value === 0n ? '' : value.toString();
+            }
+          });
+          let allowOverwrite = overwrite;
+          let expectedTimestamp = expectedSavedAt;
+          let expectedRecordVersion = expectedVersion;
+          while (true) {
+            const response = await fetch(`/api/tl-report-data/giris/${loadedDate}`, {
+              method: 'PUT',
+              credentials: 'same-origin',
+              headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+              body: JSON.stringify({
+                data: legacyData,
+                settings: JSON.parse(serializeRowSettings()),
+                overwrite: allowOverwrite,
+                expectedSavedAt: expectedTimestamp,
+                expectedVersion: expectedRecordVersion,
+              }),
+            });
+            const result = await response.json();
+            if (response.status === 409 && result.code === 'owner_conflict') {
+              const record = result.record;
+              const confirmed = await confirmInNotificationCenter(
+                'Kayıt Başka Bir Kullanıcıya Ait',
+                `${record.displayName} (${record.username}) tarafından ${formatRecordTimestamp(record.savedAt)} tarihinde kaydedilmiştir. Yine de değiştirmek ister misiniz?`,
+                'Evet, değiştir',
+                'Vazgeç',
+              );
+              if (!confirmed) {
+                setStatus('Kayıt değiştirilmedi.', 'error');
+                return;
+              }
+              allowOverwrite = true;
+              expectedTimestamp = record.savedAt;
+              expectedRecordVersion = record.version;
+              continue;
+            }
+            if (response.status === 409 && result.code === 'record_changed') {
+              setStatus('Kayıt onay sırasında başka bir kullanıcı tarafından değiştirildi; güncel kaydı yeniden yükleyin.', 'error');
+              notifyCenter('Kayıt Değişti', 'Onay penceresi açıkken başka bir kullanıcı kaydı güncelledi. Değişiklik yapılmadı; güncel veriyi yükleyip yeniden deneyin.');
+              return;
+            }
+            if (!response.ok) throw new Error(result.error || 'Rapor veritabanına kaydedilemedi.');
+            activeReportData = legacyData;
+            currentReportRecord = result.record;
+            break;
+          }
+        } catch (error) {
+          setStatus(`Tablo kaydedilemedi: ${error.message}`, 'error');
+          notifyCenter('Kayıt Başarısız', `Tablo kaydedilemedi: ${error.message}`);
+          return;
+        } finally {
+          saveInProgress = false;
+          saveButton.disabled = !dateLoadReady;
+          clearButton.disabled = !dateLoadReady;
+          setReportInputsDisabled(!dateLoadReady);
+          updateExportButtonState();
+        }
+        dirty = false;
+        setStatus(`${displayDate(loadedDate)} tarihli tablo kaydedildi.`, 'success');
+        notifyCenter(
+          'Kayıt Edildi',
+          `${displayDate(loadedDate)} tarihli tablo veritabanına kaydedildi.\nKaydeden: ${currentReportRecord.displayName} · ${formatRecordTimestamp(currentReportRecord.savedAt)}.`,
+        );
+      }
+
+      async function clearTable() {
+        if (!dateLoadReady || !loadedDate) {
+          setStatus('Önce seçili tarihin kayıtları yüklenmelidir.', 'error');
+          return;
+        }
+        const confirmed = await confirmInNotificationCenter(
+          'Tabloyu Temizle',
+          `${displayDate(loadedDate)} tarihindeki hücre değerleri temizlensin mi? Temizleme henüz kaydedilmiş veriyi silmez; değişikliğin kalıcı olması için ardından Listeyi Kaydet'e basmanız gerekir.`,
+          'Temizle',
+          'Vazgeç',
+        );
+        if (!confirmed) return;
+        editableValues.clear();
+        editableInputs.forEach((input) => { input.value = ''; });
+        dirty = true;
+        calculateTable();
+        setStatus('Hücreler temizlendi. Kalıcı olarak güncellemek için Listeyi Kaydet düğmesine basın.');
+      }
+
+      function getReportSnapshot() {
+        if (!dateLoadReady || !loadedDate) throw new Error('Önce rapor tarihi yüklenmelidir.');
+        calculateTable();
+        const groups = tableGroups.map(({ body, rowKeys }) => {
+          const panel = body.closest('.table-panel');
+          const tableRows = rows
+            .filter((row) => row.visible !== false && rowKeys.includes(row.key))
+            .sort((left, right) => left.displayOrder - right.displayOrder)
+            .map((row) => {
+              const cells = rowValues.get(row.key);
+              if (!cells) throw new Error(`${row.label} satırının hesaplanan değerleri bulunamadı.`);
+              const totals = cells.reduce((sum, cell) => ({
+                amount: sum.amount + cell.amount,
+                packages: sum.packages + cell.packages,
+                bags: sum.bags + cell.bags,
+              }), { amount: 0n, packages: 0n, bags: 0n });
+              return {
+                key: row.key,
+                section: row.section || (row.mergeLabel ? 'TOPLAM' : ''),
+                label: row.label,
+                style: row.style || '',
+                branchRow: Boolean(row.branchRow),
+                customRow: Boolean(row.customRow),
+                mergeLabel: Boolean(row.mergeLabel),
+                breakBefore: Boolean(row.breakBefore),
+                metrics: [
+                  ...cells.flatMap((cell) => [cell.amount, cell.packages, cell.bags]),
+                  totals.amount,
+                  totals.packages,
+                  totals.bags,
+                ],
+              };
+            });
+          return {
+            title: panel.querySelector('.table-card-heading h2').textContent.trim(),
+            subtitle: panel.querySelector('.table-card-heading p').textContent.trim(),
+            rows: tableRows,
+          };
+        });
+        return {
+          date: loadedDate,
+          title: document.getElementById('page-title').textContent.trim(),
+          groups,
+        };
+      }
+
+      function reportFilename(snapshot, extension) {
+        return `tl-cikis-raporu-${snapshot.date}.${extension}`;
+      }
+
+      async function getCurrentReportAuthor() {
+        if (!['http:', 'https:'].includes(location.protocol)) {
+          throw new Error('Düzenleyen bilgisi için raporu oturum açılmış kurum uygulamasından açın.');
+        }
+        const response = await fetch('/api/auth/me', {
+          credentials: 'same-origin',
+          headers: { Accept: 'application/json' },
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Oturum bilgisi alınamadı.');
+        const user = result?.user;
+        if (!user || typeof user.displayName !== 'string' || !user.displayName.trim()) {
+          throw new Error('Oturumdaki kullanıcı adı bulunamadı.');
+        }
+        const profile = result.personnelProfile;
+        return {
+          name: user.displayName.trim(),
+          sicil: profile?.sicil || user.personnelNo || 'Belirtilmedi',
+          position: profile?.position || 'Belirtilmedi',
+        };
+      }
+
+      function buildReportPrintLayout(snapshot, author) {
+        reportPrintLayout.replaceChildren();
+        const rows = snapshot.groups.flatMap((group) => group.rows);
+        const printCellPadding = 7;
+        const printColumnMinimums = [
+          [34, 30, 28],
+          [64, 50, 42],
+        ];
+        const printColumnMaximums = [
+          [68, 58, 50],
+          [110, 84, 68],
+        ];
+        const printMetricWidths = Array((denominations.length + 1) * 3).fill(0);
+        const printMetricTextWidths = Array(printMetricWidths.length).fill(0);
+        metricWidthMeasureContext.font = '700 8pt "Times New Roman"';
+        rows.forEach((row) => {
+          row.metrics.forEach((value, metricIndex) => {
+            const groupIndex = Math.floor(metricIndex / 3);
+            const metricIndexInGroup = metricIndex % 3;
+            const isTotal = groupIndex === denominations.length;
+            const minWidth = printColumnMinimums[Number(isTotal)][metricIndexInGroup];
+            const maxWidth = printColumnMaximums[Number(isTotal)][metricIndexInGroup];
+            const textWidth = metricWidthMeasureContext.measureText(formatNumber(value)).width;
+            printMetricTextWidths[metricIndex] = Math.max(printMetricTextWidths[metricIndex], textWidth);
+            printMetricWidths[metricIndex] = Math.max(
+              printMetricWidths[metricIndex],
+              Math.min(maxWidth, Math.max(minWidth, textWidth + printCellPadding)),
+            );
+          });
+        });
+        const totalGroupStart = denominations.length * 3;
+        const totalBagIndex = totalGroupStart + 2;
+        const totalPackageIndex = totalGroupStart + 1;
+        const totalAmountIndex = totalGroupStart;
+        printMetricWidths[totalPackageIndex] = Math.max(
+          printMetricWidths[totalPackageIndex],
+          Math.min(printColumnMaximums[1][1], printMetricWidths[totalBagIndex] + 8),
+        );
+        printMetricWidths[totalAmountIndex] = Math.max(
+          printMetricWidths[totalAmountIndex],
+          Math.min(printColumnMaximums[1][0], printMetricWidths[totalPackageIndex] + 12),
+        );
+        const metricWidthPercent = 100 - 10.5 - 1 - denominations.length * .36;
+        const printableWidth = (11 - 1.4) * 96;
+        const metricWidthBudget = printableWidth * metricWidthPercent / 100;
+        const totalMetricWidth = printMetricWidths.reduce((sum, width) => sum + width, 0);
+        const printMetricFontSizes = printMetricWidths.map((width, metricIndex) => {
+          const availableWidth = metricWidthBudget * width / totalMetricWidth;
+          const textWidth = printMetricTextWidths[metricIndex];
+          const fitScale = textWidth
+            ? Math.min(1, Math.max(0, availableWidth - printCellPadding) / textWidth)
+            : 1;
+          return Math.max(3, 8 * fitScale);
+        });
+
+        const heading = document.createElement('header');
+        heading.className = 'print-report-heading';
+        const title = document.createElement('h1');
+        title.textContent = snapshot.title;
+        heading.append(title);
+        const metadata = document.createElement('div');
+        metadata.className = 'print-report-meta';
+        const addMetadata = (label, value) => {
+          const item = document.createElement('p');
+          const labelText = document.createElement('strong');
+          labelText.textContent = `${label}: `;
+          item.append(labelText, document.createTextNode(value));
+          metadata.append(item);
+        };
+        addMetadata('Rapor Tarihi', displayDate(snapshot.date));
+        addMetadata('Düzenleyen', author.name);
+        addMetadata('Sicil No', author.sicil);
+        addMetadata('Pozisyon', author.position);
+        addMetadata('Oluşturulma Zamanı', new Date().toLocaleString('tr-TR'));
+        heading.append(metadata);
+        reportPrintLayout.append(heading);
+
+        const table = document.createElement('table');
+        table.className = 'print-template-table';
+        table.setAttribute('aria-label', 'ŞAMBRFORT Türk Lirası çıkış raporu');
+        const columnGroup = document.createElement('colgroup');
+        const addColumn = (className) => {
+          const column = document.createElement('col');
+          column.className = className;
+          columnGroup.append(column);
+        };
+        addColumn('print-label-column');
+        addColumn('print-stub-gap-column');
+        for (let groupIndex = 0; groupIndex <= denominations.length; groupIndex += 1) {
+          for (let metricIndex = 0; metricIndex < 3; metricIndex += 1) {
+            const metricColumn = document.createElement('col');
+            metricColumn.className = 'print-metric-column';
+            const combinedMetricIndex = groupIndex * 3 + metricIndex;
+            metricColumn.style.width = `${metricWidthPercent * printMetricWidths[combinedMetricIndex] / totalMetricWidth}%`;
+            columnGroup.append(metricColumn);
+          }
+          if (groupIndex < denominations.length) addColumn('print-denomination-gap-column');
+        }
+        table.append(columnGroup);
+
+        const tableHead = document.createElement('thead');
+        const denominationRow = document.createElement('tr');
+        const blankStub = document.createElement('th');
+        blankStub.colSpan = 2;
+        blankStub.className = 'print-blank-gap';
+        denominationRow.append(blankStub);
+        [...denominations.map((value) => `${value} TL`), 'GENEL TOPLAM'].forEach((label, index) => {
+          const cell = document.createElement('th');
+          cell.colSpan = 3;
+          cell.className = 'print-denomination-heading print-group-start';
+          cell.textContent = label;
+          denominationRow.append(cell);
+          if (index < denominations.length) {
+            const gap = document.createElement('th');
+            gap.rowSpan = 2;
+            gap.className = 'print-blank-gap';
+            gap.setAttribute('aria-hidden', 'true');
+            denominationRow.append(gap);
+          }
+        });
+
+        const metricRow = document.createElement('tr');
+        const obimHeading = document.createElement('th');
+        obimHeading.className = 'print-obim-heading';
+        obimHeading.textContent = 'TAHSİLAT';
+        metricRow.append(obimHeading);
+        const stubGap = document.createElement('th');
+        stubGap.className = 'print-blank-gap';
+        metricRow.append(stubGap);
+        for (let groupIndex = 0; groupIndex <= denominations.length; groupIndex += 1) {
+          ['TUTAR (Bin TL)', 'PAKET', 'TORBA'].forEach((label, metricIndex) => {
+            const cell = document.createElement('th');
+            cell.className = 'print-metric-heading';
+            if (metricIndex === 0) cell.classList.add('print-group-start');
+            cell.textContent = label;
+            metricRow.append(cell);
+          });
+        }
+        tableHead.append(denominationRow, metricRow);
+        table.append(tableHead);
+
+        const tableBody = document.createElement('tbody');
+        let previousPrintSection = 'TAHSİLAT';
+        rows.forEach((row) => {
+          if (row.breakBefore) {
+            const gapRow = document.createElement('tr');
+            gapRow.className = 'print-gap-row';
+            if (row.key === 'middleObim') {
+              gapRow.classList.add('print-middle-obim-gap-row');
+            } else if (row.key === 'middleCash') {
+              gapRow.classList.add('print-emission-middle-gap-row');
+            } else if (row.key === 'countedTotal') {
+              gapRow.classList.add('print-counted-total-gap-row');
+            } else if (row.section === 'Bankalar' && previousPrintSection === 'TAHSİLAT') {
+              gapRow.classList.add('print-obim-bank-gap-row');
+            } else if (row.key === 'grandTotal') {
+              gapRow.classList.add('print-counted-grand-gap-row');
+            }
+            const gapCell = document.createElement('td');
+            gapCell.colSpan = 2 + (denominations.length + 1) * 3 + denominations.length;
+            gapRow.append(gapCell);
+            tableBody.append(gapRow);
+          }
+
+          if ((row.section && row.section !== 'TAHSİLAT' && row.section !== 'TOPLAM' &&
+            !row.mergeLabel && row.section !== previousPrintSection) || row.key === 'middleObim') {
+            const sectionRow = document.createElement('tr');
+            sectionRow.className = 'print-section-title-row';
+            const sectionTitle = document.createElement('td');
+            sectionTitle.className = 'print-section-title';
+            sectionTitle.textContent = row.key === 'emission'
+              ? 'EMİSYON'
+              : row.key === 'middleObim'
+                ? 'OBİM'
+                : row.section === 'Orta Kasa'
+                  ? 'ORTAKASA'
+                  : row.section.toLocaleUpperCase('tr-TR');
+            sectionRow.append(sectionTitle);
+            const sectionGap = document.createElement('td');
+            sectionGap.className = 'print-blank-gap';
+            sectionRow.append(sectionGap);
+            for (let metricIndex = 0; metricIndex < (denominations.length + 1) * 3; metricIndex += 1) {
+              const emptyCell = document.createElement('td');
+              emptyCell.className = 'print-blank-gap';
+              sectionRow.append(emptyCell);
+              if (metricIndex % 3 === 2 && metricIndex < denominations.length * 3) {
+                const emptyGap = document.createElement('td');
+                emptyGap.className = 'print-blank-gap';
+                sectionRow.append(emptyGap);
+              }
+            }
+            tableBody.append(sectionRow);
+          }
+          if (row.section && row.section !== 'TOPLAM' && !row.mergeLabel) {
+            previousPrintSection = row.section;
+          }
+
+          if (row.metrics.length !== (denominations.length + 1) * 3) {
+            throw new Error(`${row.label} satırındaki PDF hücre sayısı beklenen formatla uyuşmuyor.`);
+          }
+          const dataRow = document.createElement('tr');
+          dataRow.className = 'print-data-row';
+          if (row.style === 'grand-total-row') dataRow.classList.add('print-grand-total-row');
+          else if (row.style && row.key !== 'fersiye') dataRow.classList.add('print-subtotal-row');
+          const label = document.createElement('td');
+          label.className = 'print-row-label';
+          if (row.key === 'branchSubtotal' || row.key === 'middleTotal') {
+            label.classList.add('print-row-label--normal');
+          }
+          if (row.key === 'uncountedTotal' || row.key === 'countedTotal') {
+            label.classList.add('print-row-label--emphasis');
+          }
+          label.textContent = row.label;
+          dataRow.append(label);
+          const stubSpacer = document.createElement('td');
+          stubSpacer.className = 'print-blank-gap';
+          dataRow.append(stubSpacer);
+          row.metrics.forEach((value, metricIndex) => {
+            const cell = document.createElement('td');
+            cell.className = 'print-value-cell';
+            if (metricIndex % 3 === 0) cell.classList.add('print-group-start');
+            cell.style.fontSize = `${printMetricFontSizes[metricIndex]}pt`;
+            cell.textContent = formatNumber(value);
+            dataRow.append(cell);
+            if (metricIndex % 3 === 2 && metricIndex < denominations.length * 3) {
+              const gap = document.createElement('td');
+              gap.className = 'print-blank-gap';
+              gap.setAttribute('aria-hidden', 'true');
+              dataRow.append(gap);
+            }
+          });
+          tableBody.append(dataRow);
+        });
+        table.append(tableBody);
+        reportPrintLayout.append(table);
+      }
+
+      function downloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        document.body.append(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function excelCellValue(value) {
+        const numericValue = Number(value);
+        if (numericValue === 0) return null;
+        return Number.isSafeInteger(numericValue) ? numericValue : value.toString();
+      }
+
+      async function ensureExcelLibrary() {
+        if (window.ExcelJS?.Workbook) return;
+        if (!excelJsLoading) {
+          excelJsLoading = new Promise((resolve, reject) => {
+            const script = document.createElement('script');
+            script.src = '/vendor/exceljs/exceljs.min.js';
+            script.onload = () => {
+              if (window.ExcelJS?.Workbook) resolve();
+              else reject(new Error('Excel kitaplığı yüklenemedi.'));
+            };
+            script.onerror = () => {
+              script.remove();
+              reject(new Error('Excel kitaplığı yüklenemedi.'));
+            };
+            document.head.append(script);
+          }).catch((error) => {
+            excelJsLoading = null;
+            throw error;
+          });
+        }
+        await excelJsLoading;
+      }
+
+      function createPrintLayoutHtml(snapshot, author) {
+        const previousStyle = reportPrintLayout.getAttribute('style');
+        try {
+          buildReportPrintLayout(snapshot, author);
+          const styles = Array.from(document.querySelectorAll('style'))
+            .map((style) => style.textContent)
+            .join('\n');
+          return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:"><style>${styles}</style></head><body>${reportPrintLayout.outerHTML}</body></html>`;
+        } finally {
+          reportPrintLayout.replaceChildren();
+          if (previousStyle === null) reportPrintLayout.removeAttribute('style');
+          else reportPrintLayout.setAttribute('style', previousStyle);
+        }
+      }
+
+      async function createReportExcel(snapshot) {
+        await ensureExcelLibrary();
+        const response = await fetch('/tl-giris-raporu-template.xlsx', { credentials: 'same-origin' });
+        if (!response.ok) {
+          throw new Error(`Excel şablonu yüklenemedi (HTTP ${response.status}).`);
+        }
+        const workbook = new window.ExcelJS.Workbook();
+        await workbook.xlsx.load(await response.arrayBuffer());
+        const worksheet = workbook.getWorksheet('Sheet1');
+        if (!worksheet) throw new Error('Excel şablonunda çalışma sayfası bulunamadı.');
+        const customRows = snapshot.groups.flatMap((group) => group.rows)
+          .filter((row) => row.customRow);
+        const normalizeTemplateLabel = (value) => String(value || '').replace(/\s+/g, ' ').trim().toLocaleUpperCase('tr-TR');
+        const removedTemplateLabels = new Set(['SAYILMIŞ', 'BANK. TEDİYE TOP.'].map(normalizeTemplateLabel));
+        const removedTemplateRows = [];
+        for (let rowNumber = 1; rowNumber <= worksheet.rowCount; rowNumber += 1) {
+          const label = normalizeTemplateLabel(worksheet.getRow(rowNumber).getCell(1).text);
+          if (removedTemplateLabels.has(label)) removedTemplateRows.push(rowNumber);
+        }
+        removedTemplateRows.reverse().forEach((rowNumber) => worksheet.spliceRows(rowNumber, 1));
+        const findTemplateRow = (label) => {
+          const target = normalizeTemplateLabel(label);
+          let firstMatch = null;
+          for (let rowNumber = 1; rowNumber <= worksheet.rowCount; rowNumber += 1) {
+            const templateRow = worksheet.getRow(rowNumber);
+            if (normalizeTemplateLabel(templateRow.getCell(1).text) !== target) continue;
+            if (!templateRow.getCell(1).isMerged) return rowNumber;
+            if (firstMatch === null) firstMatch = rowNumber;
+          }
+          if (firstMatch !== null) return firstMatch;
+          throw new Error(`Excel şablonunda "${label}" satırı bulunamadı.`);
+        };
+        const uncountedTotalRow = findTemplateRow('SAYILMAMIŞ TOPLAM');
+        const unitRowsStart = uncountedTotalRow;
+        const unitStyleSourceRow = worksheet.getRow(findTemplateRow('FERSUDE'));
+        for (let index = 0; index < customRows.length; index += 1) {
+          const unitRow = unitRowsStart + index;
+          worksheet.insertRow(unitRow, [], 'i');
+          const insertedRow = worksheet.getRow(unitRow);
+          insertedRow.height = unitStyleSourceRow.height;
+          for (let column = 1; column <= worksheet.columnCount; column += 1) {
+            insertedRow.getCell(column).style = { ...unitStyleSourceRow.getCell(column).style };
+          }
+        }
+        const middleObimTemplateRow = findTemplateRow('OBİM');
+        const author = await getCurrentReportAuthor();
+        const headerFooterText = (value) => String(value).replace(/&/g, '&&');
+        const createdAt = new Date().toLocaleString('tr-TR');
+        worksheet.headerFooter = worksheet.headerFooter || {};
+        worksheet.headerFooter.oddHeader = [
+          `&L${headerFooterText('TÜRKİYE CUMHURİYET MERKEZ BANKASI')}`,
+          `&C${headerFooterText(snapshot.title)}`,
+          `&R${headerFooterText(`Rapor Tarihi: ${displayDate(snapshot.date)}`)}`,
+        ].join('');
+        worksheet.headerFooter.oddFooter = [
+          `&L${headerFooterText(`ANKARA ŞUBESİ\nDüzenleyen: ${author.name}\nSicil No: ${author.sicil} · Pozisyon: ${author.position}`)}`,
+          `&R${headerFooterText(`Oluşturulma: ${createdAt}`)}\nSayfa &P / &N`,
+        ].join('');
+        const templateRows = new Map(
+          rows
+            .filter((row) => !row.customRow && row.key !== 'middleObim')
+            .map((row) => [row.key, findTemplateRow({
+              fersiye: 'FERSUDE ÇIKAN',
+              uncountedTotal: 'SAYILMAMIŞ TOPLAM',
+              countedTotal: 'SAYILMIŞ TOPLAM',
+            }[row.key] || row.label)]),
+        );
+        customRows.forEach((row, index) => templateRows.set(row.key, unitRowsStart + index));
+        templateRows.set('middleObim', middleObimTemplateRow);
+        snapshot.groups.forEach((group) => {
+          group.rows.forEach((row) => {
+            const templateRow = templateRows.get(row.key);
+            if (!templateRow) {
+              throw new Error(`Excel şablonunda "${row.label}" satırı için kutu bulunamadı.`);
+            }
+            if (row.branchRow || row.customRow || row.key === 'middleObim' || row.key === 'fersiye' ||
+              row.key === 'uncountedTotal' || row.key === 'countedTotal') {
+              worksheet.getCell(templateRow, 1).value = row.label;
+            }
+            if (row.key === 'branchSubtotal' || row.key === 'middleTotal') {
+              const labelCell = worksheet.getCell(templateRow, 1);
+              labelCell.font = { ...labelCell.font, bold: false };
+            }
+            if (row.key === 'uncountedTotal' || row.key === 'countedTotal') {
+              const labelCell = worksheet.getCell(templateRow, 1);
+              labelCell.font = {
+                ...labelCell.font,
+                bold: true,
+                size: ((labelCell.font && labelCell.font.size) || 11) + 2,
+              };
+            }
+            if (row.metrics.length !== 21) {
+              throw new Error(`"${row.label}" satırındaki Excel değerleri beklenen sayıda değil.`);
+            }
+            row.metrics.forEach((value, index) => {
+              const column = 3 + Math.floor(index / 3) * 4 + index % 3;
+              const cell = worksheet.getCell(templateRow, column);
+              cell.value = excelCellValue(value);
+              if (typeof cell.value === 'number') cell.numFmt = '#,##0';
+            });
+          });
+        });
+
+        return new Uint8Array(await workbook.xlsx.writeBuffer());
+      }
+
+      function base64Lines(bytes) {
+        let binary = '';
+        for (let offset = 0; offset < bytes.length; offset += 0x8000) {
+          binary += String.fromCharCode(...bytes.subarray(offset, Math.min(offset + 0x8000, bytes.length)));
+        }
+        const encoded = btoa(binary);
+        return encoded.match(/.{1,76}/g)?.join('\r\n') || '';
+      }
+
+      function escapeReportEmailHtml(value) {
+        return String(value).replace(/[&<>"']/g, (character) => ({
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#39;',
+        })[character]);
+      }
+
+      function concatenateReportBytes(parts) {
+        const totalLength = parts.reduce((total, part) => total + part.length, 0);
+        const result = new Uint8Array(totalLength);
+        let offset = 0;
+        parts.forEach((part) => {
+          result.set(part, offset);
+          offset += part.length;
+        });
+        return result;
+      }
+
+      function createPdfFromJpeg(imageBytes, width, height) {
+        const encoder = new TextEncoder();
+        const pageWidth = 842;
+        const pageHeight = 595;
+        const margin = 20;
+        const imageScale = Math.min(
+          (pageWidth - margin * 2) / width,
+          (pageHeight - margin * 2) / height,
+        );
+        const imageWidth = width * imageScale;
+        const imageHeight = height * imageScale;
+        const imageX = (pageWidth - imageWidth) / 2;
+        const imageY = (pageHeight - imageHeight) / 2;
+        const contentBytes = encoder.encode(
+          `q ${imageWidth.toFixed(2)} 0 0 ${imageHeight.toFixed(2)} ${imageX.toFixed(2)} ${imageY.toFixed(2)} cm /Im0 Do Q`,
+        );
+        const objects = [
+          encoder.encode('<< /Type /Catalog /Pages 2 0 R >>'),
+          encoder.encode('<< /Type /Pages /Kids [3 0 R] /Count 1 >>'),
+          encoder.encode(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageWidth} ${pageHeight}] /Resources << /XObject << /Im0 5 0 R >> >> /Contents 4 0 R >>`),
+          concatenateReportBytes([
+            encoder.encode(`<< /Length ${contentBytes.length} >>\nstream\n`),
+            contentBytes,
+            encoder.encode('\nendstream'),
+          ]),
+          concatenateReportBytes([
+            encoder.encode(`<< /Type /XObject /Subtype /Image /Width ${width} /Height ${height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imageBytes.length} >>\nstream\n`),
+            imageBytes,
+            encoder.encode('\nendstream'),
+          ]),
+        ];
+        const parts = [encoder.encode('%PDF-1.4\n')];
+        const offsets = [];
+        let byteOffset = parts[0].length;
+        objects.forEach((object, index) => {
+          offsets.push(byteOffset);
+          const wrappedObject = concatenateReportBytes([
+            encoder.encode(`${index + 1} 0 obj\n`),
+            object,
+            encoder.encode('\nendobj\n'),
+          ]);
+          parts.push(wrappedObject);
+          byteOffset += wrappedObject.length;
+        });
+        const xrefOffset = byteOffset;
+        parts.push(encoder.encode([
+          `xref\n0 ${objects.length + 1}\n`,
+          '0000000000 65535 f \n',
+          ...offsets.map((offset) => `${String(offset).padStart(10, '0')} 00000 n \n`),
+          `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`,
+        ].join('')));
+        return concatenateReportBytes(parts);
+      }
+
+      function createReportPdf(snapshot, author, printCanvas) {
+        if (printCanvas) {
+          const jpeg = printCanvas.toDataURL('image/jpeg', 0.94).split(',')[1];
+          if (!jpeg) throw new Error('Yazdırma görünümü PDF olarak hazırlanamadı.');
+          return createPdfFromJpeg(
+            Uint8Array.from(atob(jpeg), (character) => character.charCodeAt(0)),
+            printCanvas.width,
+            printCanvas.height,
+          );
+        }
+
+        const metricWidths = [
+          ...Array(denominations.length * 3).fill(94),
+          110, 110, 110,
+        ];
+        const columnWidths = [130, 360, ...metricWidths];
+        const width = columnWidths.reduce((total, value) => total + value, 0);
+        const titleHeight = 128;
+        const headerHeight = 68;
+        const groupHeight = 34;
+        const rowHeight = 31;
+        const footerHeight = 32;
+        const rowCount = snapshot.groups.reduce((total, group) => total + group.rows.length, 0);
+        const height = titleHeight + headerHeight
+          + snapshot.groups.length * groupHeight + rowCount * rowHeight + footerHeight;
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const context = canvas.getContext('2d');
+        if (!context) throw new Error('E-posta PDF raporu için çizim alanı başlatılamadı.');
+
+        context.fillStyle = '#ffffff';
+        context.fillRect(0, 0, width, height);
+        context.fillStyle = '#203849';
+        context.font = '700 30px Arial, sans-serif';
+        context.textAlign = 'left';
+        context.fillText(snapshot.title, 24, 39);
+        context.textAlign = 'right';
+        context.fillText('ANKARA ŞUBESİ', width - 24, 39);
+        context.textAlign = 'left';
+        context.fillStyle = '#40535d';
+        context.font = '18px Arial, sans-serif';
+        context.fillText(`Rapor Tarihi: ${displayDate(snapshot.date)}`, 24, 72);
+        context.fillText(
+          `Düzenleyen: ${author.name} · Sicil No: ${author.sicil} · Pozisyon: ${author.position}`,
+          24,
+          101,
+          width - 48,
+        );
+        context.font = '15px Arial, sans-serif';
+        context.fillText(`Oluşturulma: ${new Date().toLocaleString('tr-TR')}`, 24, 122);
+
+        const tableX = 0;
+        let y = titleHeight;
+        const tableWidth = width;
+        const headerColor = '#203849';
+        const subheaderColor = '#e7edf1';
+        const drawCell = (text, x, cellY, cellWidth, cellHeight, options = {}) => {
+          context.fillStyle = options.fill || '#ffffff';
+          context.fillRect(x, cellY, cellWidth, cellHeight);
+          context.strokeStyle = '#8797a0';
+          context.lineWidth = 1;
+          context.strokeRect(x, cellY, cellWidth, cellHeight);
+          context.fillStyle = options.color || '#17252d';
+          context.font = options.font || '14px Arial, sans-serif';
+          context.textAlign = options.align || 'center';
+          const textX = options.align === 'right'
+            ? x + cellWidth - 7
+            : options.align === 'left' ? x + 7 : x + cellWidth / 2;
+          context.fillText(String(text), textX, cellY + cellHeight / 2 + 5, cellWidth - 12);
+        };
+
+        let columnX = tableX;
+        drawCell('BÖLÜM', columnX, y, columnWidths[0], headerHeight, {
+          fill: headerColor, color: '#ffffff', font: '700 15px Arial, sans-serif',
+        });
+        columnX += columnWidths[0];
+        drawCell('SATIR', columnX, y, columnWidths[1], headerHeight, {
+          fill: headerColor, color: '#ffffff', font: '700 15px Arial, sans-serif',
+        });
+        columnX += columnWidths[1];
+        denominations.forEach((denomination, denominationIndex) => {
+          const groupWidth = metricWidths
+            .slice(denominationIndex * 3, denominationIndex * 3 + 3)
+            .reduce((total, value) => total + value, 0);
+          drawCell(`${denomination} TL`, columnX, y, groupWidth, headerHeight / 2, {
+            fill: headerColor, color: '#ffffff', font: '700 15px Arial, sans-serif',
+          });
+          ['TUTAR', 'PAKET', 'TORBA'].forEach((label, metricIndex) => {
+            drawCell(label, columnX, y + headerHeight / 2, metricWidths[denominationIndex * 3 + metricIndex], headerHeight / 2, {
+              fill: subheaderColor, font: '700 12px Arial, sans-serif',
+            });
+            columnX += metricWidths[denominationIndex * 3 + metricIndex];
+          });
+        });
+        drawCell('GENEL TOPLAM', columnX, y, metricWidths.slice(-3).reduce((total, value) => total + value, 0), headerHeight / 2, {
+          fill: headerColor, color: '#ffffff', font: '700 15px Arial, sans-serif',
+        });
+        ['TUTAR', 'PAKET', 'TORBA'].forEach((label, index) => {
+          drawCell(label, columnX, y + headerHeight / 2, metricWidths[denominations.length * 3 + index], headerHeight / 2, {
+            fill: subheaderColor, font: '700 12px Arial, sans-serif',
+          });
+          columnX += metricWidths[denominations.length * 3 + index];
+        });
+        y += headerHeight;
+
+        snapshot.groups.forEach((group) => {
+          context.fillStyle = '#d9e2e7';
+          context.fillRect(tableX, y, tableWidth, groupHeight);
+          context.fillStyle = '#203849';
+          context.font = '700 16px Arial, sans-serif';
+          context.textAlign = 'left';
+          context.fillText(`${group.title}${group.subtitle ? ` · ${group.subtitle}` : ''}`, tableX + 8, y + 23, tableWidth - 16);
+          y += groupHeight;
+          group.rows.forEach((row) => {
+            if (row.metrics.length !== metricWidths.length) {
+              throw new Error(`"${row.label}" satırındaki PDF değerleri beklenen sayıda değil.`);
+            }
+            const isTotal = row.mergeLabel || /total|subtotal/i.test(row.key) || /toplam/i.test(row.label);
+            const fill = isTotal ? '#e7edf1' : '#ffffff';
+            columnX = tableX;
+            drawCell(row.section, columnX, y, columnWidths[0], rowHeight, {
+              fill, font: `${isTotal ? '700' : '400'} 13px Arial, sans-serif`,
+            });
+            columnX += columnWidths[0];
+            drawCell(row.label, columnX, y, columnWidths[1], rowHeight, {
+              fill, font: `${isTotal ? '700' : '400'} 13px Arial, sans-serif`, align: 'left',
+            });
+            columnX += columnWidths[1];
+            row.metrics.forEach((value, metricIndex) => {
+              drawCell(formatNumber(value), columnX, y, metricWidths[metricIndex], rowHeight, {
+                fill, font: `${isTotal ? '700' : '400'} 12px Arial, sans-serif`, align: 'right',
+              });
+              columnX += metricWidths[metricIndex];
+            });
+            y += rowHeight;
+          });
+        });
+        context.fillStyle = '#40535d';
+        context.font = '13px Arial, sans-serif';
+        context.textAlign = 'right';
+        context.fillText('Sayfa 1 / 1', width - 12, y + 22);
+
+        const jpeg = canvas.toDataURL('image/jpeg', 0.94).split(',')[1];
+        if (!jpeg) throw new Error('E-posta rapor içeriği görsele dönüştürülemedi.');
+        const imageBytes = Uint8Array.from(atob(jpeg), (character) => character.charCodeAt(0));
+        return createPdfFromJpeg(imageBytes, width, height);
+      }
+
+      async function requestPrintPdf(snapshot, author) {
+        const response = await fetch('/api/tl-giris-raporu/pdf', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ html: createPrintLayoutHtml(snapshot, author) }),
+        });
+        if (!response.ok) {
+          const errorMessage = response.headers.get('content-type')?.includes('application/json')
+            ? (await response.json()).error
+            : `PDF üretilemedi (${response.status}).`;
+          throw new Error(typeof errorMessage === 'string' ? errorMessage : `PDF üretilemedi (${response.status}).`);
+        }
+        return new Uint8Array(await response.arrayBuffer());
+      }
+
+      function createReportEmailContent(snapshot, author) {
+        const bodyText = `Sayın İlgili,\n\n${displayDate(snapshot.date)} tarihli Ankara Şubesi ${snapshot.title} ekte bilgilerinize sunulmuştur.\n\nBilgilerinize arz ederim.\n\nSaygılarımla,\n${author.name}`;
+        const html = `<div style="font:14px Arial,sans-serif;color:#26343b"><p>Sayın İlgili,</p><p><strong>${escapeReportEmailHtml(displayDate(snapshot.date))} tarihli Ankara Şubesi ${escapeReportEmailHtml(snapshot.title)} ekte bilgilerinize sunulmuştur.</strong></p><p>Bilgilerinize arz ederim.</p><p>Saygılarımla,<br>${escapeReportEmailHtml(author.name)}</p></div>`;
+        return { bodyText, html };
+      }
+
+      function createEmailDraft(snapshot, author, pdfBytes) {
+        const boundary = `tl-giris-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+        const alternativeBoundary = `${boundary}-alternative`;
+        const pdfFilename = reportFilename(snapshot, 'pdf');
+        const subject = `${snapshot.title} - ${displayDate(snapshot.date)}`;
+        const encodedSubject = base64Lines(new TextEncoder().encode(subject)).replace(/\r\n/g, '');
+        const { bodyText, html } = createReportEmailContent(snapshot, author);
+        return [
+          'X-Unsent: 1',
+          `Subject: =?UTF-8?B?${encodedSubject}?=`,
+          'MIME-Version: 1.0',
+          `Content-Type: multipart/mixed; boundary="${boundary}"`,
+          '',
+          `--${boundary}`,
+          `Content-Type: multipart/alternative; boundary="${alternativeBoundary}"`,
+          '',
+          `--${alternativeBoundary}`,
+          'Content-Type: text/plain; charset=UTF-8',
+          'Content-Transfer-Encoding: base64',
+          '',
+          base64Lines(new TextEncoder().encode(bodyText)),
+          `--${alternativeBoundary}`,
+          'Content-Type: text/html; charset=UTF-8',
+          'Content-Transfer-Encoding: base64',
+          '',
+          base64Lines(new TextEncoder().encode(html)),
+          `--${alternativeBoundary}--`,
+          `--${boundary}`,
+          `Content-Type: application/pdf; name="${pdfFilename}"`,
+          `Content-Transfer-Encoding: base64`,
+          `Content-Disposition: attachment; filename="${pdfFilename}"`,
+          '',
+          base64Lines(pdfBytes),
+          `--${boundary}--`,
+          '',
+        ].join('\r\n');
+      }
+
+      async function runReportExport(failureMessage, action) {
+        if (exportBusy || !dateLoadReady) return;
+        exportBusy = true;
+        updateExportButtonState();
+        try {
+          await action(getReportSnapshot());
+        } catch (error) {
+          setStatus(`${failureMessage}: ${error.message}`, 'error');
+        } finally {
+          exportBusy = false;
+          updateExportButtonState();
+        }
+      }
+
+      function addCalendarButton(container, label, value, selected, onSelect, ariaLabel = label) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = `slicer-button${selected ? ' selected' : ''}`;
+        button.textContent = label;
+        button.dataset.value = String(value);
+        button.setAttribute('aria-label', ariaLabel);
+        button.setAttribute('aria-pressed', String(selected));
+        button.addEventListener('click', onSelect);
+        container.append(button);
+      }
+
+      function selectDate(year, month, day) {
+        const lastDay = new Date(year, month, 0).getDate();
+        selectedDate = new Date(year, month - 1, Math.min(day, lastDay));
+        const isoDate = toIso(selectedDate);
+        setDateButton(isoDate);
+        renderCalendar();
+        datePicker.dispatchEvent(new CustomEvent('date-selection-change', { bubbles: true }));
+      }
+
+      function renderCalendar() {
+        const year = selectedDate.getFullYear();
+        const month = selectedDate.getMonth() + 1;
+        const day = selectedDate.getDate();
+        const currentYear = new Date().getFullYear();
+        const firstYear = currentYear - 1;
+        const lastYear = currentYear + 4;
+        yearSlicer.replaceChildren();
+        for (let yearValue = lastYear; yearValue >= firstYear; yearValue -= 1) {
+          addCalendarButton(yearSlicer, String(yearValue), yearValue, yearValue === year,
+            () => selectDate(yearValue, month, day));
+        }
+
+        monthSlicer.replaceChildren();
+        monthNames.forEach((name, index) => {
+          const monthValue = index + 1;
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = `slicer-button${monthValue === month ? ' selected' : ''}`;
+          button.dataset.value = String(monthValue);
+          button.setAttribute('aria-label', `${name} ${year}`);
+          button.setAttribute('aria-pressed', String(monthValue === month));
+          const number = document.createElement('span');
+          number.className = 'month-number';
+          number.textContent = String(monthValue).padStart(2, '0');
+          const monthLabel = document.createElement('span');
+          monthLabel.className = 'month-name';
+          monthLabel.textContent = name;
+          button.append(number, monthLabel);
+          button.addEventListener('click', () => selectDate(year, monthValue, day));
+          monthSlicer.append(button);
+        });
+
+        daySlicer.replaceChildren();
+        weekdays.forEach((weekday) => {
+          const label = document.createElement('span');
+          label.className = 'calendar-weekday';
+          label.textContent = weekday;
+          daySlicer.append(label);
+        });
+        const firstWeekday = (new Date(year, month - 1, 1).getDay() + 6) % 7;
+        const daysInMonth = new Date(year, month, 0).getDate();
+        for (let dayValue = 1; dayValue <= daysInMonth; dayValue += 1) {
+          const date = new Date(year, month - 1, dayValue);
+          const isSelected = dayValue === day;
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = `slicer-button${isSelected ? ' selected' : ''}${toIso(date) === toIso(new Date()) ? ' today' : ''}${[0, 6].includes(date.getDay()) ? ' weekend' : ''}`;
+          button.textContent = String(dayValue);
+          button.setAttribute('aria-label', `${dayValue} ${monthNames[month - 1]} ${year}`);
+          button.setAttribute('aria-pressed', String(isSelected));
+          const position = firstWeekday + dayValue - 1;
+          button.style.gridColumn = String(position % 7 + 1);
+          button.style.gridRow = String(Math.floor(position / 7) + 2);
+          button.addEventListener('click', () => selectDate(year, month, dayValue));
+          daySlicer.append(button);
+        }
+      }
+
+      datePicker.addEventListener('date-selection-mode-change', () => {
+        const [year, month, day] = (dateButton.dataset.iso || toIso(selectedDate)).split('-').map(Number);
+        selectedDate = new Date(year, month - 1, day);
+        renderCalendar();
+      });
+      datePicker.addEventListener('date-range-change', async (event) => {
+        const date = event.detail?.startDate;
+        if (!date) return;
+        const previousDate = loadedDate || dateButton.dataset.iso;
+        if (date === loadedDate && pendingReportDate) {
+          reportLoadGeneration += 1;
+          pendingReportDate = '';
+          selectedDate = new Date(`${previousDate}T00:00:00`);
+          setDateButton(previousDate);
+          renderCalendar();
+          datePicker.dispatchEvent(new CustomEvent('date-selection-change', { bubbles: true }));
+          dateLoadReady = Boolean(loadedDate);
+          saveButton.disabled = !dateLoadReady;
+          clearButton.disabled = !dateLoadReady;
+          setReportInputsDisabled(!dateLoadReady);
+          updateExportButtonState();
+          return;
+        }
+        if (date === loadedDate) return;
+        if (saveInProgress) {
+          selectedDate = new Date(`${previousDate}T00:00:00`);
+          setDateButton(previousDate);
+          renderCalendar();
+          datePicker.dispatchEvent(new CustomEvent('date-selection-change', { bubbles: true }));
+          setStatus('Kayıt sürerken rapor tarihi değiştirilemez.');
+          return;
+        }
+        if (dirty && !await confirmInNotificationCenter(
+          'Kaydedilmemiş Değişiklikler',
+          'Kaydedilmemiş hücre değişiklikleri var. Tarih değiştirildiğinde bu değişiklikler kaybolacak. Devam edilsin mi?',
+          'Tarih Değiştir',
+          'Vazgeç',
+        )) {
+          selectedDate = new Date(`${previousDate}T00:00:00`);
+          setDateButton(previousDate);
+          renderCalendar();
+          datePicker.dispatchEvent(new CustomEvent('date-selection-change', { bubbles: true }));
+          return;
+        }
+        void loadDate(date);
+      });
+      document.getElementById('saveTable').addEventListener('click', () => saveTable());
+      document.getElementById('clearTable').addEventListener('click', clearTable);
+      document.getElementById('downloadPdf').addEventListener('click', async () => {
+        if (!dateLoadReady || exportBusy) return;
+        exportBusy = true;
+        updateExportButtonState();
+        try {
+          const [snapshot, author] = await Promise.all([
+            Promise.resolve(getReportSnapshot()),
+            getCurrentReportAuthor(),
+          ]);
+          buildReportPrintLayout(snapshot, author);
+          setStatus('PDF raporu hazır. Yazdırma penceresinden PDF olarak kaydedebilirsiniz.', 'success');
+          window.print();
+        } catch (error) {
+          reportPrintLayout.replaceChildren();
+          setStatus(`PDF raporu hazırlanamadı: ${error.message}`, 'error');
+        } finally {
+          exportBusy = false;
+          updateExportButtonState();
+        }
+      });
+      window.addEventListener('afterprint', () => reportPrintLayout.replaceChildren());
+      document.getElementById('downloadExcel').addEventListener('click', () => {
+        runReportExport('Excel oluşturulamadı', async (snapshot) => {
+          const excelBytes = await createReportExcel(snapshot);
+          downloadBlob(new Blob([excelBytes], {
+            type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          }), reportFilename(snapshot, 'xlsx'));
+          setStatus(`${displayDate(snapshot.date)} tarihli Excel dosyası indirildi.`, 'success');
+        });
+      });
+      document.getElementById('emailReport').addEventListener('click', () => {
+        runReportExport('E-posta taslağı oluşturulamadı', async (snapshot) => {
+          const author = await getCurrentReportAuthor();
+          const pdfBytes = await requestPrintPdf(snapshot, author);
+          const draft = createEmailDraft(snapshot, author, pdfBytes);
+          downloadBlob(new Blob([draft], { type: 'message/rfc822' }), reportFilename(snapshot, 'eml'));
+          setStatus('PDF ekli e-posta taslağı indirildi. Taslağı e-posta uygulamanızda açıp gönderin.', 'success');
+        });
+      });
+
+      renderTables();
+      const todayIso = toIso(selectedDate);
+      const pendingDate = sessionStorage.getItem(reportPendingDateStorageKey);
+      if (pendingDate) sessionStorage.removeItem(reportPendingDateStorageKey);
+      const initialDate = pendingDate || todayIso;
+      selectedDate = new Date(`${initialDate}T00:00:00`);
+      setDateButton(initialDate);
+      renderCalendar();
+      saveButton.disabled = true;
+      clearButton.disabled = true;
+      void loadDate(initialDate);
+      function notifyParentHeight() {
+        if (window.parent === window) return;
+        window.parent.postMessage({
+          type: 'tl-giris-raporu-height',
+          height: document.documentElement.scrollHeight,
+        }, location.origin);
+      }
+      const reportResizeObserver = new ResizeObserver(notifyParentHeight);
+      if (window.parent !== window) {
+        reportResizeObserver.observe(document.body);
+        notifyParentHeight();
+      }
+    })();
+  </script>
+</body>
+</html>

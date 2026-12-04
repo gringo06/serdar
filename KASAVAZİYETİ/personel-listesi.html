@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <title>Personel Listesi</title>
+  <style>
+    *, *::before, *::after { font-family: "Open Sans", Arial, sans-serif !important; }
+    :root{font-family:Inter,"Segoe UI",Arial,sans-serif;color:#263943;background:#f2f5f7;font-synthesis:none}*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:transparent}body{padding:8px;color:#263943}.page{overflow:hidden;border:1px solid #dce3e8;border-radius:12px;background:#fff;box-shadow:0 7px 22px #2038490a}.head{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;padding:24px 26px 18px;border-bottom:1px solid #e6ebee}.eyebrow{margin:0 0 5px;color:#d50032;font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase}.head h1{margin:0;color:#203849;font-size:24px;letter-spacing:-.03em}.head p{margin:6px 0 0;color:#6d7a82;font-size:13px}.count{display:flex;align-items:center;gap:9px;padding:10px 13px;border:1px solid #f0d5dc;border-radius:9px;color:#a90029;background:#fff8fa;font-size:12px;font-weight:700;white-space:nowrap}.count strong{font-size:20px}.toolbar{position:relative;display:flex;align-items:center;gap:10px;padding:15px 26px}.search,.filter,.print-button,.column-picker summary{height:39px;padding:0 12px;border:1px solid #dce3e8;border-radius:7px;color:#354852;background:#fff;font:13px inherit}.search{width:min(380px,100%)}.filter{min-width:170px}.print-button{border-color:#203849;color:#fff;background:#203849;font-weight:700;cursor:pointer}.print-button:hover{border-color:#d50032;background:#d50032}.column-picker{position:relative;margin-left:auto}.column-picker summary{display:flex;align-items:center;justify-content:center;width:190px;min-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;list-style:none;border-color:#203849;color:#203849;background:#fff;font-weight:700}.column-picker summary:hover{border-color:#d50032;color:#d50032}.column-picker summary::-webkit-details-marker{display:none}.column-options{position:absolute;z-index:20;top:44px;right:0;width:260px;max-height:360px;overflow:auto;padding:8px;border:1px solid #dce3e8;border-radius:8px;background:#fff;box-shadow:0 10px 24px #2038491f}.column-options label{display:flex;align-items:center;gap:8px;padding:7px 8px;color:#344751;font-size:12px;cursor:pointer}.column-options label:hover{background:#f3f6f8}.column-options input{width:15px;height:15px;accent-color:#203849}.meta{margin-left:0;color:#7a878f;font-size:12px}.table-wrap{max-height:calc(100vh - 310px);min-height:420px;overflow:auto;border-top:1px solid #e6ebee}table{width:100%;min-width:1500px;border-collapse:separate;border-spacing:0;font-size:12px}th{position:sticky;top:0;z-index:1;padding:12px 11px;color:#475a65;background:#f4f6f8;border-bottom:1px solid #e2e8ec;text-align:left;white-space:nowrap}th.sortable{cursor:pointer}th.sortable:hover{color:#203849;background:#edf2f4}.sort-mark{margin-left:5px;color:#a90029;font-size:10px}td{padding:11px;color:#344751;border-bottom:1px solid #edf0f2;white-space:nowrap}tbody tr:hover{background:#f8fafb}tbody tr:last-child td{border-bottom:0}.person-name{color:#203849;font-weight:700}.badge{display:inline-flex;padding:4px 8px;border-radius:20px;color:#16794d;background:#e7f5ed;font-size:10px;font-weight:700}.badge.off{color:#a13223;background:#fae9e6}.empty,.error{padding:28px;color:#73818a;text-align:center}.error{color:#a13223}.foot{display:flex;justify-content:space-between;gap:12px;padding:12px 18px;border-top:1px solid #e6ebee;color:#7b878f;font-size:11px}.foot span:last-child{text-align:right}@media(max-width:650px){body{padding:5px}.head{flex-direction:column;padding:19px 17px 14px}.head h1{font-size:21px}.toolbar{flex-wrap:wrap;padding:13px 17px}.search{width:100%}.filter{flex:1}.meta{width:100%;margin:0}.foot{flex-direction:column}.foot span:last-child{text-align:left}}@media print{@page{size:A4 portrait;margin:12mm}html,body{width:210mm;min-height:297mm;padding:0!important;background:#fff!important}body{font-size:9pt}.page{overflow:visible;border:0;border-radius:0;box-shadow:none}.head{padding:8mm 0 5mm}.head h1{font-size:16pt}.toolbar{display:none!important}.table-wrap{max-height:none!important;overflow:visible!important;border-top:1px solid #203849}.table-wrap table{width:100%!important;min-width:0!important;table-layout:auto;font-size:7pt}th,td{padding:3mm 1.5mm!important;white-space:normal!important;overflow-wrap:anywhere}th{position:static;background:#f1f3f4!important}tbody tr{break-inside:avoid}.foot{padding:4mm 0;border-top:1px solid #203849}.count{border:0;box-shadow:none}}
+    table{font-size:14px!important}
+    th{font-size:12px!important}
+    td{padding:12px 11px!important;font-size:13px!important}
+    .sort-group-row td{
+      padding:8px 11px!important;
+      border-top:1px solid #dce5e9;
+      border-bottom:1px solid #e8eef1;
+      color:#38515d;
+      background:#f5f8f9!important;
+      font-size:12px!important;
+      font-weight:700;
+      letter-spacing:.01em;
+    }
+    .sort-group-row[data-group-level="0"] td{border-top:2px solid #b9cbd3;background:#edf3f5!important;color:#203849}
+    .sort-group-row[data-group-level="1"] td{padding-left:22px!important;background:#f7fafb!important;color:#526a75}
+    .sort-group-row[data-group-level="2"] td{padding-left:34px!important;background:#fbfcfc!important;color:#6b7d85;font-size:11px!important}
+    .sort-group-label{margin-right:8px;color:#8798a0;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.08em}
+    .sort-group-value{margin-right:14px;color:#304b58;font-weight:800}
+    .sort-group-separator{margin-right:14px;color:#b1bec3}
+    .group-picker{display:flex;align-items:center;gap:8px;margin:0;padding:4px 8px;border:1px solid #dce3e8;border-radius:7px;color:#536a75}
+    .group-picker legend{padding:0 4px;color:#7a8a91;font-size:10px;font-weight:700}
+    .group-picker label{display:flex;align-items:center;gap:4px;font-size:11px;cursor:pointer}
+    .group-picker input{width:14px;height:14px;accent-color:#203849}
+  </style>
+</head>
+<body>
+  <section class="page" aria-labelledby="page-title">
+    <header class="head"><div><p class="eyebrow">Ankara Şubesi · Kurum içi</p><h1 id="page-title">Personel Genel Bilgi Tablosu</h1><p>Şubedeki personel kayıtlarını birim ve görev bilgileriyle görüntüleyin.</p></div><div class="count"><strong id="record-count">—</strong><span>Personel kaydı</span></div></header>
+    <div class="toolbar"><input class="search" id="search" type="search" placeholder="Ad, sicil, servis veya birim ara" aria-label="Personel listesinde ara"><select class="filter" id="title-filter" aria-label="Ünvan filtresi"><option value="">Tüm ünvanlar</option></select><select class="filter" id="service-filter" aria-label="Servis filtresi"><option value="">Tüm servisler</option></select><select class="filter" id="gender-filter" aria-label="Cinsiyet filtresi"><option value="">Tüm cinsiyetler</option><option value="Erkek">Erkek</option><option value="Kadın">Kadın</option></select><select class="filter" id="status-filter" aria-label="Durum filtresi"><option value="">Tüm kayıtlar</option><option value="active">Etkin</option><option value="inactive">Pasif</option></select><fieldset class="group-picker"><legend>Gruplandır</legend><label><input type="checkbox" data-group-field="servis" checked>Servis</label><label><input type="checkbox" data-group-field="pozisyon" checked>Pozisyon</label><label><input type="checkbox" data-group-field="unvan" checked>Ünvan</label></fieldset><details class="column-picker"><summary>Gösterilen Sütunlar</summary><div class="column-options" id="column-options"></div></details><button class="print-button" id="print-list" type="button">A4 için yazdır</button><span class="meta" id="result-count"></span></div>
+    <div class="table-wrap"><table><thead><tr><th class="sortable" data-sort="birim">Birim</th><th class="sortable" data-sort="mudurluk">Müdürlük</th><th class="sortable" data-sort="servis">Servis</th><th class="sortable" data-sort="unvan">Ünvan</th><th class="sortable" data-sort="pozisyon">Pozisyon</th><th class="sortable" data-sort="kSicil">K Sicil</th><th class="sortable" data-sort="subeKodu">Şube Kodu</th><th class="sortable" data-sort="sicil">Sicil</th><th class="sortable" data-sort="ad">Ad</th><th class="sortable" data-sort="soyad">Soyad</th><th class="sortable" data-sort="imzaYetkisi">İmza Yetkisi</th><th class="sortable" data-sort="tcmbEposta">TCMB E-posta</th><th class="sortable" data-sort="adres">Adres</th><th class="sortable" data-sort="kanGrubu">Kan Grubu</th><th class="sortable" data-sort="kimlikNo">Kimlik No</th><th class="sortable" data-sort="cepTel">Cep Telefonu</th><th class="sortable" data-sort="dahiliTel">Dahili Telefon</th><th class="sortable" data-sort="hariciTel">Harici Telefon</th><th class="sortable" data-sort="cinsiyet">Cinsiyet</th><th class="sortable" data-sort="medeniDurumu">Medeni Durumu</th><th>Durum</th></tr></thead><tbody id="rows"><tr><td class="empty" colspan="21">Personel kayıtları yükleniyor…</td></tr></tbody></table></div>
+    <footer class="foot"><span>Personel kayıtları yönetici panelinden güncellenir.</span><span>Kimlik numarası yönetici olmayan kullanıcılarda maskelenir.</span></footer>
+  </section>
+  <script>
+    const fields=['birim','mudurluk','servis','unvan','pozisyon','kSicil','subeKodu','sicil','ad','soyad','imzaYetkisi','tcmbEposta','adres','kanGrubu','kimlikNo','cepTel','dahiliTel','hariciTel','cinsiyet','medeniDurumu'];
+    const labels={birim:'Birim',mudurluk:'Müdürlük',servis:'Servis',unvan:'Ünvan',pozisyon:'Pozisyon',kSicil:'K Sicil',subeKodu:'Şube Kodu',sicil:'Sicil',ad:'Ad',soyad:'Soyad',imzaYetkisi:'İmza Yetkisi',tcmbEposta:'TCMB E-posta',adres:'Adres',kanGrubu:'Kan Grubu',kimlikNo:'Kimlik No',cepTel:'Cep Telefonu',dahiliTel:'Dahili Telefon',hariciTel:'Harici Telefon',cinsiyet:'Cinsiyet',medeniDurumu:'Medeni Durumu',active:'Durum'};
+    const personnelTitles={ '1':'Liste 1','2':'Liste 2','3':'Liste 3','4':'Liste 4','5':'Liste 5','6':'Personel Genel Bilgi Tablosu' };
+    window.addEventListener('message',(event)=>{
+      if(event.origin!==location.origin||event.data?.type!=='personnel-list-tab')return;
+      document.getElementById('page-title').textContent=personnelTitles[event.data.tab]||'Liste 1';
+    });
+    const esc=(value)=>String(value??'').replace(/[&<>"']/g,(char)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+    let records=[];
+    let sortField='';
+    let sortDirection='asc';
+    let sortPreferences={servis:1,pozisyon:2,unvan:3};
+    const groupingStorageKey='personnel-general-grouping-fields';
+    const groupingFields=new Set(JSON.parse(localStorage.getItem(groupingStorageKey)||'null')||['servis','pozisyon','unvan']);
+    const columnStorageKey='personnel-general-visible-columns';
+    const allVisibleFields=[...fields,'active'];
+    let visibleFields=new Set(JSON.parse(localStorage.getItem(columnStorageKey)||'null')||allVisibleFields);
+    function compareSortOrders(a,b,field){
+      const ar=Number(a[`${field}SortOrder`]);
+      const br=Number(b[`${field}SortOrder`]);
+      const aMissing=!Number.isFinite(ar)||ar<=0;
+      const bMissing=!Number.isFinite(br)||br<=0;
+      if(aMissing!==bMissing)return aMissing?1:-1;
+      if(aMissing)return 0;
+      return br-ar;
+    }
+    function compareValues(a,b,field){
+      if(['servis','pozisyon','unvan'].includes(field)){
+        const orderComparison=compareSortOrders(a,b,field);
+        if(orderComparison)return orderComparison;
+        return naturalCompare(a.sicil,b.sicil)||naturalCompare(`${a.ad} ${a.soyad}`,`${b.ad} ${b.soyad}`);
+      }
+      return naturalCompare(String(a[field]??''),String(b[field]??''));
+    }
+    function naturalCompare(a,b){
+      return a.localeCompare(b,'tr',{numeric:true,sensitivity:'base'});
+    }
+    function applyColumnVisibility(){
+      document.querySelectorAll('#rows tr').forEach((row)=>{
+        if(row.dataset.groupRow==='true')return;
+        [...row.children].forEach((cell,index)=>{
+          const field=allVisibleFields[index];
+          cell.hidden=field&&!visibleFields.has(field);
+        });
+      });
+      document.querySelectorAll('thead th').forEach((header,index)=>{
+        const field=allVisibleFields[index];
+        header.hidden=field&&!visibleFields.has(field);
+      });
+    }
+    function buildColumnPicker(){
+      const container=document.getElementById('column-options');
+      container.innerHTML=allVisibleFields.map((field)=>`<label><input type="checkbox" data-column="${field}" ${visibleFields.has(field)?'checked':''}><span>${esc(labels[field])}</span></label>`).join('');
+      container.querySelectorAll('input[data-column]').forEach((checkbox)=>{
+        checkbox.addEventListener('change',()=>{
+          if(checkbox.checked)visibleFields.add(checkbox.dataset.column);
+          else visibleFields.delete(checkbox.dataset.column);
+          localStorage.setItem(columnStorageKey,JSON.stringify([...visibleFields]));
+          applyColumnVisibility();
+        });
+      });
+    }
+    function render(){
+      const query=document.getElementById('search').value.trim().toLocaleLowerCase('tr-TR');
+      const title=document.getElementById('title-filter').value;
+      const service=document.getElementById('service-filter').value;
+      const gender=document.getElementById('gender-filter').value;
+      const status=document.getElementById('status-filter').value;
+      const visible=records.filter((record)=>{
+        const matchQuery=!query||fields.map((field)=>record[field]).join(' ').toLocaleLowerCase('tr-TR').includes(query);
+        const matchTitle=!title||record.unvan===title;
+        const matchService=!service||record.servis===service;
+        const matchGender=!gender||record.cinsiyet===gender;
+        const matchStatus=!status||(status==='active'?record.active:!record.active);
+        return matchQuery&&matchTitle&&matchService&&matchGender&&matchStatus;
+      });
+      visible.sort((a,b)=>{
+        if(!sortField){
+          for(const [field] of Object.entries(sortPreferences).sort(([,aOrder],[,bOrder])=>aOrder-bOrder)){
+            const orderComparison=compareSortOrders(a,b,field);
+            if(orderComparison)return orderComparison;
+          }
+          return naturalCompare(a.sicil,b.sicil)||naturalCompare(`${a.ad} ${a.soyad}`,`${b.ad} ${b.soyad}`);
+        }
+        const compared=compareValues(a,b,sortField);
+        return sortDirection==='asc'?compared:-compared;
+      });
+      document.getElementById('record-count').textContent=records.length;
+      document.getElementById('result-count').textContent=`${visible.length} kayıt gösteriliyor`;
+      const orderedGroupFields=Object.entries(sortPreferences).sort(([,aOrder],[,bOrder])=>aOrder-bOrder).map(([field])=>field).filter((field)=>groupingFields.has(field));
+      document.getElementById('rows').innerHTML=visible.length?visible.map((record,index)=>{
+        const previous=visible[index-1];
+        const groupChanged=!previous||orderedGroupFields.some((field)=>previous[field]!==record[field]);
+        const groupRows=!sortField&&orderedGroupFields.length&&groupChanged?`<tr class="sort-group-row" data-group-row="true" data-group-level="0"><td colspan="21">${orderedGroupFields.map((field,fieldIndex)=>`<span class="sort-group-label">${labels[field]}</span><span class="sort-group-value">${esc(record[field]||'Belirtilmemiş')}</span>${fieldIndex<orderedGroupFields.length-1?'<span class="sort-group-separator">·</span>':''}`).join('')}</td></tr>`:'';
+        return `${groupRows}<tr>${fields.map((field)=>`<td class="${field==='ad'?'person-name':''}">${esc(record[field])||'—'}</td>`).join('')}<td><span class="badge${record.active?'':' off'}">${record.active?'Etkin':'Pasif'}</span></td></tr>`;
+      }).join(''):'<tr><td class="empty" colspan="21">Aramanızla eşleşen personel kaydı bulunamadı.</td></tr>';
+      applyColumnVisibility();
+      requestAnimationFrame(()=>parent.postMessage({type:'personnel-list-height',height:document.documentElement.scrollHeight},location.origin));
+    }
+    async function load(){
+      try{
+        const response=await fetch('/api/personnel-records');
+        const result=await response.json().catch(()=>({}));
+        if(!response.ok)throw new Error(result.error||'Personel listesi alınamadı.');
+        records=result.records||[];
+        sortPreferences={...sortPreferences,...(result.sortPreferences||{})};
+        const titles=[...new Set(records.map((record)=>record.unvan).filter(Boolean))].sort((a,b)=>{
+            const ar=Number(records.find((record)=>record.unvan===a)?.unvanSortOrder)||9999;
+            const br=Number(records.find((record)=>record.unvan===b)?.unvanSortOrder)||9999;
+            return ar!==br?br-ar:a.localeCompare(b,'tr');
+        });
+        document.getElementById('title-filter').innerHTML='<option value="">Tüm ünvanlar</option>'+titles.map((value)=>`<option value="${esc(value)}">${esc(value)}</option>`).join('');
+        const services=[...new Set(records.map((record)=>record.servis).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'tr'));
+        document.getElementById('service-filter').innerHTML='<option value="">Tüm servisler</option>'+services.map((value)=>`<option value="${esc(value)}">${esc(value)}</option>`).join('');
+        render();
+      }catch(error){document.getElementById('rows').innerHTML=`<tr><td class="error" colspan="21">${esc(error.message)}</td></tr>`;}
+    }
+    document.querySelectorAll('#search,#title-filter,#service-filter,#gender-filter,#status-filter').forEach((control)=>control.addEventListener('input',render));
+    document.getElementById('title-filter').addEventListener('change',render);
+    document.getElementById('service-filter').addEventListener('change',render);
+    document.getElementById('gender-filter').addEventListener('change',render);
+    document.getElementById('status-filter').addEventListener('change',render);
+    document.querySelectorAll('[data-group-field]').forEach((checkbox)=>{
+      checkbox.checked=groupingFields.has(checkbox.dataset.groupField);
+      checkbox.addEventListener('change',()=>{
+        if(checkbox.checked)groupingFields.add(checkbox.dataset.groupField);
+        else groupingFields.delete(checkbox.dataset.groupField);
+        localStorage.setItem(groupingStorageKey,JSON.stringify([...groupingFields]));
+        render();
+      });
+    });
+    document.querySelectorAll('th.sortable').forEach((header)=>{
+      header.addEventListener('click',()=>{
+        const field=header.dataset.sort;
+        sortDirection=sortField===field&&sortDirection==='asc'?'desc':'asc';
+        sortField=field;
+        document.querySelectorAll('th.sortable').forEach((item)=>item.querySelector('.sort-mark')?.remove());
+        header.insertAdjacentHTML('beforeend',`<span class="sort-mark">${sortDirection==='asc'?'▲':'▼'}</span>`);
+        render();
+      });
+    });
+    document.getElementById('print-list').addEventListener('click',()=>window.print());
+    buildColumnPicker();
+    document.addEventListener('click',(event)=>{
+      const picker=document.querySelector('.column-picker');
+      if(picker?.open&&!picker.contains(event.target)){
+        picker.open=false;
+      }
+    });
+    document.addEventListener('keydown',(event)=>{
+      if(event.key==='Escape'){
+        const picker=document.querySelector('.column-picker');
+        if(picker)picker.open=false;
+      }
+    });
+    window.addEventListener('resize',()=>requestAnimationFrame(()=>parent.postMessage({type:'personnel-list-height',height:document.documentElement.scrollHeight},location.origin)));
+    load();
+  </script>
+</body>
+</html>

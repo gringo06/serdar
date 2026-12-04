@@ -1,0 +1,923 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Çorum Banknot Deposu Günlük Durum</title>
+  <link rel="stylesheet" href="/icons/bootstrap-icons.min.css">
+  <style>
+    :root {
+      color-scheme: light;
+      color: #263746;
+      background: #edf2f5;
+      font-family: Arial, sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      --navy: #1d4054;
+      --line: #d3dde2;
+      --muted: #657782;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { min-width: 320px; min-height: 0; max-width: 100%; margin: 0; overflow-x: hidden; background: #edf2f5; font-size: 13px; line-height: 1.5; }
+    main { max-width: none; margin: 0; padding: 10px 12px 18px; }
+    button { font: inherit; }
+    .workspace { overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: #fff; box-shadow: 0 8px 24px #1d405410; }
+    .workspace-heading { display: flex; align-items: center; min-height: 84px; padding: 16px 22px; color: #fff; background: var(--navy); }
+    .workspace-heading-copy { display: grid; gap: 5px; }
+    .workspace-heading h1 { margin: 0; color: inherit; font: 800 clamp(18px, 2vw, 24px)/1.2 "Open Sans", Arial, sans-serif; }
+    .workspace-heading p { margin: 0; color: #b9d1e2; font-size: 12px; }
+    .workspace-content { min-height: 260px; padding: 12px; }
+    .toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .date-picker { display: grid; gap: 3px; }
+    .date-picker-label { color: #53656f; font-size: 10px; font-weight: 700; }
+    .date-range-fields { display: flex; gap: 6px; }
+    .date-trigger-field { position: relative; display: grid; width: 155px; }
+    .date-trigger-field::before { position: absolute; top: 3px; left: 9px; z-index: 1; color: #53656f; font-size: 8px; font-weight: 700; line-height: 1; pointer-events: none; }
+    .date-trigger-field:first-child::before { content: "Başlangıç Tarihi"; }
+    .date-trigger-field:last-child::before { content: "Bitiş Tarihi"; }
+    .date-trigger { position: relative; display: flex; align-items: center; width: 155px; height: 35px; min-height: 35px; padding: 13px 38px 3px 9px; border: 1px solid #aebdc5; border-radius: 6px; color: var(--navy); background: #fff; text-align: left; cursor: pointer; font: 600 10px/1.1 Arial, sans-serif; }
+    .date-trigger:hover { border-color: #55778a; box-shadow: 0 0 0 2px #315b7b18; }
+    .date-trigger:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+    .date-trigger-icon { position: absolute; top: -1px; right: -1px; bottom: -1px; display: grid; width: 32px; place-items: center; border-radius: 0 6px 6px 0; color: #fff; background: #c91f3a; font-size: 14px; pointer-events: none; }
+    .date-slicers { display: none; }
+    .depot-picker { display: grid; min-width: 210px; gap: 3px; margin-left: auto; color: #53656f; font-size: 10px; font-weight: 700; }
+    .depot-picker select { width: 100%; height: 35px; padding: 4px 9px; border: 1px solid #aebdc5; border-radius: 6px; color: var(--navy); background: #fff; font: 600 11px Arial, sans-serif; }
+    .info-bar { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 10px 12px; border: 1px solid #d5e0e7; border-left: 4px solid #55778a; border-radius: 6px; color: #405865; background: #f5f8fa; font-size: 12px; }
+    .info-bar i { margin-top: 1px; color: #315b7b; font-size: 15px; }
+    .info-bar p { margin: 0; }
+    .report-message { min-height: 20px; margin: 10px 0 0; color: var(--muted); font-size: 12px; }
+    .report-message.error { color: #a13223; }
+    .report-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .report-tabs button { padding: 8px 11px; border: 1px solid #d3dde2; border-radius: 7px; color: #405865; background: #f5f8fa; cursor: pointer; font-size: 11px; font-weight: 700; }
+    .report-tabs button.selected { border-color: var(--navy); color: #fff; background: var(--navy); }
+    .summary-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+    .summary-card { min-width: 0; padding: 11px 12px; border: 1px solid #e0e7eb; border-radius: 8px; background: #fff; }
+    .summary-period-card { grid-column: span 2; }
+    .summary-card span { display: block; color: #73828a; font-size: 10px; }
+    .summary-card strong { display: block; margin-top: 4px; color: var(--navy); font-size: 15px; overflow-wrap: anywhere; }
+    .group-summary-pair { grid-column: span 2; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .group-summary-card { display: grid; grid-template-areas: "main average stats"; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1.25fr) minmax(0, 1.1fr); align-items: center; gap: 8px; padding: 14px 16px; border-color: #cbdde4; border-left: 4px solid #16849a; background: linear-gradient(120deg, #f3fafb, #fff 72%); }
+    .group-summary-main { grid-area: main; }
+    .group-summary-average { grid-area: average; }
+    .group-summary-stats { grid-area: stats; display: grid; grid-template-areas: "count" "interval"; grid-template-columns: minmax(0, 1fr); gap: 7px; min-width: 0; padding-left: 9px; border-left: 1px solid #d5e3e7; }
+    .group-summary-stat-count { grid-area: count; }
+    .group-summary-stat-interval { grid-area: interval; }
+    .group-summary-outbound { grid-template-areas: "stats average main"; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.25fr) minmax(0, 1.8fr); border-right: 4px solid #16849a; border-left: 1px solid #cbdde4; background: linear-gradient(240deg, #f3fafb, #fff 72%); text-align: right; }
+    .group-summary-main,.group-summary-average,.group-summary-stats { min-width: 0; }
+    .group-summary-main span { color: #536d78; font-size: 11px; font-weight: 700; }
+    .group-summary-main strong { margin-top: 5px; color: #145d6d; font-size: clamp(17px, 1.5vw, 19px); line-height: 1.2; }
+    .group-summary-metric { min-width: 0; }
+    .group-summary-metric span { color: #73828a; font-size: 10px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; }
+    .group-summary-metric strong { margin-top: 5px; font-size: 14px; }
+    .group-summary-stat span { color: #73828a; font-size: 9px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; }
+    .group-summary-stat strong { display: block; margin-top: 3px; color: var(--navy); font-size: 12px; }
+    .group-summary-outbound .group-summary-stats { padding-right: 9px; padding-left: 0; border-right: 1px solid #d5e3e7; border-left: 0; }
+    .group-summary-card strong { white-space: nowrap; overflow-wrap: normal; }
+    .depot-balance-card { grid-column: span 2; display: grid; grid-template-areas: "total clean dirty" "composition composition composition" "limit limit limit" "reconciliation reconciliation reconciliation"; grid-template-columns: minmax(0, 1.15fr) repeat(2, minmax(0, 1fr)); align-items: center; gap: 10px 12px; padding: 14px 16px; border-color: #dce5e9; border-top: 2px solid #1e3346; border-radius: 4px; background: #fff; }
+    .depot-balance-total { grid-area: total; min-width: 0; }
+    .depot-balance-total span { color: #536d78; font-size: 11px; font-weight: 700; }
+    .depot-balance-total strong { display: block; margin-top: 5px; color: var(--navy); font-size: clamp(18px, 1.7vw, 22px); line-height: 1.2; white-space: nowrap; }
+    .depot-balance-component { min-width: 0; padding: 4px 12px; }
+    .depot-balance-component span { color: #657782; font-size: 10px; font-weight: 700; }
+    .depot-balance-component strong { display: block; margin-top: 3px; color: var(--navy); font-size: 15px; white-space: nowrap; }
+    .depot-balance-component small { display: block; margin-top: 2px; color: #73828a; font-size: 10px; }
+    .depot-balance-clean { grid-area: clean; }
+    .depot-balance-dirty { grid-area: dirty; padding-left: 16px; border-left: 1px solid #d5e3e7; }
+    .depot-balance-clean { padding-right: 16px; }
+    .depot-balance-composition { grid-area: composition; min-width: 0; }
+    .depot-balance-bar { display: flex; width: 100%; height: 9px; overflow: hidden; border-radius: 1px; background: repeating-linear-gradient(90deg,#f0f2f4 0,#f0f2f4 calc(25% - 1px),#fff calc(25% - 1px),#fff 25%); }
+    .depot-balance-bar-clean { height: 100%; background: #d50032; }
+    .depot-balance-bar-dirty { height: 100%; background: #1e3346; }
+    .depot-balance-legend { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; color: #657782; font-size: 10px; font-weight: 700; }
+    .depot-balance-unavailable { color: #73828a; font-size: 10px; }
+    .depot-balance-reconciliation { grid-area: reconciliation; display: flex; align-items: center; flex-wrap: wrap; gap: 5px; min-width: 0; color: #16794d; font-size: 11px; font-weight: 700; }
+    .depot-balance-reconciliation.mismatch { color: #a13223; }
+    .depot-limit-usage { grid-area: limit; padding-top: 9px; border-top: 1px solid #e0e7eb; }
+    .depot-limit-header,.depot-limit-scale { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .depot-limit-header { margin-bottom: 6px; }
+    .depot-limit-title { color: #697780; font-size: 10px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+    .depot-limit-percent { color: #1e3346; font-size: 13px; font-weight: 800; }
+    .depot-limit-status { color: #1e3346; font-size: 10px; font-weight: 700; }
+    .depot-limit-status.extra { color: #d50032; }
+    .depot-limit-status.exceeded { color: #a13223; }
+    .depot-limit-meter { position: relative; display: flex; width: 100%; height: 9px; overflow: hidden; border-radius: 1px; background: repeating-linear-gradient(90deg,#f0f2f4 0,#f0f2f4 calc(25% - 1px),#fff calc(25% - 1px),#fff 25%); }
+    .depot-limit-base-zone { flex: 0 0 80%; height: 100%; background: repeating-linear-gradient(90deg,#f0f2f4 0,#f0f2f4 calc(25% - 1px),#fff calc(25% - 1px),#fff 25%); }
+    .depot-limit-base-fill { height: 100%; background: #d50032; }
+    .depot-limit-extra-zone { position: relative; flex: 0 0 20%; height: 100%; background: repeating-linear-gradient(135deg,#edf1f4 0 4px,#dce5e9 4px 7px); }
+    .depot-limit-extra-fill { height: 100%; background: repeating-linear-gradient(135deg,#1e3346 0 4px,#405a6b 4px 7px); }
+    .depot-limit-marker { position: absolute; top: -2px; left: 80%; z-index: 1; height: 13px; border-left: 2px solid #fff; box-shadow: 0 0 0 1px #1e3346; }
+    .depot-limit-scale { margin-top: 4px; color: #73828a; font-size: 9px; }
+    .depot-limit-scale-base { display: flex; flex: 0 0 80%; justify-content: space-between; padding-right: 5px; }
+    .depot-limit-scale-extra { flex: 0 0 20%; text-align: right; }
+    .depot-limit-unset { color: #73828a; font-size: 10px; }
+    .depot-limit-alert { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; margin-bottom: 7px; padding: 4px 8px; border: 1px solid #d50032; border-left: 4px solid #b00029; border-radius: 4px; color: #fff; background: #d50032; font-size: 10px; font-weight: 800; letter-spacing: .03em; }
+    .depot-limit-alert strong { margin: 0; color: #fff; font-size: 11px; }
+    .depot-balance-card.critical { border: 1px solid #d50032; border-top-width: 4px; border-left-width: 5px; background: #fff; box-shadow: 0 0 0 2px #d5003222; }
+    .depot-balance-card.critical .depot-limit-meter { outline: 1px solid #d50032; outline-offset: 2px; }
+    .depot-balance-card.critical .depot-limit-extra-fill { background: repeating-linear-gradient(135deg,#d50032 0 4px,#f2a4b2 4px 7px); }
+    .depot-history-playback { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 14px; padding: 9px 12px; border: 1px solid #dce5e9; border-radius: 4px; background: #f7f9fa; }
+    .depot-history-copy { display: grid; gap: 2px; min-width: 0; }
+    .depot-history-copy strong { color: var(--navy); font-size: 11px; }
+    .depot-history-copy span { color: var(--muted); font-size: 10px; }
+    .depot-history-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .depot-history-controls button,.depot-history-controls select { min-height: 30px; padding: 4px 8px; border: 1px solid #b8c6ce; border-radius: 5px; color: var(--navy); background: #fff; font: 600 10px Arial, sans-serif; }
+    .depot-history-controls button { cursor: pointer; }
+    .depot-history-controls button:disabled,.depot-history-controls input:disabled { cursor: not-allowed; opacity: .5; }
+    .depot-history-controls label { display: flex; align-items: center; gap: 4px; color: #53656f; font-size: 10px; font-weight: 700; }
+    .depot-history-controls input[type="range"] { width: clamp(90px, 14vw, 170px); accent-color: #d50032; }
+    .depot-history-controls output { min-width: 98px; color: var(--navy); font-size: 10px; font-weight: 700; text-align: right; }
+    .summary-card.warning { border-color: #efc96b; background: #fff9e8; }
+    .summary-card.critical { border-color: #d50032; background: #fff; box-shadow: 0 0 0 1px #d5003214; }
+    .report-table-wrap { overflow: auto; max-width: 100%; max-height: 62vh; margin-top: 12px; border: 1px solid var(--line); border-radius: 8px; }
+    .report-table { width: 100%; min-width: 1120px; border-collapse: collapse; background: #fff; font-size: 11px; }
+    .report-table th,.report-table td { padding: 8px 9px; border-bottom: 1px solid #e7ecef; text-align: right; white-space: nowrap; }
+    .report-table th:first-child,.report-table td:first-child { text-align: left; }
+    .report-table th { position: sticky; top: 0; z-index: 1; color: #fff; background: #315b7b; font-size: 10px; }
+    .report-table.grouped thead tr:first-child th { top: 0; z-index: 2; height: 32px; background: #1d4054; text-align: center; }
+    .report-table.grouped thead tr:nth-child(2) th { top: 32px; z-index: 1; text-align: center; }
+    .report-table.grouped thead tr:first-child th[rowspan="2"] { vertical-align: middle; }
+    .report-table.grouped .group-heading { border-right: 1px solid #ffffff55; color: #fff; font-weight: 800; }
+    .report-table.grouped thead tr:nth-child(2) th.group-cash { color: #315b7b; background: #eaf1f6; }
+    .report-table.grouped thead tr:nth-child(2) th.group-movement { color: #176b7e; background: #eaf5f6; }
+    .report-table.grouped thead tr:nth-child(2) th.group-clean { color: #1d6e76; background: #e7f3f3; }
+    .report-table.grouped thead tr:nth-child(2) th.group-dirty { color: #506b80; background: #eff3f6; }
+    .report-table.grouped thead tr:nth-child(2) th.group-depot { color: #825c24; background: #fff2df; }
+    .report-table.grouped thead tr:nth-child(2) th.group-limit { color: #9b3047; background: #fae9ed; }
+    .report-table.grouped .group-cash.group-heading { background: #315b7b; }
+    .report-table.grouped .group-movement.group-heading { background: #176b7e; }
+    .report-table.grouped .group-clean.group-heading { background: #1d6e76; }
+    .report-table.grouped .group-dirty.group-heading { background: #506b80; }
+    .report-table.grouped .group-depot.group-heading { background: #825c24; }
+    .report-table.grouped .group-limit.group-heading { background: #9b3047; }
+    .report-table.grouped tbody td.group-date { background: #f7f9fa; }
+    .report-table.grouped tbody td.group-cash { background: #f6f9fb; }
+    .report-table.grouped tbody td.group-movement { background: #f1f7f8; }
+    .report-table.grouped tbody td.group-clean { background: #edf6f5; }
+    .report-table.grouped tbody td.group-dirty { background: #f4f6f8; }
+    .report-table.grouped tbody td.group-depot { background: #fff7eb; }
+    .report-table.grouped tbody td.group-limit { background: #fcf1f3; }
+    .report-table.grouped .group-start { border-left: 2px solid #cbd9df; }
+    .report-table.grouped thead .group-start { border-left-color: #ffffff70; }
+    .report-table.grouped tbody tr.selected-date td { background: #fff1dc; }
+    .report-table.grouped tbody tr:hover td { background: #e4edf2; }
+    .report-table tbody tr:nth-child(even) { background: #f7fafb; }
+    .report-table tbody tr.selected-date { background: #fff4e1; font-weight: 700; }
+    .report-table tbody tr.selectable-date { cursor: pointer; }
+    .report-table tbody tr.selectable-date:hover { background: #eef4f7; }
+    .report-table tbody tr.selectable-date:focus-visible { outline: 2px solid var(--navy); outline-offset: -2px; }
+    .report-table .negative { color: #a13223; }
+    .report-table .positive { color: #16794d; }
+    .summary-selection-clear { margin-left: 6px; padding: 2px 6px; border: 1px solid #b8c6ce; border-radius: 4px; color: var(--navy); background: #fff; cursor: pointer; font: inherit; font-weight: 700; }
+    .report-empty { display: grid; min-height: 110px; place-items: center; margin-top: 12px; padding: 18px; border: 1px dashed #cbd6dc; border-radius: 8px; color: var(--muted); background: #fbfcfd; text-align: center; font-size: 12px; }
+    @media (max-width: 600px) {
+      main { padding: 8px; }
+      .workspace-heading { min-height: 72px; padding: 12px 14px; }
+      .workspace-content { padding: 8px; }
+      .date-picker { width: 100%; }
+      .date-trigger-field,.date-trigger { width: calc((100vw - 56px) / 2); max-width: 175px; }
+      .depot-picker { width: 100%; margin-left: 0; }
+      .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .summary-period-card { grid-column: span 1; }
+      .group-summary-pair { grid-template-columns: 1fr; }
+      .group-summary-card { grid-template-areas: "main average" "stats stats"; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 8px; padding: 12px 10px; }
+      .group-summary-outbound { grid-template-areas: "average main" "stats stats"; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); }
+      .group-summary-main strong { font-size: 14.5px; }
+      .group-summary-metric strong { font-size: 11.5px; }
+      .group-summary-metric span { font-size: 9px; }
+      .group-summary-stats { grid-template-areas: "count interval"; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px 0 0; border-top: 1px solid #d5e3e7; border-left: 0; }
+      .group-summary-outbound .group-summary-stats { grid-template-areas: "interval count"; padding-right: 0; border-right: 0; text-align: right; }
+      .group-summary-stat span { font-size: 9px; }
+      .group-summary-stat strong { font-size: 12px; }
+      .depot-balance-card { grid-template-areas: "total total" "clean dirty" "composition composition" "limit limit" "reconciliation reconciliation"; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 12px 10px; }
+      .depot-balance-total strong { font-size: 18px; }
+      .depot-balance-component { padding: 6px 8px; }
+      .depot-balance-clean { padding-right: 8px; }
+      .depot-balance-dirty { padding-left: 12px; }
+      .depot-balance-component strong { font-size: 13px; }
+      .depot-balance-reconciliation { font-size: 10px; }
+      .depot-limit-header { align-items: flex-start; flex-wrap: wrap; }
+      .depot-limit-status { margin-left: auto; text-align: right; }
+      .depot-limit-scale { font-size: 8px; }
+      .depot-history-playback { grid-template-columns: 1fr; gap: 6px; padding: 9px; }
+      .depot-history-controls { justify-content: flex-start; }
+      .depot-history-controls input[type="range"] { flex: 1 1 90px; }
+      .depot-history-controls output { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="workspace" aria-label="Çorum Banknot Deposu Günlük Durum">
+      <header class="workspace-heading">
+        <div class="workspace-heading-copy">
+          <h1>Çorum Banknot Deposu Günlük Durum</h1>
+          <p>Tahsil tediye ve grup hareketleri ile Günsonu kasası</p>
+        </div>
+      </header>
+      <div class="workspace-content">
+        <div class="toolbar">
+          <div class="date-picker" data-date-picker aria-label="Rapor tarih aralığı seçimi">
+            <span class="date-picker-label">Rapor tarih aralığı</span>
+            <div class="date-range-fields">
+              <label class="date-trigger-field">
+                <button id="report-date-start" class="date-trigger" data-date-start type="button" aria-label="Başlangıç tarihini seç"></button>
+              </label>
+              <label class="date-trigger-field">
+                <button id="report-date-end" class="date-trigger" data-date-end type="button" aria-label="Bitiş tarihini seç"></button>
+              </label>
+            </div>
+            <div class="date-slicers" data-date-slicers>
+              <div class="slicer-group date-year-range">
+                <span class="slicer-label">Yıl</span>
+                <div class="slicer-row" id="date-year-slicer"></div>
+              </div>
+              <div class="slicer-group">
+                <span class="slicer-label">Ay</span>
+                <div class="slicer-row" id="date-month-slicer"></div>
+              </div>
+              <div class="slicer-group">
+                <span class="slicer-label">Gün</span>
+                <div class="slicer-row calendar-days" id="date-day-slicer"></div>
+              </div>
+            </div>
+          </div>
+          <label class="depot-picker">Depo
+            <select id="depot-select" aria-label="Depo seçin"><option value="">Depolar yükleniyor…</option></select>
+          </label>
+        </div>
+        <aside id="report-info" class="info-bar" role="status" aria-live="polite">
+          <i class="bi bi-info-circle" aria-hidden="true"></i>
+          <p>Tediye depodan çıkan tutar olarak eksi, tahsilat içeri alınan tutar olarak artı gösterilir. Tedavüle etki işaretleri tersidir; limitin aşılması istenmeyen durumdur ve en fazla %25 aşım sınırı uygulanır.</p>
+        </aside>
+        <div id="report-message" class="report-message" role="status" aria-live="polite">Rapor verileri yükleniyor…</div>
+        <nav class="report-tabs" role="tablist" aria-label="Rapor görünümleri">
+          <button type="button" class="selected" data-report-view="daily" role="tab" aria-selected="true">Günlük Durum</button>
+          <button type="button" data-report-view="tediye" role="tab" aria-selected="false">Tediye</button>
+          <button type="button" data-report-view="tahsilat" role="tab" aria-selected="false">Tahsilat</button>
+          <button type="button" data-report-view="circulation" role="tab" aria-selected="false">Tedavüle Etki</button>
+        </nav>
+        <section id="report-content" aria-live="polite"></section>
+      </div>
+    </section>
+  </main>
+  <script src="./shared-date-picker.js"></script>
+  <script>
+    (() => {
+      const datePicker = document.querySelector('[data-date-picker]');
+      const startDateButton = document.getElementById('report-date-start');
+      const endDateButton = document.getElementById('report-date-end');
+      const yearSlicer = document.getElementById('date-year-slicer');
+      const monthSlicer = document.getElementById('date-month-slicer');
+      const daySlicer = document.getElementById('date-day-slicer');
+      const depotSelect = document.getElementById('depot-select');
+      const reportMessage = document.getElementById('report-message');
+      const reportContent = document.getElementById('report-content');
+      const reportTabs = document.querySelector('.report-tabs');
+      const monthNames = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+      const weekdays = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+      const today = new Date();
+      let selectedStartDate = new Date(today.getFullYear(), 0, 1);
+      let selectedEndDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      let selectedDate = selectedEndDate;
+      let selectedView = 'daily';
+      let selectedSummaryDate = null;
+      let historyPlaybackRange = 30;
+      let historyPlaybackSpeed = 'normal';
+      let historyPlaybackAnchor = '';
+      let historyPlaybackFrame = 0;
+      let historyPlaybackTimer = 0;
+      let historyPlaybackRunning = false;
+      let reportData = null;
+      let reportRequestVersion = 0;
+      const currency = new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY', maximumFractionDigits: 2 });
+      const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+
+      function toIso(date) {
+        return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+      }
+
+      function displayDate(isoDate) {
+        const [year, month, day] = isoDate.split('-').map(Number);
+        return new Intl.DateTimeFormat('tr-TR', { day: '2-digit', month: 'long', year: 'numeric' })
+          .format(new Date(year, month - 1, day));
+      }
+
+      function setDateButton(button, isoDate) {
+        button.dataset.iso = isoDate;
+        const value = document.createElement('span');
+        value.textContent = displayDate(isoDate);
+        const icon = document.createElement('i');
+        icon.className = 'bi bi-calendar3 date-trigger-icon';
+        icon.setAttribute('aria-hidden', 'true');
+        button.replaceChildren(value, icon);
+        const label = button === startDateButton ? 'Başlangıç tarihi' : 'Bitiş tarihi';
+        button.setAttribute('aria-label', `${label} ${displayDate(isoDate)}`);
+      }
+
+      function money(value) {
+        return value === null || value === undefined || value === '' ? '—' : currency.format(Number(value));
+      }
+
+      function groupAmount(value) {
+        return value === null || value === undefined || value === '' ? '—' : `${new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 0 }).format(Number(value))} TL`;
+      }
+
+      function averageGroupIntervalDays(groupRecords) {
+        const dates = [...new Set(groupRecords.map((item) => item.reportDate))].sort();
+        if (dates.length < 2) return null;
+        const dayNumbers = dates.map((date) => Date.parse(`${date}T00:00:00Z`) / 86400000);
+        const intervalTotal = dayNumbers.slice(1).reduce((total, day, index) => total + day - dayNumbers[index], 0);
+        return intervalTotal / (dayNumbers.length - 1);
+      }
+
+      function groupIntervalLabel(value) {
+        return value === null ? '—' : `${new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 1 }).format(value)} gün`;
+      }
+
+      function percentageOf(numerator, denominator) {
+        if (numerator === null || numerator === undefined || numerator === ''
+          || denominator === null || denominator === undefined || denominator === '') return '—';
+        const value = Number(numerator);
+        const base = Number(denominator);
+        if (!Number.isFinite(value) || !Number.isFinite(base) || base <= 0) return '—';
+        return `${new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 1 }).format(value / base * 100)}%`;
+      }
+
+      function dateLabel(isoDate) {
+        const [year, month, day] = isoDate.split('-').map(Number);
+        return new Intl.DateTimeFormat('tr-TR', { day: '2-digit', month: 'long', year: 'numeric' })
+          .format(new Date(year, month - 1, day));
+      }
+
+      function shiftIsoDate(isoDate, offsetDays) {
+        const [year, month, day] = isoDate.split('-').map(Number);
+        const date = new Date(year, month - 1, day + offsetDays);
+        return toIso(date);
+      }
+
+      function getHistoryPlaybackDates(data, anchorDate, rangeDays) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(anchorDate || '')) return [];
+        const firstDate = shiftIsoDate(anchorDate, 1 - rangeDays);
+        const sourceRecords = data.historyRecords || data.records || [];
+        return [...new Set(sourceRecords
+          .filter((record) => record.reportDate >= firstDate && record.reportDate <= anchorDate)
+          .map((record) => record.reportDate))]
+          .sort();
+      }
+
+      function stopHistoryPlayback() {
+        historyPlaybackRunning = false;
+        window.clearTimeout(historyPlaybackTimer);
+        historyPlaybackTimer = 0;
+      }
+
+      function refreshDailySummary() {
+        if (!reportData || selectedView !== 'daily') return;
+        const table = reportContent.querySelector('.report-table-wrap');
+        renderSummary(reportData);
+        if (table) reportContent.append(table);
+        const selectedDate = selectedSummaryDate || reportData.selectedDate;
+        reportContent.querySelectorAll('tr[data-report-date]').forEach((row) => {
+          row.classList.toggle('selected-date', row.dataset.reportDate === selectedDate);
+        });
+      }
+
+      function setHistoryPlayback(playing) {
+        stopHistoryPlayback();
+        if (!playing || !reportData || selectedView !== 'daily') {
+          refreshDailySummary();
+          return;
+        }
+
+        historyPlaybackAnchor = selectedSummaryDate || reportData.endDate;
+        const dates = getHistoryPlaybackDates(reportData, historyPlaybackAnchor, historyPlaybackRange);
+        if (dates.length < 2) {
+          refreshDailySummary();
+          return;
+        }
+        const selectedIndex = dates.indexOf(selectedSummaryDate);
+        historyPlaybackFrame = selectedIndex >= 0 && selectedIndex < dates.length - 1 ? selectedIndex : 0;
+        historyPlaybackRunning = true;
+        selectedSummaryDate = dates[historyPlaybackFrame];
+        refreshDailySummary();
+
+        const advance = () => {
+          if (!historyPlaybackRunning) return;
+          if (historyPlaybackFrame >= dates.length - 1) {
+            stopHistoryPlayback();
+            refreshDailySummary();
+            return;
+          }
+          historyPlaybackFrame += 1;
+          selectedSummaryDate = dates[historyPlaybackFrame];
+          if (historyPlaybackFrame >= dates.length - 1) stopHistoryPlayback();
+          refreshDailySummary();
+          if (!historyPlaybackRunning) return;
+          const intervals = { slow: 2600, normal: 1700, fast: 1000 };
+          historyPlaybackTimer = window.setTimeout(advance, intervals[historyPlaybackSpeed]);
+        };
+        const intervals = { slow: 2600, normal: 1700, fast: 1000 };
+        historyPlaybackTimer = window.setTimeout(advance, intervals[historyPlaybackSpeed]);
+      }
+
+      async function api(url) {
+        const response = await fetch(url);
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || 'Rapor verisi alınamadı.');
+        return data;
+      }
+
+      function renderSummary(data) {
+        const periodRecords = data.records || [];
+        const sourceRecords = selectedSummaryDate ? (data.historyRecords || periodRecords) : periodRecords;
+        const records = selectedSummaryDate
+          ? sourceRecords.filter((item) => item.reportDate === selectedSummaryDate)
+          : periodRecords;
+        const record = records[records.length - 1];
+        if (!record) {
+          reportContent.innerHTML = '<div class="report-empty">Seçilen tarih aralığında rapor satırı yok.</div>';
+          return;
+        }
+        const limitAmount = record.depotLimitAmount ?? data.limit?.limitAmount;
+        const cleanClosing = Number(record.cleanClosing ?? 0);
+        const dirtyClosing = Number(record.dirtyClosing ?? 0);
+        const total = cleanClosing + dirtyClosing;
+        const recordedTotal = Number(record.totalStock ?? 0);
+        const reconciliationDifference = recordedTotal - total;
+        const hasReconciliationMismatch = Math.abs(reconciliationDifference) > 0.01;
+        const hasValidComposition = cleanClosing >= 0 && dirtyClosing >= 0 && total > 0;
+        const cleanShare = hasValidComposition ? cleanClosing / total * 100 : null;
+        const dirtyShare = hasValidComposition ? dirtyClosing / total * 100 : null;
+        const numericLimit = Number(limitAmount);
+        const hasLimit = Number.isFinite(numericLimit) && numericLimit > 0;
+        const percent = hasLimit ? total / numericLimit * 100 : 0;
+        const baseUsage = Math.min(Math.max(percent, 0), 100);
+        const extraUsage = Math.min(Math.max(percent - 100, 0), 25);
+        const beyondAllowed = Math.max(percent - 125, 0);
+        const formatPercent = (value) => Number(value).toLocaleString('tr-TR', { maximumFractionDigits: 1 });
+        const limitStatusClass = percent > 125 ? 'exceeded' : percent > 100 ? 'extra' : '';
+        const limitStatusText = percent > 125
+          ? `%125 üst sınırı ${formatPercent(beyondAllowed)} puan aşıldı`
+          : percent > 100
+            ? `Ek kullanım +${formatPercent(extraUsage)} puan · %25 bandında`
+            : 'Temel limit içinde · Ek kullanım yok';
+        const stockState = percent > 125 ? 'critical' : percent > 100 ? 'warning' : '';
+        const card = (label, value, className = '') => `<article class="summary-card ${className}"><span>${label}</span><strong>${value}</strong></article>`;
+        const sum = (key) => records.reduce((value, item) => value + Number(item[key] || 0), 0);
+        const inboundGroups = records.filter((item) => Number(item.inboundGroup) > 0);
+        const outboundGroups = records.filter((item) => Number(item.outboundGroup) > 0);
+        const inboundGroupTotal = sum('inboundGroup');
+        const outboundGroupTotal = sum('outboundGroup');
+        const inboundAverageInterval = averageGroupIntervalDays(inboundGroups);
+        const outboundAverageInterval = averageGroupIntervalDays(outboundGroups);
+        const compositionMarkup = hasValidComposition
+          ? `<div class="depot-balance-bar" role="img" aria-label="Temiz ${cleanShare.toLocaleString('tr-TR', { maximumFractionDigits: 1 })}%, kirli ${dirtyShare.toLocaleString('tr-TR', { maximumFractionDigits: 1 })}%">
+              <span class="depot-balance-bar-clean" style="width:${cleanShare}%"></span><span class="depot-balance-bar-dirty" style="width:${dirtyShare}%"></span>
+            </div><div class="depot-balance-legend"><span>Temiz ${cleanShare.toLocaleString('tr-TR', { maximumFractionDigits: 1 })}%</span><span>Kirli ${dirtyShare.toLocaleString('tr-TR', { maximumFractionDigits: 1 })}%</span></div>`
+          : '<div class="depot-balance-unavailable">Bakiye bileşenlerinden biri negatif veya toplam sıfır olduğu için oran gösterilemiyor.</div>';
+        const limitAlertMarkup = percent > 125
+          ? `<div class="depot-limit-alert"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i><span>LİMİT AŞIMI</span><strong>${groupAmount(total - numericLimit * 1.25)}</strong></div>`
+          : '';
+        const limitUsageMarkup = hasLimit
+          ? `${limitAlertMarkup}<div class="depot-limit-header">
+              <span class="depot-limit-title">Depo limit kullanımı</span>
+              <strong class="depot-limit-percent">%${formatPercent(percent)}</strong>
+              <span class="depot-limit-status ${limitStatusClass}">${limitStatusText}</span>
+            </div>
+            <div class="depot-limit-meter" role="img" aria-label="Limit kullanımı yüzde ${formatPercent(percent)}. İzin verilen ek kullanım bandı yüzde 100 ile 125 arasındadır.">
+              <div class="depot-limit-base-zone"><span class="depot-limit-base-fill" style="display:block;width:${baseUsage}%"></span></div>
+              <div class="depot-limit-extra-zone"><span class="depot-limit-extra-fill" style="display:block;width:${extraUsage / 25 * 100}%"></span></div>
+              <span class="depot-limit-marker" aria-hidden="true"></span>
+            </div>
+            <div class="depot-limit-scale"><div class="depot-limit-scale-base"><span>0%</span><span>Limit · %100</span></div><span class="depot-limit-scale-extra">Ek kullanım · %125</span></div>`
+          : '<div class="depot-limit-unset">Depo limiti tanımlı değil; limit kullanımı grafiği gösterilemiyor.</div>';
+        const reconciliationMarkup = hasReconciliationMismatch
+          ? `<i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i><span>Mutabakat farkı:</span><strong>${groupAmount(reconciliationDifference)}</strong>`
+          : '<i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Temiz + kirli = depo toplamı · Mutabakat sağlandı</span>';
+        const dateCounts = new Map();
+        records.forEach((item) => dateCounts.set(item.reportDate, (dateCounts.get(item.reportDate) || 0) + 1));
+        const repeatedRows = [...dateCounts.values()].reduce((count, rowCount) => count + (rowCount > 1 ? rowCount : 0), 0);
+        const playbackAnchor = historyPlaybackAnchor || selectedSummaryDate || data.endDate || record.reportDate;
+        const playbackDates = getHistoryPlaybackDates(data, playbackAnchor, historyPlaybackRange);
+        const selectedPlaybackFrame = selectedSummaryDate
+          ? playbackDates.indexOf(selectedSummaryDate)
+          : -1;
+        const playbackFrame = historyPlaybackRunning ? historyPlaybackFrame
+          : selectedPlaybackFrame >= 0 ? selectedPlaybackFrame : Math.max(0, playbackDates.length - 1);
+        const playbackDate = playbackDates[playbackFrame] || selectedSummaryDate || playbackAnchor;
+        reportContent.innerHTML = `<div class="summary-grid">
+          ${card(selectedSummaryDate ? 'Günlük tediye' : 'Dönem tediye toplamı', `<span class="negative">${money(sum('dailyTediye'))}</span>`, 'summary-period-card')}
+          ${card(selectedSummaryDate ? 'Günlük tahsilat' : 'Dönem tahsilat toplamı', `<span class="positive">${money(sum('dailyTahsilat'))}</span>`, 'summary-period-card')}
+          <div class="group-summary-pair">
+            <article class="summary-card group-summary-card group-summary-inbound">
+              <div class="group-summary-main"><span>Depoya alınan grup toplamı</span><strong>${groupAmount(inboundGroupTotal)}</strong></div>
+              <div class="group-summary-metric group-summary-average"><span>Ortalama grup tutarı</span><strong>${groupAmount(inboundGroups.length ? inboundGroupTotal / inboundGroups.length : null)}</strong></div>
+              <div class="group-summary-stats">
+                <div class="group-summary-stat group-summary-stat-count"><span>Grup adedi</span><strong>${inboundGroups.length.toLocaleString('tr-TR')}</strong></div>
+                <div class="group-summary-stat group-summary-stat-interval"><span>Ortalama grup aralığı</span><strong>${groupIntervalLabel(inboundAverageInterval)}</strong></div>
+              </div>
+            </article>
+            <article class="summary-card group-summary-card group-summary-outbound">
+              <div class="group-summary-main"><span>Depodan gönderilen grup toplamı</span><strong>${groupAmount(outboundGroupTotal)}</strong></div>
+              <div class="group-summary-metric group-summary-average"><span>Ortalama grup tutarı</span><strong>${groupAmount(outboundGroups.length ? outboundGroupTotal / outboundGroups.length : null)}</strong></div>
+              <div class="group-summary-stats">
+                <div class="group-summary-stat group-summary-stat-count"><span>Grup adedi</span><strong>${outboundGroups.length.toLocaleString('tr-TR')}</strong></div>
+                <div class="group-summary-stat group-summary-stat-interval"><span>Ortalama grup aralığı</span><strong>${groupIntervalLabel(outboundAverageInterval)}</strong></div>
+              </div>
+            </article>
+          </div>
+          <article class="summary-card depot-balance-card ${stockState}">
+            <div class="depot-balance-total"><span>Depo toplamı · Gün sonu</span><strong>${groupAmount(total)}</strong></div>
+            <div class="depot-balance-component depot-balance-clean"><span>Temiz kalan</span><strong>${groupAmount(cleanClosing)}</strong><small>${hasValidComposition ? `${cleanShare.toLocaleString('tr-TR', { maximumFractionDigits: 1 })}% toplam içindeki pay` : 'Oran —'}</small></div>
+            <div class="depot-balance-component depot-balance-dirty"><span>Kirli kalan</span><strong>${groupAmount(dirtyClosing)}</strong><small>${hasValidComposition ? `${dirtyShare.toLocaleString('tr-TR', { maximumFractionDigits: 1 })}% toplam içindeki pay` : 'Oran —'}</small></div>
+            <div class="depot-balance-composition">${compositionMarkup}</div>
+            <div class="depot-limit-usage">${limitUsageMarkup}</div>
+            <div class="depot-balance-reconciliation ${hasReconciliationMismatch ? 'mismatch' : ''}" role="status">${reconciliationMarkup}</div>
+          </article>
+          <section class="depot-history-playback" aria-label="Depo bakiyesi geçmiş oynatımı">
+            <div class="depot-history-copy">
+              <strong>Depo bakiyesi geçmişi</strong>
+              <span>Son ${historyPlaybackRange} gün · ${dateLabel(playbackAnchor)} tarihine kadar</span>
+            </div>
+            <div class="depot-history-controls">
+              <button type="button" data-history-play aria-pressed="${historyPlaybackRunning}" ${playbackDates.length < 2 ? 'disabled' : ''}>${historyPlaybackRunning ? '❚❚ Duraklat' : '▶ Oynat'}</button>
+              <label>Aralık
+                <select data-history-range aria-label="Geçmiş oynatım aralığı">
+                  <option value="30" ${historyPlaybackRange === 30 ? 'selected' : ''}>30 gün</option>
+                  <option value="60" ${historyPlaybackRange === 60 ? 'selected' : ''}>60 gün</option>
+                  <option value="90" ${historyPlaybackRange === 90 ? 'selected' : ''}>90 gün</option>
+                </select>
+              </label>
+              <label>Hız
+                <select data-history-speed aria-label="Geçmiş oynatım hızı">
+                  <option value="slow" ${historyPlaybackSpeed === 'slow' ? 'selected' : ''}>Yavaş</option>
+                  <option value="normal" ${historyPlaybackSpeed === 'normal' ? 'selected' : ''}>Normal</option>
+                  <option value="fast" ${historyPlaybackSpeed === 'fast' ? 'selected' : ''}>Hızlı</option>
+                </select>
+              </label>
+              <input type="range" data-history-frame min="0" max="${Math.max(0, playbackDates.length - 1)}" value="${playbackFrame}" aria-label="Geçmiş günü seç" ${playbackDates.length < 2 ? 'disabled' : ''}>
+              <output data-history-date>${dateLabel(playbackDate)}</output>
+            </div>
+          </section>
+          ${card('Depo limiti', money(limitAmount))}
+          ${card('Kalan limit', money(record.remainingLimit), Number(record.remainingLimit) < 0 ? 'critical' : '')}
+          ${repeatedRows ? card('Tekrarlanan günlerdeki satır', repeatedRows) : ''}
+        </div><p class="report-message">${selectedSummaryDate
+          ? `${dateLabel(selectedSummaryDate)} tarihli günlük veriler gösteriliyor. <button type="button" class="summary-selection-clear">Dönem özetine dön</button>`
+          : 'Grup adedi, tutarı bulunan her grup hareketini bir grup sayar. Ortalama grup aralığı, seçili dönemdeki farklı grup hareketi tarihleri arasındaki günlerin ortalamasıdır. Depo stoku ve kalan limit aralıktaki son kaynak satırından gösterilir. Aynı günlü satırlar tabloda ayrı korunur. Günlük kartı tek güne göre görmek için tablodaki satıra tıklayın.'}</p>`;
+      }
+
+      function renderTable(headers, rows, selectedDate, rowClass = () => '', selectableDates = false, headerGroups = null) {
+        if (!rows.length) return '<div class="report-empty">Seçilen tarih aralığında rapor satırı yok.</div>';
+        const groupByKey = new Map();
+        headerGroups?.forEach((group) => group.keys?.forEach((key, index) => {
+          groupByKey.set(key, { tone: group.tone, start: index === 0 && !group.rowSpan });
+        }));
+        const headerMarkup = headerGroups
+          ? `<tr>${headerGroups.map((group) => group.rowSpan
+            ? `<th class="group-heading ${escapeHtml(group.tone || '')}" rowspan="${group.rowSpan}" scope="col">${escapeHtml(group.label)}</th>`
+            : `<th class="group-heading ${escapeHtml(group.tone || '')}" colspan="${group.keys.length}" scope="colgroup">${escapeHtml(group.label)}</th>`).join('')}</tr><tr>${headerGroups.filter((group) => !group.rowSpan)
+            .flatMap((group) => group.keys.map((key, index) => {
+              const header = headers.find((item) => item.key === key);
+              return `<th class="${escapeHtml(`${group.tone || ''}${index === 0 ? ' group-start' : ''}`.trim())}" scope="col">${escapeHtml(header.label)}</th>`;
+            })).join('')}</tr>`
+          : `<tr>${headers.map((header) => `<th>${escapeHtml(header.label)}</th>`).join('')}</tr>`;
+        return `<div class="report-table-wrap"><table class="report-table${headerGroups ? ' grouped' : ''}"><thead>${headerMarkup}</thead><tbody>${rows.map((record) => `<tr class="${[record.reportDate === selectedDate ? 'selected-date' : '', selectableDates ? 'selectable-date' : ''].filter(Boolean).join(' ')}"${selectableDates ? ` data-report-date="${escapeHtml(record.reportDate)}" tabindex="0" aria-label="${escapeHtml(`${dateLabel(record.reportDate)} tarihli veriyi günlük kartta göster`)}"` : ''}>${headers.map((header) => {
+          const group = groupByKey.get(header.key);
+          const classes = [rowClass(record, header.key), group?.tone, group?.start ? 'group-start' : ''].filter(Boolean).join(' ');
+          return `<td class="${escapeHtml(classes)}">${escapeHtml(header.render ? header.render(record) : record[header.key])}</td>`;
+        }).join('')}</tr>`).join('')}</tbody></table></div>`;
+      }
+
+      function renderView() {
+        if (!reportData) return;
+        const records = [...(reportData.records || [])].sort((first, second) =>
+          second.reportDate.localeCompare(first.reportDate)
+          || Number(first.sourceRow || 0) - Number(second.sourceRow || 0));
+        const dateCounts = new Map();
+        records.forEach((record) => dateCounts.set(record.reportDate, (dateCounts.get(record.reportDate) || 0) + 1));
+        const dateText = (record) => `${dateLabel(record.reportDate)}${dateCounts.get(record.reportDate) > 1 ? ` · Kaynak satır ${record.sourceRow}` : ''}`;
+        if (selectedView === 'daily') {
+          renderSummary(reportData);
+          const columns = [
+            ['reportDate', 'Tarih', (record) => dateText(record)],
+            ['dailyTahsilat', 'Tahsilat', (record) => money(record.dailyTahsilat)],
+            ['dailyTediye', 'Tediye', (record) => money(record.dailyTediye)],
+            ['inboundGroup', 'Gelen grup', (record) => money(record.inboundGroup)],
+            ['outboundGroup', 'Giden grup', (record) => money(record.outboundGroup)],
+            ['cleanOpening', 'Bulunan', (record) => money(record.cleanOpening)],
+            ['cleanPaid', 'Ödenen', (record) => money(record.cleanPaid)],
+            ['cleanClosing', 'Kalan', (record) => money(record.cleanClosing)],
+            ['cleanShare', 'Kalan temiz / depo toplamı', (record) => percentageOf(record.cleanClosing, record.totalStock)],
+            ['dirtyReceived', 'Bulunan', (record) => money(record.dirtyReceived)],
+            ['dirtyPaid', 'Ödenen', (record) => money(record.dirtyPaid)],
+            ['dirtyClosing', 'Kalan', (record) => money(record.dirtyClosing)],
+            ['dirtyShare', 'Kalan kirli / depo toplamı', (record) => percentageOf(record.dirtyClosing, record.totalStock)],
+            ['totalStock', 'Depo toplamı', (record) => money(record.totalStock)],
+            ['remainingLimit', 'Kalan limit', (record) => money(record.remainingLimit)],
+            ['remainingLimitShare', 'Kalan limit / depo limiti', (record) => percentageOf(record.remainingLimit, record.depotLimitAmount ?? reportData.limit?.limitAmount)],
+          ].map(([key, label, render]) => ({ key, label, render }));
+          const headerGroups = [
+            { label: 'Tarih', rowSpan: 2, tone: 'group-date', keys: ['reportDate'] },
+            { label: 'Tahsilat / Tediye', tone: 'group-cash', keys: ['dailyTahsilat', 'dailyTediye'] },
+            { label: 'Gelen / Giden Grup', tone: 'group-movement', keys: ['inboundGroup', 'outboundGroup'] },
+            { label: 'Temiz', tone: 'group-clean', keys: ['cleanOpening', 'cleanPaid', 'cleanClosing', 'cleanShare'] },
+            { label: 'Kirli', tone: 'group-dirty', keys: ['dirtyReceived', 'dirtyPaid', 'dirtyClosing', 'dirtyShare'] },
+            { label: 'Depo', tone: 'group-depot', keys: ['totalStock', 'remainingLimit'] },
+            { label: 'Limit', tone: 'group-limit', keys: ['remainingLimitShare'] },
+          ];
+          reportContent.insertAdjacentHTML('beforeend', renderTable(columns, records,
+            selectedSummaryDate || reportData.selectedDate,
+            (record, key) => key === 'dailyTediye' ? 'negative' : key === 'dailyTahsilat' ? 'positive' : '',
+            true,
+            headerGroups));
+          return;
+        }
+        if (selectedView === 'tediye') {
+          const total = records.reduce((sum, record) => sum + Number(record.dailyTediye || 0), 0);
+          reportContent.innerHTML = `<div class="summary-grid">${`<article class="summary-card"><span>Seçilen dönemde toplam tediye</span><strong class="negative">${money(total)}</strong></article>`}</div>`;
+          reportContent.insertAdjacentHTML('beforeend', renderTable([
+            { key: 'reportDate', label: 'Tarih', render: (record) => dateText(record) },
+            { key: 'dailyTediye', label: 'Günlük tediye', render: (record) => money(record.dailyTediye) },
+            { key: 'outboundGroup', label: 'Depodan gönderilen grup', render: (record) => money(record.outboundGroup) },
+          ], records, reportData.selectedDate, (_record, key) => key === 'dailyTediye' ? 'negative' : ''));
+          return;
+        }
+        if (selectedView === 'tahsilat') {
+          const total = records.reduce((sum, record) => sum + Number(record.dailyTahsilat || 0), 0);
+          reportContent.innerHTML = `<div class="summary-grid">${`<article class="summary-card"><span>Seçilen dönemde toplam tahsilat</span><strong class="positive">${money(total)}</strong></article>`}</div>`;
+          reportContent.insertAdjacentHTML('beforeend', renderTable([
+            { key: 'reportDate', label: 'Tarih', render: (record) => dateText(record) },
+            { key: 'dailyTahsilat', label: 'Günlük tahsilat', render: (record) => money(record.dailyTahsilat) },
+            { key: 'inboundGroup', label: 'Depoya alınan grup', render: (record) => money(record.inboundGroup) },
+          ], records, reportData.selectedDate, (_record, key) => key === 'dailyTahsilat' ? 'positive' : ''));
+          return;
+        }
+        const effectRecords = records.map((record) => ({
+          ...record,
+          tediyeEffect: -Number(record.dailyTediye || 0),
+          tahsilatEffect: -Number(record.dailyTahsilat || 0),
+          circulationEffect: -Number(record.dailyTediye || 0) - Number(record.dailyTahsilat || 0),
+        }));
+        const totalEffect = effectRecords.reduce((sum, record) => sum + record.circulationEffect, 0);
+        reportContent.innerHTML = `<div class="summary-grid"><article class="summary-card"><span>Seçilen dönemde net tedavüle etki</span><strong class="${totalEffect < 0 ? 'negative' : 'positive'}">${money(totalEffect)}</strong></article></div>`;
+        reportContent.insertAdjacentHTML('beforeend', renderTable([
+          { key: 'reportDate', label: 'Tarih', render: (record) => dateText(record) },
+          { key: 'tediyeEffect', label: 'Tediye etkisi · piyasaya verilen', render: (record) => money(record.tediyeEffect) },
+          { key: 'tahsilatEffect', label: 'Tahsilat etkisi · piyasadan çekilen', render: (record) => money(record.tahsilatEffect) },
+          { key: 'circulationEffect', label: 'Net tedavüle etki', render: (record) => money(record.circulationEffect) },
+        ], effectRecords, reportData.selectedDate, (record, key) => {
+          const value = Number(record[key] || 0);
+          return value < 0 ? 'negative' : value > 0 ? 'positive' : '';
+        }));
+      }
+
+      async function loadReport() {
+        const requestVersion = ++reportRequestVersion;
+        stopHistoryPlayback();
+        selectedSummaryDate = null;
+        historyPlaybackAnchor = '';
+        historyPlaybackFrame = 0;
+        const depotId = Number(depotSelect.value);
+        if (!depotId) {
+          reportData = null;
+          reportMessage.textContent = 'Etkin depo bulunamadı. Yönetim panelinden depo kaydı oluşturun.';
+          reportContent.innerHTML = '';
+          return;
+        }
+        const startDate = startDateButton.dataset.iso;
+        const endDate = endDateButton.dataset.iso;
+        const historyStartDate = shiftIsoDate(startDate, -89);
+        reportMessage.className = 'report-message';
+        reportMessage.textContent = 'Rapor verileri yükleniyor…';
+        try {
+          const firstYear = Number(historyStartDate.slice(0, 4));
+          const lastYear = Number(endDate.slice(0, 4));
+          const yearlyReports = await Promise.all(
+            Array.from({ length: lastYear - firstYear + 1 }, (_, index) => {
+              const year = firstYear + index;
+              const date = year === lastYear ? endDate : `${year}-12-31`;
+              const params = new URLSearchParams({ depotId: String(depotId), date });
+              return api(`/api/corum-banknot/report?${params.toString()}`);
+            }),
+          );
+          if (requestVersion !== reportRequestVersion) return;
+          const endReport = yearlyReports[yearlyReports.length - 1];
+          const historyRecords = yearlyReports.flatMap((report) => report.records || [])
+            .filter((record) => record.reportDate >= historyStartDate && record.reportDate <= endDate);
+          const records = historyRecords
+            .filter((record) => record.reportDate >= startDate && record.reportDate <= endDate);
+          const selectedRecords = records.filter((record) => record.reportDate === endDate);
+          reportData = {
+            ...endReport,
+            startDate,
+            endDate,
+            selectedDate: endDate,
+            records,
+            historyRecords,
+            selectedRecords,
+            selectedRecord: selectedRecords[selectedRecords.length - 1] || null,
+          };
+          const selectedRange = startDate === endDate ? dateLabel(startDate) : `${dateLabel(startDate)} – ${dateLabel(endDate)}`;
+          reportMessage.textContent = `${reportData.depot.name} · ${selectedRange} · ${reportData.records.length} günlük satır`;
+          renderView();
+        } catch (error) {
+          if (requestVersion !== reportRequestVersion) return;
+          reportMessage.className = 'report-message error';
+          reportMessage.textContent = error.message;
+          reportContent.innerHTML = '';
+        }
+      }
+
+      async function loadDepots() {
+        try {
+          const result = await api('/api/corum-banknot/depots');
+          depotSelect.replaceChildren(new Option('Depo seçin', ''));
+          result.depots.forEach((depot) => depotSelect.add(new Option(depot.name, String(depot.id))));
+          const corum = result.depots.find((depot) => depot.code === 'corum');
+          if (corum) depotSelect.value = String(corum.id);
+          else if (result.depots.length) depotSelect.value = String(result.depots[0].id);
+          await loadReport();
+        } catch (error) {
+          reportMessage.className = 'report-message error';
+          reportMessage.textContent = error.message;
+        }
+      }
+
+      function addCalendarButton(container, label, selected, onSelect, ariaLabel = label) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = `slicer-button${selected ? ' selected' : ''}`;
+        button.textContent = label;
+        button.setAttribute('aria-label', ariaLabel);
+        button.setAttribute('aria-pressed', String(selected));
+        button.addEventListener('click', onSelect);
+        container.append(button);
+      }
+
+      function selectDate(year, month, day) {
+        const lastDay = new Date(year, month, 0).getDate();
+        selectedDate = new Date(year, month - 1, Math.min(day, lastDay));
+        const targetButton = datePicker.dataset.dateTarget === 'end' ? endDateButton : startDateButton;
+        setDateButton(targetButton, toIso(selectedDate));
+        renderCalendar();
+        datePicker.dispatchEvent(new CustomEvent('date-selection-change', { bubbles: true }));
+      }
+
+      function renderCalendar() {
+        const year = selectedDate.getFullYear();
+        const month = selectedDate.getMonth() + 1;
+        const day = selectedDate.getDate();
+        const currentYear = new Date().getFullYear();
+        yearSlicer.replaceChildren();
+        for (let yearValue = currentYear + 4; yearValue >= currentYear - 1; yearValue -= 1) {
+          addCalendarButton(yearSlicer, String(yearValue), yearValue === year,
+            () => selectDate(yearValue, month, day), String(yearValue));
+        }
+
+        monthSlicer.replaceChildren();
+        monthNames.forEach((name, index) => {
+          const monthValue = index + 1;
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = `slicer-button${monthValue === month ? ' selected' : ''}`;
+          button.setAttribute('aria-label', `${name} ${year}`);
+          button.setAttribute('aria-pressed', String(monthValue === month));
+          const number = document.createElement('span');
+          number.className = 'month-number';
+          number.textContent = String(monthValue).padStart(2, '0');
+          const monthLabel = document.createElement('span');
+          monthLabel.className = 'month-name';
+          monthLabel.textContent = name;
+          button.append(number, monthLabel);
+          button.addEventListener('click', () => selectDate(year, monthValue, day));
+          monthSlicer.append(button);
+        });
+
+        daySlicer.replaceChildren();
+        weekdays.forEach((weekday) => {
+          const label = document.createElement('span');
+          label.className = 'calendar-weekday';
+          label.textContent = weekday;
+          daySlicer.append(label);
+        });
+        const firstWeekday = (new Date(year, month - 1, 1).getDay() + 6) % 7;
+        const daysInMonth = new Date(year, month, 0).getDate();
+        for (let dayValue = 1; dayValue <= daysInMonth; dayValue += 1) {
+          const date = new Date(year, month - 1, dayValue);
+          const isSelected = dayValue === day;
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = `slicer-button${isSelected ? ' selected' : ''}${toIso(date) === toIso(new Date()) ? ' today' : ''}${[0, 6].includes(date.getDay()) ? ' weekend' : ''}`;
+          button.textContent = String(dayValue);
+          button.setAttribute('aria-label', `${dayValue} ${monthNames[month - 1]} ${year}`);
+          button.setAttribute('aria-pressed', String(isSelected));
+          const position = firstWeekday + dayValue - 1;
+          button.style.gridColumn = String(position % 7 + 1);
+          button.style.gridRow = String(Math.floor(position / 7) + 2);
+          button.addEventListener('click', () => selectDate(year, month, dayValue));
+          daySlicer.append(button);
+        }
+      }
+
+      datePicker.addEventListener('date-selection-mode-change', () => {
+        const targetButton = datePicker.dataset.dateTarget === 'end' ? endDateButton : startDateButton;
+        const [year, month, day] = (targetButton.dataset.iso || toIso(selectedDate)).split('-').map(Number);
+        selectedDate = new Date(year, month - 1, day);
+        renderCalendar();
+      });
+      datePicker.addEventListener('date-range-change', (event) => {
+        const startDate = event.detail?.startDate || startDateButton.dataset.iso;
+        const endDate = event.detail?.endDate || endDateButton.dataset.iso;
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(startDate || '')
+          || !/^\d{4}-\d{2}-\d{2}$/.test(endDate || '')
+          || startDate > endDate) {
+          reportMessage.className = 'report-message error';
+          reportMessage.textContent = 'Başlangıç ve bitiş tarihlerini geçerli bir sırayla seçin.';
+          return;
+        }
+        selectedStartDate = new Date(`${startDate}T00:00:00`);
+        selectedEndDate = new Date(`${endDate}T00:00:00`);
+        selectedDate = selectedEndDate;
+        loadReport();
+      });
+      depotSelect.addEventListener('change', loadReport);
+      reportTabs.addEventListener('click', (event) => {
+        const button = event.target.closest('[data-report-view]');
+        if (!button) return;
+        selectedView = button.dataset.reportView;
+        if (selectedView !== 'daily') stopHistoryPlayback();
+        reportTabs.querySelectorAll('[data-report-view]').forEach((tab) => {
+          const selected = tab === button;
+          tab.classList.toggle('selected', selected);
+          tab.setAttribute('aria-selected', String(selected));
+        });
+        renderView();
+      });
+      reportContent.addEventListener('click', (event) => {
+        if (!(event.target instanceof Element)) return;
+        if (event.target.closest('[data-history-play]')) {
+          setHistoryPlayback(!historyPlaybackRunning);
+          return;
+        }
+        if (event.target.closest('.summary-selection-clear')) {
+          stopHistoryPlayback();
+          selectedSummaryDate = null;
+          historyPlaybackAnchor = '';
+          renderView();
+          return;
+        }
+        const row = event.target.closest('tr[data-report-date]');
+        if (!row || selectedView !== 'daily') return;
+        stopHistoryPlayback();
+        selectedSummaryDate = row.dataset.reportDate;
+        historyPlaybackAnchor = selectedSummaryDate;
+        renderView();
+        reportContent.querySelector('tr[data-report-date].selected-date')?.focus();
+      });
+      reportContent.addEventListener('change', (event) => {
+        if (!(event.target instanceof HTMLSelectElement)) return;
+        if (event.target.matches('[data-history-range]')) {
+          stopHistoryPlayback();
+          historyPlaybackRange = Number(event.target.value);
+          historyPlaybackFrame = 0;
+          historyPlaybackAnchor = selectedSummaryDate || reportData?.endDate || '';
+          refreshDailySummary();
+        } else if (event.target.matches('[data-history-speed]')) {
+          historyPlaybackSpeed = event.target.value;
+        }
+      });
+      reportContent.addEventListener('input', (event) => {
+        if (!(event.target instanceof HTMLInputElement) || !event.target.matches('[data-history-frame]')) return;
+        stopHistoryPlayback();
+        const anchor = historyPlaybackAnchor || selectedSummaryDate || reportData?.endDate || '';
+        historyPlaybackAnchor = anchor;
+        const dates = getHistoryPlaybackDates(reportData, anchor, historyPlaybackRange);
+        historyPlaybackFrame = Number(event.target.value);
+        selectedSummaryDate = dates[historyPlaybackFrame] || selectedSummaryDate;
+        refreshDailySummary();
+      });
+      reportContent.addEventListener('keydown', (event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        if (!(event.target instanceof Element)) return;
+        if (!event.target.closest('tr[data-report-date]')) return;
+        event.preventDefault();
+        event.target.closest('tr[data-report-date]').click();
+      });
+
+      setDateButton(startDateButton, toIso(selectedStartDate));
+      setDateButton(endDateButton, toIso(selectedEndDate));
+      renderCalendar();
+      loadDepots();
+      const announceHeight = () => {
+        window.parent.postMessage({
+          type: 'corum-banknot-height',
+          height: Math.ceil(document.documentElement.scrollHeight),
+        }, location.origin);
+      };
+      new ResizeObserver(announceHeight).observe(document.documentElement);
+      window.addEventListener('load', announceHeight, { once: true });
+    })();
+  </script>
+</body>
+</html>
