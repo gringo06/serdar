@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <title>GET İsteği</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; font-family: "Open Sans", Arial, sans-serif !important; }
+    :root { color-scheme: light; font-family: "Open Sans", Arial, sans-serif; }
+    body { max-width: 1180px; margin: 0 auto; padding: 28px 24px 48px; background: #f2f5f7; color: #28343d; }
+    .page-header { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 22px 26px; border-radius: 12px; color: #fff; background: linear-gradient(120deg, #203849, #315b7b); box-shadow: 0 12px 30px #20384920; }
+    h1 { margin: 0; font-size: clamp(24px, 4vw, 34px); line-height: 1.15; }
+    .page-header p:last-child { max-width: 760px; margin: 8px 0 0; color: #e4eef4; font-size: 13px; }
+    .header-tag { padding: 8px 12px; border: 1px solid #ffffff50; border-radius: 20px; color: #fff; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .intro { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 18px 0; }
+    .intro-card { padding: 14px 16px; border: 1px solid #d6e0e5; border-top: 4px solid #d50032; border-radius: 8px; background: #fff; box-shadow: 0 7px 18px #20384910; }
+    .intro-card strong { display: block; margin-bottom: 4px; color: #203849; font-size: 13px; }
+    .intro-card span { color: #697780; font-size: 12px; line-height: 1.45; }
+    .panel { margin-top: 16px; padding: 20px; border: 1px solid #d6e0e5; border-radius: 10px; background: #fff; box-shadow: 0 8px 22px #2038490d; }
+    .panel-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .step-number { display: inline-grid; width: 28px; height: 28px; margin-right: 8px; place-items: center; border-radius: 50%; color: #fff; background: #d50032; font-size: 12px; font-weight: 800; vertical-align: middle; }
+    h2 { display: inline; margin: 0; color: #203849; font-size: 18px; }
+    .panel-description { margin: 4px 0 0 36px; color: #697780; font-size: 12px; line-height: 1.5; }
+    form { display: flex; gap: 10px; }
+    input, button, textarea, select { border: 1px solid #bdcbd3; border-radius: 6px; padding: 10px 12px; color: #28343d; background: #fff; font: inherit; }
+    input, textarea, select { box-shadow: inset 0 1px 2px #20384908; }
+    input:focus, textarea:focus, select:focus { outline: 2px solid #008eaf55; border-color: #008eaf; }
+    input { flex: 1; }
+    #recordDate { max-width: 170px; }
+    button { border-color: #203849; color: #fff; background: #203849; cursor: pointer; font-weight: 700; }
+    button:hover { filter: brightness(.94); }
+    button:disabled { cursor: wait; opacity: .6; }
+    #saveButton { display: none; background: #087c4b; border-color: #087c4b; }
+    textarea { width: 100%; min-height: 150px; resize: vertical; }
+    #status { min-height: 24px; margin: 14px 0 8px; color: #315b7b; font-size: 13px; font-weight: 700; }
+    #result { width: 100%; min-height: 260px; margin-top: 12px; padding: 14px; border: 1px solid #c8d4da; border-radius: 6px; color: #e8f0f4; background: #203849; white-space: pre-wrap; overflow: auto; font-size: 12px; line-height: 1.5; }
+    #download { display: none; margin-top: 12px; color: #315b7b; font-size: 12px; font-weight: 700; }
+    .hint { color: #697780; font-size: .85rem; line-height: 1.5; }
+    .definition-tools { display: grid; grid-template-columns: minmax(220px, 1fr) auto; gap: 10px; align-items: end; margin-bottom: 8px; }
+    .definition-tools label, .payload-tools label, #payloadPresetTools label, #parameterControls label { display: grid; gap: 6px; color: #42515c; font-size: .85rem; font-weight: 700; }
+    .payload-tools { display: grid; gap: 8px; margin: 14px 0 0; }
+    #requestPayload { min-height: 100px; margin-top: 0; }
+    #payloadStatus { min-height: 20px; color: #315b7b; font-size: .82rem; }
+    #payloadPresetTools { display: grid; gap: 6px; margin: 14px 0; }
+    #payloadPresetTools[hidden] { display: none; }
+    #parameterControls { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin: 14px 0; }
+    #parameterControls input, #parameterControls select { width: 100%; }
+    #detectedFields { margin: 12px 0; padding: 10px 12px; border-left: 3px solid #087c4b; color: #087c4b; background: #effaf5; font-size: .85rem; }
+    .button-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .button-row button { font-size: 12px; }
+    #deleteButton, #deleteLatestButton, #deleteDateButton { border-color: #8c2033; color: #8c2033; background: #fff; }
+    .storage-fields { display: grid; grid-template-columns: minmax(0, 1fr) 180px; gap: 10px; margin-top: 14px; }
+    .storage-fields label { display: grid; gap: 6px; color: #42515c; font-size: 12px; font-weight: 700; }
+    .storage-help { margin: 12px 0 0; padding: 12px 14px; border-radius: 6px; color: #42515c; background: #f1f5f7; font-size: 12px; line-height: 1.55; }
+    .delete-scope { margin: 12px 0 0; padding: 10px 12px; border-left: 3px solid #d50032; color: #6f2636; background: #fff4f6; font-size: 12px; line-height: 1.5; }
+    details { margin-top: 14px; border-top: 1px solid #e1e8ec; padding-top: 12px; }
+    summary { color: #315b7b; cursor: pointer; font-size: 12px; font-weight: 800; }
+    details p, details ul { color: #697780; font-size: 12px; line-height: 1.6; }
+    .action-modal { position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center; padding: 20px; background: #10212d66; backdrop-filter: blur(3px); }
+    .action-modal[hidden] { display: none; }
+    .action-modal-card { width: min(460px, calc(100vw - 40px)); overflow: hidden; border: 1px solid #d8e1e6; border-top: 6px solid #315b7b; border-radius: 12px; background: #fff; box-shadow: 0 24px 70px #10212d40; animation: action-modal-in .16s ease-out; }
+    .action-modal-card.success { border-top-color: #087c4b; }
+    .action-modal-card.error { border-top-color: #a42a38; }
+    .action-modal-card.warning { border-top-color: #d50032; }
+    .action-modal-head { display: flex; align-items: center; gap: 12px; padding: 18px 20px 10px; }
+    .action-modal-icon { width: 38px; height: 38px; flex: 0 0 38px; display: grid; place-items: center; border-radius: 50%; color: #fff; background: #315b7b; font-size: 20px; font-weight: 800; }
+    .action-modal-card.success .action-modal-icon { background: #087c4b; }
+    .action-modal-card.error .action-modal-icon { background: #a42a38; }
+    .action-modal-card.warning .action-modal-icon { background: #d50032; }
+    .action-modal-title { margin: 0; color: #203849; font-size: 18px; }
+    .action-modal-message { margin: 0; padding: 8px 20px 18px 70px; color: #53636d; font-size: 13px; line-height: 1.65; white-space: pre-wrap; }
+    .action-modal-input-wrap { display: grid; gap: 6px; padding: 0 20px 16px 70px; color: #42515c; font-size: 12px; font-weight: 700; }
+    .action-modal-input-wrap[hidden] { display: none; }
+    .action-modal-input-wrap input { width: 100%; }
+    .action-modal-actions { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px 18px; border-top: 1px solid #edf1f3; }
+    .action-modal-actions button { min-width: 92px; border: 1px solid #d5dde2; color: #344955; background: #fff; }
+    .action-modal-actions button.primary { border-color: #d50032; color: #fff; background: #d50032; }
+    .action-modal-actions button.success-action { border-color: #087c4b; color: #fff; background: #087c4b; }
+    .action-modal-actions button.error-action { border-color: #a42a38; color: #fff; background: #a42a38; }
+    @keyframes action-modal-in { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @media (max-width: 720px) { body { padding: 16px 12px 32px; } .page-header { align-items: flex-start; flex-wrap: wrap; } .intro { grid-template-columns: 1fr; } .definition-tools, .storage-fields { grid-template-columns: 1fr; } form { flex-direction: column; } #recordDate { max-width: none; } }
+  </style>
+</head>
+<body>
+  <div class="action-modal" id="actionModal" role="dialog" aria-modal="true" aria-labelledby="actionModalTitle" hidden>
+    <article class="action-modal-card" id="actionModalCard">
+      <div class="action-modal-head">
+        <span class="action-modal-icon" id="actionModalIcon" aria-hidden="true">i</span>
+        <h2 class="action-modal-title" id="actionModalTitle">Bilgilendirme</h2>
+      </div>
+      <p class="action-modal-message" id="actionModalMessage"></p>
+      <label class="action-modal-input-wrap" id="actionModalInputWrap" for="actionModalInput">
+        <span id="actionModalInputLabel">Doğrulama</span>
+        <input id="actionModalInput" autocomplete="off">
+      </label>
+      <div class="action-modal-actions" id="actionModalActions"></div>
+    </article>
+  </div>
+  <header class="page-header">
+    <div>
+      <h1>GET veri alma ve kayıt merkezi</h1>
+      <p>Tanımlı bir servisten veri alın, payload değerlerini kontrol edin, cevabı inceleyin ve güvenli biçimde veritabanına kaydedin.</p>
+    </div>
+    <span class="header-tag">Kurum içi kullanım</span>
+  </header>
+
+  <div class="intro" aria-label="İş akışı özeti">
+    <div class="intro-card"><strong>Tanımı seçin</strong><span>Hangi servisten veri alacağınızı seçtiğinizde adres ve tanımlı ayarlar otomatik gelir.</span></div>
+    <div class="intro-card"><strong>İsteği hazırlayın</strong><span>Payload seçeneğini ve değişken alanları kontrol ederek isteği oluşturun.</span></div>
+    <div class="intro-card"><strong>Cevabı kaydedin</strong><span>JSON cevabını işleyin; başlıklar ve veri satırları otomatik algılanır.</span></div>
+  </div>
+
+  <section class="panel">
+    <div class="panel-heading">
+      <div><span class="step-number">1</span><h2>GET tanımını seçin</h2><p class="panel-description">Yönetim panelinde tanımlanan servislerden birini seçin. Seçim, adresi ve servis ayarlarını doldurur.</p></div>
+    </div>
+    <div class="definition-tools">
+      <label for="definitionSelect">Tanımlı GET isteği<select id="definitionSelect"><option value="">GET tanımı seçin</option></select></label>
+      <button id="checkPayloadButton" type="button">Payload’ı kontrol et</button>
+    </div>
+    <details><summary>Bu bölüm ne yapar?</summary><p>GET tanımı; servis adı, istek adresi, dataset anahtarı, payload seçenekleri ve değişken parametreleri birlikte tutar. Yanlış tanım seçmemek için kaydetmeden önce seçili adı kontrol edin.</p></details>
+  </section>
+
+  <section class="panel">
+    <div class="panel-heading">
+      <div><span class="step-number">2</span><h2>İstek adresi ve payload</h2><p class="panel-description">İstek adresini inceleyin. Gerekirse hazır payload seçin veya değişken alanları doldurun.</p></div>
+    </div>
+    <form id="requestForm">
+      <input id="url" type="url" aria-label="İstek URL’si" placeholder="GET tanımı seçildiğinde istek adresi burada görünür">
+      <button id="openButton" type="button">Yan sekmede aç</button>
+    </form>
+    <p class="hint">“Yan sekmede aç” seçtiğiniz payload ve parametreleri URL’ye ekleyerek servisi yeni sekmede açar.</p>
+    <div id="payloadPresetTools" hidden>
+      <label for="payloadPresetSelect">Hazır payload seçeneği<select id="payloadPresetSelect"></select></label>
+    </div>
+    <div class="payload-tools">
+      <label for="requestPayload">Payload / sorgu parametreleri<textarea id="requestPayload" placeholder="JSON veya query parametrelerini girin..."></textarea></label>
+      <div id="payloadStatus" role="status"></div>
+    </div>
+    <div id="parameterControls"></div>
+    <details><summary>Payload ile değişken parametre arasındaki fark nedir?</summary><p>Hazır payload, servisin temel isteğidir. Değişken payload parametreleri ise limit, tarih veya depo adı gibi kullanıcı tarafından seçilen değerlerdir. İkisi birleştirilerek son istek oluşturulur.</p><ul><li>JSON örneği: <code>{"limit":100,"depoAdi":"Ankara"}</code></li><li>Query örneği: <code>limit=100&amp;depoAdi=Ankara</code></li><li>Payload kontrolü, seçili metnin biçimini kontrol eder; dış servisin cevabını henüz çağırmaz.</li></ul></details>
+  </section>
+
+  <section class="panel">
+    <div class="panel-heading">
+      <div><span class="step-number">3</span><h2>Servis cevabını işleyin</h2><p class="panel-description">Yan sekmede açılan servisin JSON cevabını kopyalayıp aşağıdaki alana yapıştırın.</p></div>
+    </div>
+    <textarea id="input" placeholder="Yan sekmedeki JSON veya metni buraya yapıştırın..."></textarea>
+    <div class="button-row"><button id="processButton" type="button">Cevabı işle</button></div>
+    <div id="status" role="status"></div>
+    <div id="detectedFields" role="status"></div>
+    <pre id="result">Sonuç burada görünecek.</pre>
+    <details><summary>İşleme sırasında ne olur?</summary><p>JSON cevap satırları bulunur, üst seviye başlıklar otomatik algılanır ve kayıt sırasında bu başlıklar ilgili GET tanımına bağlanır. Farklı bir GET’in cevabını yanlış tanım altında kaydetmemeye dikkat edin.</p></details>
+  </section>
+
+  <section class="panel">
+    <div class="panel-heading">
+      <div><span class="step-number">4</span><h2>Veritabanına kaydedin</h2><p class="panel-description">Kayıt tarihi ve dataset anahtarı, cevabın hangi veri kümesine ait olduğunu belirler.</p></div>
+    </div>
+    <div class="storage-fields">
+      <label for="datasetKey">Veri kümesi anahtarı<input id="datasetKey" value="gunluk-sayilmamis-kap" placeholder="Boş bırakılırsa otomatik oluşturulur"></label>
+      <label for="recordDate">Kayıt tarihi<input id="recordDate" type="date"></label>
+    </div>
+    <p class="storage-help">Aynı dataset ve aynı tarih için ikinci kayıt engellenir. Dinamik GET cevaplarında başlıklar <strong>get_request_fields</strong>, satırlar ise <strong>get_request_rows</strong> tablosuna kaydedilir.</p>
+    <p class="delete-scope" id="deleteScope">Silme kapsamı: Önce bir GET tanımı seçin. Silme işlemleri yalnızca seçili GET tanımına uygulanır.</p>
+    <div class="button-row">
+      <button id="saveButton" type="button">Veritabanına kaydet</button>
+      <button id="deleteButton" type="button" disabled>Seçili GET’in tüm kayıtlarını sil</button>
+      <button id="deleteLatestButton" type="button" disabled>Seçili GET’in son kaydını sil</button>
+      <button id="deleteDateButton" type="button" disabled>Seçili GET’te tarihi sil</button>
+    </div>
+    <a id="download" download="get-istegi-sonucu.xlsx">Excel dosyasını indir</a>
+    <details><summary>Silme düğmeleri ne yapar?</summary><p>Silme işlemleri yalnızca yukarıda seçili görünen GET tanımında çalışır. “Tüm kayıtları sil” seçili GET’in tüm kayıtlarını, “Son kaydı sil” seçili GET’in en son kaydını, “Tarih seçerek sil” ise seçili GET’in seçilen dataset ve tarihe ait kaydını kaldırır. Silme işlemleri geri alınamaz.</p></details>
+  </section>
+
+  <script>
+    const form = document.getElementById('requestForm');
+    const urlInput = document.getElementById('url');
+    const datasetKeyInput = document.getElementById('datasetKey');
+    const recordDateInput = document.getElementById('recordDate');
+    const openButton = document.getElementById('openButton');
+    const input = document.getElementById('input');
+    const processButton = document.getElementById('processButton');
+    const saveButton = document.getElementById('saveButton');
+    const deleteButton = document.getElementById('deleteButton');
+    const deleteLatestButton = document.getElementById('deleteLatestButton');
+    const deleteDateButton = document.getElementById('deleteDateButton');
+    const deleteScope = document.getElementById('deleteScope');
+    const status = document.getElementById('status');
+    const result = document.getElementById('result');
+    const download = document.getElementById('download');
+    const definitionSelect = document.getElementById('definitionSelect');
+    const requestPayloadInput = document.getElementById('requestPayload');
+    const payloadPresetTools = document.getElementById('payloadPresetTools');
+    const payloadPresetSelect = document.getElementById('payloadPresetSelect');
+    const checkPayloadButton = document.getElementById('checkPayloadButton');
+    const payloadStatus = document.getElementById('payloadStatus');
+    const parameterControls = document.getElementById('parameterControls');
+    const detectedFields = document.getElementById('detectedFields');
+    let downloadUrl;
+    let parsedJson;
+    let definitions = [];
+    let selectedDefinitionId = null;
+    recordDateInput.value = new Date().toISOString().slice(0, 10);
+
+    const actionModal = document.getElementById('actionModal');
+    const actionModalCard = document.getElementById('actionModalCard');
+    const actionModalIcon = document.getElementById('actionModalIcon');
+    const actionModalTitle = document.getElementById('actionModalTitle');
+    const actionModalMessage = document.getElementById('actionModalMessage');
+    const actionModalInputWrap = document.getElementById('actionModalInputWrap');
+    const actionModalInputLabel = document.getElementById('actionModalInputLabel');
+    const actionModalInput = document.getElementById('actionModalInput');
+    const actionModalActions = document.getElementById('actionModalActions');
+
+    function showActionModal({ type = 'info', title = 'Bilgilendirme', message = '', confirmText = '', cancelText = '', inputLabel = '', inputPlaceholder = '', expectedInput = '' } = {}) {
+      return new Promise((resolve) => {
+        actionModalCard.className = `action-modal-card ${type}`;
+        actionModalIcon.textContent = type === 'success' ? '✓' : type === 'error' ? '!' : type === 'warning' ? '!' : 'i';
+        actionModalTitle.textContent = title;
+        actionModalMessage.textContent = message;
+        actionModalInputWrap.hidden = !inputLabel;
+        actionModalInputLabel.textContent = inputLabel;
+        actionModalInput.placeholder = inputPlaceholder;
+        actionModalInput.value = '';
+        actionModalActions.replaceChildren();
+
+        const close = (value) => {
+          actionModal.hidden = true;
+          resolve(value);
+        };
+
+        if (cancelText) {
+          const cancelButton = document.createElement('button');
+          cancelButton.type = 'button';
+          cancelButton.textContent = cancelText;
+          cancelButton.addEventListener('click', () => close(false));
+          actionModalActions.appendChild(cancelButton);
+        }
+
+        if (confirmText) {
+          const confirmButton = document.createElement('button');
+          confirmButton.type = 'button';
+          confirmButton.textContent = confirmText;
+          confirmButton.className = type === 'success' ? 'success-action' : type === 'error' ? 'error-action' : 'primary';
+          confirmButton.addEventListener('click', () => {
+            if (expectedInput && actionModalInput.value.trim() !== expectedInput) {
+              actionModalInput.focus();
+              actionModalInput.setAttribute('aria-invalid', 'true');
+              actionModalMessage.textContent = `Doğrulama başarısız. “${expectedInput}” yazın.`;
+              actionModalCard.classList.add('error');
+              actionModalIcon.textContent = '!';
+              return;
+            }
+            close(true);
+          });
+          actionModalActions.appendChild(confirmButton);
+        } else {
+          const okButton = document.createElement('button');
+          okButton.type = 'button';
+          okButton.textContent = 'Tamam';
+          okButton.className = type === 'success' ? 'success-action' : type === 'error' ? 'error-action' : '';
+          okButton.addEventListener('click', () => close(true));
+          actionModalActions.appendChild(okButton);
+        }
+
+        actionModal.hidden = false;
+        requestAnimationFrame(() => {
+          if (inputLabel) actionModalInput.focus();
+          else actionModalActions.querySelector('button')?.focus();
+        });
+      });
+    }
+
+    actionModal.addEventListener('click', (event) => {
+      if (event.target === actionModal) {
+        actionModal.hidden = true;
+      }
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !actionModal.hidden) {
+        actionModal.hidden = true;
+      }
+      if (event.key === 'Enter' && actionModalInputWrap.hidden === false && !actionModal.hidden) {
+        actionModalActions.querySelector('.primary')?.click();
+      }
+    });
+
+    function syncDeleteScope() {
+      const definition = definitions.find((item) => item.id === selectedDefinitionId);
+      const enabled = Boolean(definition);
+      [deleteButton, deleteLatestButton, deleteDateButton].forEach((button) => { button.disabled = !enabled; });
+      deleteScope.textContent = enabled
+        ? `Silme kapsamı: ${definition.name || 'Adsız GET tanımı'} · yalnızca bu GET tanımına bağlı kayıtlar.`
+        : 'Silme kapsamı: Önce bir GET tanımı seçin. Silme işlemleri yalnızca seçili GET tanımına uygulanır.';
+    }
+
+    function parseRequestPayload(rawPayload) {
+      const raw = rawPayload.trim();
+      const params = new URLSearchParams();
+      if (!raw) return { params, type: 'empty' };
+      if (raw.startsWith('{') || raw.startsWith('[')) {
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+          throw new Error('JSON payload bir nesne olmalıdır.');
+        }
+        for (const [key, value] of Object.entries(parsed)) {
+          params.set(key, value !== null && typeof value === 'object' ? JSON.stringify(value) : String(value ?? ''));
+        }
+        return { params, type: 'json' };
+      }
+      for (const [key, value] of new URLSearchParams(raw.replace(/^\?/, ''))) params.append(key, value);
+      return { params, type: 'query' };
+    }
+
+    function buildRequestTarget() {
+      const source = urlInput.value.trim();
+      if (!source) throw new Error('Geçerli bir istek URL’si girin.');
+      const target = new URL(source);
+      if (!['http:', 'https:'].includes(target.protocol)) throw new Error('İstek URL’si http:// veya https:// ile başlamalıdır.');
+      const { params } = parseRequestPayload(requestPayloadInput.value);
+      parameterControls.querySelectorAll('[data-parameter-key]').forEach((input) => {
+        const value = input.value.trim();
+        if (input.required && !value) throw new Error(`${input.dataset.parameterLabel} zorunludur.`);
+        if (value) {
+          if (input.type === 'number' && (!Number.isFinite(Number(value)) || (input.dataset.parameterKey === 'limit' && (!Number.isInteger(Number(value)) || Number(value) < 1)))) {
+            throw new Error(`${input.dataset.parameterLabel} geçerli bir sayı olmalıdır.`);
+          }
+          const requestValue = input.type === 'date'
+            ? value.split('-').reverse().join('/')
+            : value;
+          params.set(input.dataset.parameterKey, requestValue);
+        }
+      });
+      for (const [key, value] of params) target.searchParams.append(key, value);
+      return target.toString();
+    }
+
+    function checkPayload() {
+      try {
+        const { params, type } = parseRequestPayload(requestPayloadInput.value);
+        payloadStatus.textContent = type === 'empty'
+          ? 'Payload boş; istek mevcut URL ile açılacak.'
+          : `Payload geçerli · ${[...params].length} sorgu parametresi hazır.`;
+        payloadStatus.style.color = '#86efac';
+        showActionModal({
+          type: 'success',
+          title: 'Payload kontrolü başarılı',
+          message: type === 'empty'
+            ? 'Payload boş. İstek mevcut URL ile açılacak.'
+            : `Payload geçerli. ${[...params].length} sorgu parametresi hazır.`,
+        });
+        return true;
+      } catch (error) {
+        payloadStatus.textContent = error.message;
+        payloadStatus.style.color = '#fca5a5';
+        showActionModal({ type: 'error', title: 'Payload geçersiz', message: error.message });
+        return false;
+      }
+    }
+
+    function applyDefinition(definition) {
+      if (!definition) {
+        selectedDefinitionId = null;
+        parameterControls.replaceChildren();
+        payloadPresetTools.hidden = true;
+        syncDeleteScope();
+        return;
+      }
+      selectedDefinitionId = definition.id;
+      syncDeleteScope();
+      urlInput.value = definition.requestUrl || '';
+      datasetKeyInput.value = definition.datasetKey || '';
+      requestPayloadInput.value = definition.payload || '';
+      const payloadOptions = definition.payloadOptions || [];
+      payloadPresetTools.hidden = !payloadOptions.length;
+      payloadPresetSelect.innerHTML = payloadOptions.map((option, index) => (
+        `<option value="${index}">${String(option.name).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]))}</option>`
+      )).join('');
+      if (payloadOptions.length) {
+        payloadPresetSelect.value = '0';
+        requestPayloadInput.value = payloadOptions[0].payload || '';
+      }
+      parameterControls.replaceChildren();
+      (definition.parameters || []).forEach((parameter) => {
+        const label = document.createElement('label');
+        label.textContent = `${parameter.label || parameter.key}${parameter.required ? ' *' : ''}`;
+        const effectiveType = parameter.key === 'tarih' ? 'date' : parameter.type;
+        const input = effectiveType === 'select' ? document.createElement('select') : document.createElement('input');
+        if (effectiveType === 'select') {
+          input.innerHTML = '<option value="">Seçin</option>' +
+            (parameter.options || []).map((option) => `<option value="${String(option.value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]))}">${String(option.label).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]))}</option>`).join('');
+        } else {
+          input.type = effectiveType === 'number' ? 'number' : effectiveType === 'date' ? 'date' : 'text';
+        }
+        if (effectiveType === 'date') {
+          const dateDefault = String(parameter.defaultValue || '').trim();
+          if (parameter.key === 'tarih') {
+            input.value = new Date().toISOString().slice(0, 10);
+          } else if (/^\d{4}-\d{2}-\d{2}$/.test(dateDefault)) {
+            input.value = dateDefault;
+          } else if (/^\d{2}[./-]\d{2}[./-]\d{4}$/.test(dateDefault)) {
+            const [day, month, year] = dateDefault.split(/[./-]/);
+            input.value = `${year}-${month}-${day}`;
+          } else if (!dateDefault) {
+            input.value = new Date().toISOString().slice(0, 10);
+          }
+        } else {
+          input.value = parameter.defaultValue || '';
+        }
+        input.required = Boolean(parameter.required);
+        input.dataset.parameterKey = parameter.key;
+        input.dataset.parameterLabel = parameter.label || parameter.key;
+        label.append(input);
+        parameterControls.append(label);
+        if (parameter.type === 'date') {
+          input.addEventListener('change', () => {
+            if (parameter.key !== 'tarih') return;
+            const [year, month, day] = input.value.split('-');
+            if (!year || !month || !day) return;
+            const params = parseRequestPayload(requestPayloadInput.value).params;
+            params.set('tarih', `${day}/${month}/${year}`);
+            requestPayloadInput.value = [...params].map(([key, value]) =>
+              `${encodeURIComponent(key)}=${encodeURIComponent(value)}`
+            ).join('&');
+            checkPayload();
+          });
+        }
+      });
+      checkPayload();
+      loadDefinitionFields(definition.id);
+    }
+
+    function renderDetectedFields(fields) {
+      detectedFields.textContent = fields?.length
+        ? `Algılanan başlıklar: ${fields.map((field) => field.fieldKey).join(', ')}`
+        : '';
+    }
+
+    async function loadDefinitionFields(definitionId) {
+      try {
+        const response = await fetch(`/api/getistegi/fields?definitionId=${encodeURIComponent(definitionId)}`);
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Başlıklar alınamadı.');
+        renderDetectedFields(data.fields);
+      } catch (error) {
+        detectedFields.textContent = error.message;
+      }
+    }
+
+    async function loadDefinitions() {
+      try {
+        const response = await fetch('/api/getistegi/definitions');
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'GET tanımları alınamadı.');
+        definitions = data.items || [];
+        definitionSelect.innerHTML = '<option value="">GET tanımı seçin</option>' +
+          definitions.map((definition) => `<option value="${definition.id}">${String(definition.name).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]))}</option>`).join('');
+        const definitionQuery = new URLSearchParams(location.search);
+        const selectedId = definitionQuery.get('definitionId');
+        const selectedPath = definitionQuery.get('pagePath');
+        const usableDefinitions = definitions.filter((definition) => definition.name || definition.pagePath || definition.requestUrl);
+        const selected = usableDefinitions.find((definition) => String(definition.id) === selectedId)
+          || definitions.find((definition) => definition.pagePath === selectedPath)
+          || usableDefinitions[0];
+        if (selected) {
+          definitionSelect.value = String(selected.id);
+          applyDefinition(selected);
+        }
+      } catch (error) {
+        payloadStatus.textContent = error.message;
+        payloadStatus.style.color = '#fca5a5';
+        showActionModal({ type: 'error', title: 'GET tanımları alınamadı', message: error.message });
+      }
+    }
+
+    definitionSelect.addEventListener('change', () => {
+      applyDefinition(definitions.find((definition) => String(definition.id) === definitionSelect.value));
+    });
+    payloadPresetSelect.addEventListener('change', () => {
+      const definition = definitions.find((item) => String(item.id) === definitionSelect.value);
+      const option = definition?.payloadOptions?.[Number(payloadPresetSelect.value)];
+      if (option) {
+        requestPayloadInput.value = option.payload || '';
+        checkPayload();
+      }
+    });
+    checkPayloadButton.addEventListener('click', checkPayload);
+
+    openButton.addEventListener('click', () => {
+    let target;
+    try {
+      target = buildRequestTarget();
+    } catch (error) {
+      status.textContent = error.message;
+      showActionModal({ type: 'error', title: 'İstek açılamadı', message: error.message });
+      return;
+    }
+    const openedWindow = window.open(target, '_blank');
+    status.textContent = openedWindow ? 'Adres yan sekmede açıldı.' : 'Tarayıcı yeni sekmeyi engelledi.';
+    showActionModal(openedWindow
+      ? { type: 'success', title: 'İstek açıldı', message: 'Servis yan sekmede açıldı. Cevabı kopyalayıp buraya yapıştırın.' }
+      : { type: 'warning', title: 'Sekme açılmadı', message: 'Tarayıcı yeni sekmeyi engelledi. Açılır pencere izni verin.' });
+    });
+
+    processButton.addEventListener('click', () => {
+    const text = input.value.trim();
+    if (!text) {
+      status.textContent = 'Önce yan sekmedeki cevabı alana yapıştırın.';
+      result.textContent = '';
+      showActionModal({ type: 'warning', title: 'Cevap bekleniyor', message: 'Önce yan sekmedeki JSON veya metni alanına yapıştırın.' });
+      return;
+    }
+
+    try {
+      parsedJson = JSON.parse(text);
+      result.textContent = JSON.stringify(parsedJson, null, 2);
+      status.textContent = 'JSON cevap işlendi.';
+      saveButton.style.display = 'inline-block';
+      showActionModal({ type: 'success', title: 'Cevap işlendi', message: 'JSON cevap başarıyla işlendi. Kayıt tarihini ve veri kümesini kontrol edip kaydedebilirsiniz.' });
+    } catch {
+      parsedJson = undefined;
+      result.textContent = text;
+      status.textContent = 'Cevap JSON değil; metin olarak gösterildi.';
+      saveButton.style.display = 'inline-block';
+      showActionModal({ type: 'warning', title: 'JSON formatı farklı', message: 'Cevap geçerli bir JSON olarak algılanmadı. Metin olarak gösterildi; kaydetmeden önce içeriği kontrol edin.' });
+    }
+    });
+
+    saveButton.addEventListener('click', async () => {
+      const rawResponse = input.value.trim();
+      if (!rawResponse) {
+        status.textContent = 'Önce cevap yapıştırın.';
+        showActionModal({ type: 'warning', title: 'Kaydedilecek cevap yok', message: 'Önce yan sekmedeki JSON veya metni alanına yapıştırın.' });
+        return;
+      }
+      saveButton.disabled = true;
+      try {
+        const sourceUrl = buildRequestTarget();
+        const response = await fetch('/api/getistegi/records', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            sourceUrl,
+            rawResponse,
+            parsedJson,
+            definitionId: selectedDefinitionId,
+            datasetKey: datasetKeyInput.value.trim(),
+            recordDate: recordDateInput.value,
+          }),
+        });
+
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Kayıt yapılamadı.');
+        datasetKeyInput.value = data.datasetKey || datasetKeyInput.value;
+        renderDetectedFields(data.fields);
+        status.textContent = `Kayıt tamamlandı. ${data.itemCount} veri satırı kaydedildi. Kayıt no: ${data.id}`;
+        showActionModal({ type: 'success', title: 'Kayıt tamamlandı', message: `${data.itemCount} veri satırı veritabanına kaydedildi.\nKayıt no: ${data.id}\nVeri kümesi: ${datasetKeyInput.value || 'Belirtilmedi'}\nTarih: ${recordDateInput.value}` });
+      } catch (error) {
+        status.textContent = error.message;
+        showActionModal({ type: 'error', title: 'Kayıt yapılamadı', message: error.message });
+      } finally {
+        saveButton.disabled = false;
+      }
+    });
+
+    loadDefinitions();
+
+    async function getDeleteSummary() {
+      if (!selectedDefinitionId) {
+        status.textContent = 'Silme işleminden önce bir GET tanımı seçin.';
+        return null;
+      }
+      const response = await fetch(`/api/getistegi/records/summary?definitionId=${encodeURIComponent(selectedDefinitionId)}`);
+      const contentType = response.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        throw new Error('Silme güvenlik özeti alınamadı. Sunucuyu yeniden başlatıp tekrar deneyin.');
+      }
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Silme özeti alınamadı.');
+      return data;
+    }
+
+    deleteButton.addEventListener('click', async () => {
+      try {
+        const summary = await getDeleteSummary();
+        if (!summary) return;
+        const warning = `${summary.definitionName} için ${summary.recordCount} ana kayıt, ${summary.rowCount} JSON satırı ve ${summary.itemCount} Sayılmamış Kap satırı silinecek.\n\nBu işlem geri alınamaz. Devam etmek istiyor musunuz?`;
+        const confirmed = await showActionModal({
+          type: 'warning',
+          title: 'Tüm kayıtlar silinecek',
+          message: warning,
+          confirmText: 'Silme işlemini başlat',
+          cancelText: 'Vazgeç',
+          inputLabel: `Güvenlik doğrulaması: “${summary.definitionName}” yazın`,
+          inputPlaceholder: summary.definitionName,
+          expectedInput: summary.definitionName,
+        });
+        if (!confirmed) {
+          status.textContent = 'Silme iptal edildi.';
+          return;
+        }
+      } catch (error) {
+        status.textContent = error.message;
+        showActionModal({ type: 'error', title: 'Silme özeti alınamadı', message: error.message });
+        return;
+      }
+      deleteButton.disabled = true;
+      try {
+        const response = await fetch(`/api/getistegi/records?definitionId=${encodeURIComponent(selectedDefinitionId)}`, { method: 'DELETE' });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Kayıtlar silinemedi.');
+        input.value = '';
+        result.textContent = 'Sonuç burada görünecek.';
+        saveButton.style.display = 'none';
+        parsedJson = undefined;
+        status.textContent = data.message;
+        showActionModal({ type: 'success', title: 'Kayıtlar silindi', message: data.message });
+      } catch (error) {
+        status.textContent = error.message;
+        showActionModal({ type: 'error', title: 'Kayıtlar silinemedi', message: error.message });
+      } finally {
+        deleteButton.disabled = false;
+      }
+    });
+
+    deleteLatestButton.addEventListener('click', async () => {
+      const definition = definitions.find((item) => item.id === selectedDefinitionId);
+      if (!definition) {
+        status.textContent = 'Silme işleminden önce bir GET tanımı seçin.';
+        showActionModal({ type: 'warning', title: 'GET tanımı seçilmedi', message: 'Silme işleminden önce bir GET tanımı seçin.' });
+        return;
+      }
+      try {
+        const summary = await getDeleteSummary();
+        if (!summary) return;
+      } catch (error) {
+        status.textContent = error.message;
+        showActionModal({ type: 'error', title: 'Silme özeti alınamadı', message: error.message });
+        return;
+      }
+      const confirmed = await showActionModal({
+        type: 'warning',
+        title: 'Son kayıt silinecek',
+        message: `“${definition.name}” GET tanımının son kaydı silinsin mi?\nBu işlem geri alınamaz.`,
+        confirmText: 'Son kaydı sil',
+        cancelText: 'Vazgeç',
+      });
+      if (!confirmed) {
+        status.textContent = 'Silme iptal edildi.';
+        return;
+      }
+      deleteLatestButton.disabled = true;
+      try {
+        const response = await fetch(`/api/getistegi/records/latest?definitionId=${encodeURIComponent(selectedDefinitionId)}`, { method: 'DELETE' });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Son kayıt silinemedi.');
+        status.textContent = data.message;
+        showActionModal({ type: 'success', title: 'Son kayıt silindi', message: data.message });
+      } catch (error) {
+        status.textContent = error.message;
+        showActionModal({ type: 'error', title: 'Son kayıt silinemedi', message: error.message });
+      } finally {
+        deleteLatestButton.disabled = false;
+      }
+    });
+
+    deleteDateButton.addEventListener('click', async () => {
+      if (!selectedDefinitionId) {
+        status.textContent = 'Silme işleminden önce bir GET tanımı seçin.';
+        showActionModal({ type: 'warning', title: 'GET tanımı seçilmedi', message: 'Silme işleminden önce bir GET tanımı seçin.' });
+        return;
+      }
+      const datasetKey = datasetKeyInput.value.trim();
+      const recordDate = recordDateInput.value;
+      if (!datasetKey || !recordDate) {
+        status.textContent = 'Veri kümesi ve tarih seçin.';
+        showActionModal({ type: 'warning', title: 'Tarih veya veri kümesi eksik', message: 'Silmek istediğiniz veri kümesini ve tarihi seçin.' });
+        return;
+      }
+      const definition = definitions.find((item) => item.id === selectedDefinitionId);
+      try {
+        const summary = await getDeleteSummary();
+        if (!summary) return;
+      } catch (error) {
+        status.textContent = error.message;
+        showActionModal({ type: 'error', title: 'Silme özeti alınamadı', message: error.message });
+        return;
+      }
+      const confirmed = await showActionModal({
+        type: 'warning',
+        title: 'Tarihli kayıt silinecek',
+        message: `“${definition?.name || 'Seçili GET'}” için ${datasetKey} veri kümesinin ${recordDate} tarihli kaydı silinsin mi?\nBu işlem geri alınamaz.`,
+        confirmText: 'Tarihli kaydı sil',
+        cancelText: 'Vazgeç',
+      });
+      if (!confirmed) {
+        status.textContent = 'Silme iptal edildi.';
+        return;
+      }
+      deleteDateButton.disabled = true;
+      try {
+        const query = new URLSearchParams({ definitionId: String(selectedDefinitionId), datasetKey, recordDate });
+        const response = await fetch(`/api/getistegi/records/by-date?${query}`, { method: 'DELETE' });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Kayıt silinemedi.');
+        status.textContent = data.message;
+        showActionModal({ type: 'success', title: 'Tarihli kayıt silindi', message: data.message });
+      } catch (error) {
+        status.textContent = error.message;
+        showActionModal({ type: 'error', title: 'Tarihli kayıt silinemedi', message: error.message });
+      } finally {
+        deleteDateButton.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

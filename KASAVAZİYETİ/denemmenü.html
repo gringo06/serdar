@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kademeli Menü</title>
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<style>
+
+:root{
+    --red:#ff2d2d;
+    --body:#e2e6eb;
+    --icon:#b7bcc3;
+    --text:#9ca3ab;
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Segoe UI,sans-serif;
+}
+
+body{
+    background:var(--body);
+    overflow:hidden;
+}
+
+.wrapper{
+    display:flex;
+    gap:8px;
+    padding:8px;
+    height:100vh;
+}
+
+.left-menu{
+    width:220px;
+    background:#fff;
+    border-radius:10px;
+    overflow-y:auto;
+}
+
+.menu-section{
+    margin-bottom:4px;
+}
+
+.section-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+
+    padding:12px 16px;
+
+    cursor:pointer;
+
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:1px;
+
+    color:#8f959d;
+
+    user-select:none;
+}
+
+.section-header:hover{
+    background:#f5f6f8;
+}
+
+.section-header i{
+    transition:.3s;
+    font-size:11px;
+}
+
+.menu-section.collapsed .section-header i{
+    transform:rotate(-90deg);
+}
+
+.section-content{
+    max-height:500px;
+    overflow:hidden;
+    opacity:1;
+
+    transition:
+        max-height .30s ease,
+        opacity .30s ease;
+}
+
+.menu-section.collapsed .section-content{
+    max-height:0;
+    opacity:0;
+}
+
+.menu-item{
+    display:flex;
+    align-items:center;
+    height:42px;
+    margin:6px 0;
+    cursor:pointer;
+}
+
+.menu-icon{
+    width:45px;
+    text-align:center;
+}
+
+.menu-icon i{
+    font-size:20px;
+    color:var(--icon);
+    transition:.3s;
+}
+
+.menu-text{
+    width:145px;
+    height:42px;
+
+    display:flex;
+    align-items:center;
+
+    padding-left:12px;
+
+    color:var(--text);
+
+    font-size:12px;
+    font-weight:600;
+}
+
+.menu-item.active .menu-icon i{
+    color:var(--red);
+}
+
+.menu-item.active .menu-text{
+    background:var(--red);
+    color:#fff;
+    position:relative;
+}
+
+.menu-item.active .menu-text::after{
+    content:"";
+    position:absolute;
+    left:100%;
+    top:0;
+    width:24px;
+    height:42px;
+    background:var(--red);
+}
+
+/* SAĞ PANEL */
+
+.right-wrapper{
+    width:0;
+    opacity:0;
+
+    overflow:hidden;
+
+    display:flex;
+
+    background:#fff;
+
+    border-radius:10px;
+
+    transition:
+        width .35s ease,
+        opacity .35s ease;
+}
+
+.right-wrapper.open{
+    width:165px;
+    opacity:1;
+}
+
+.submenu-bar{
+    width:6px;
+    background:var(--red);
+}
+
+.right-menu{
+    width:159px;
+    padding-top:10px;
+
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+}
+
+.slide-enter{
+    animation:slideMenu .35s ease;
+}
+
+@keyframes slideMenu{
+
+    from{
+        transform:translateX(70px);
+        opacity:0;
+    }
+
+    to{
+        transform:translateX(0);
+        opacity:1;
+    }
+}
+
+/* TILE */
+
+.tile{
+    width:105px;
+    height:105px;
+
+    display:flex;
+    flex-direction:column;
+
+    justify-content:center;
+    align-items:center;
+
+    margin:8px;
+
+    cursor:pointer;
+
+    transition:.25s;
+}
+
+.tile:hover{
+    transform:translateY(-2px);
+}
+
+.tile i{
+    font-size:30px;
+    color:#ff6c6c;
+    margin-bottom:8px;
+}
+
+.tile span{
+    text-align:center;
+    font-size:10px;
+}
+
+.tile.active{
+    border-left:4px solid var(--red);
+
+    background:#fff8f8;
+
+    border-radius:4px;
+
+    box-shadow:
+        0 0 10px rgba(255,0,0,.18);
+}
+
+/* İÇERİK */
+
+.content{
+    flex:1;
+
+    background:#fff;
+
+    border-radius:10px;
+
+    display:flex;
+
+    align-items:center;
+    justify-content:center;
+
+    font-size:28px;
+    font-weight:600;
+
+    color:#666;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="wrapper">
+
+    <div class="left-menu">
+
+        <div class="menu-section" data-section="operasyon">
+
+            <div class="section-header">
+                <span>OPERASYON</span>
+                <i class="fa-solid fa-chevron-down"></i>
+            </div>
+
+            <div class="section-content">
+
+                <div class="menu-item" data-menu="kasa">
+                    <div class="menu-icon"><i class="fa-solid fa-vault"></i></div>
+                    <div class="menu-text">Kasa İşlemleri</div>
+                </div>
+
+                <div class="menu-item" data-menu="depo">
+                    <div class="menu-icon"><i class="fa-solid fa-cubes"></i></div>
+                    <div class="menu-text">Depo Yönetimi</div>
+                </div>
+
+                <div class="menu-item" data-menu="sayim">
+                    <div class="menu-icon"><i class="fa-solid fa-calendar-days"></i></div>
+                    <div class="menu-text">Sayımlar</div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="menu-section" data-section="yonetim">
+
+            <div class="section-header">
+                <span>YÖNETİM</span>
+                <i class="fa-solid fa-chevron-down"></i>
+            </div>
+
+            <div class="section-content">
+
+                <div class="menu-item" data-menu="personel">
+                    <div class="menu-icon"><i class="fa-solid fa-users"></i></div>
+                    <div class="menu-text">Personel</div>
+                </div>
+
+                <div class="menu-item" data-menu="rapor">
+                    <div class="menu-icon"><i class="fa-solid fa-chart-column"></i></div>
+                    <div class="menu-text">Raporlar</div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="menu-section" data-section="sistem">
+
+            <div class="section-header">
+                <span>SİSTEM</span>
+                <i class="fa-solid fa-chevron-down"></i>
+            </div>
+
+            <div class="section-content">
+
+                <div class="menu-item" data-menu="sistem">
+                    <div class="menu-icon"><i class="fa-solid fa-server"></i></div>
+                    <div class="menu-text">Sistem</div>
+                </div>
+
+                <div class="menu-item" data-menu="ayar">
+                    <div class="menu-icon"><i class="fa-solid fa-gears"></i></div>
+                    <div class="menu-text">Ayarlar</div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="right-wrapper" id="rightWrapper">
+
+        <div class="submenu-bar"></div>
+
+        <div class="right-menu" id="rightMenu"></div>
+
+    </div>
+
+    <div class="content" id="content">
+        Menü Seçiniz
+    </div>
+
+</div>
+
+<script>
+
+const menus={
+
+kasa:[
+['fa-solid fa-money-bill','Nakit'],
+['fa-solid fa-box','Kap Hareketleri'],
+['fa-solid fa-truck','Transferler'],
+['fa-solid fa-vault','Kasalar'],
+['fa-solid fa-receipt','Tediye']
+],
+
+depo:[
+['fa-solid fa-warehouse','Depolar'],
+['fa-solid fa-pallet','Paletler'],
+['fa-solid fa-boxes-stacked','Stoklar'],
+['fa-solid fa-truck-ramp-box','Sevkiyat']
+],
+
+sayim:[
+['fa-solid fa-list-check','Listeler'],
+['fa-solid fa-calendar-check','Günlük Sayım'],
+['fa-solid fa-file-circle-check','Sonuçlar']
+],
+
+personel:[
+['fa-solid fa-user','Personeller'],
+['fa-solid fa-user-clock','Mesailer'],
+['fa-solid fa-id-card','Kartlar']
+],
+
+rapor:[
+['fa-solid fa-chart-line','Günlük'],
+['fa-solid fa-chart-column','Haftalık'],
+['fa-solid fa-chart-pie','Aylık'],
+['fa-solid fa-file-excel','Excel']
+],
+
+sistem:[
+['fa-solid fa-server','Sunucular'],
+['fa-solid fa-database','Veritabanı'],
+['fa-solid fa-shield-halved','Güvenlik']
+],
+
+ayar:[
+['fa-solid fa-palette','Tema'],
+['fa-solid fa-bell','Bildirimler'],
+['fa-solid fa-lock','Yetkiler']
+]
+
+};
+
+let activeMenu=null;
+
+function saveStates(){
+
+    const state={};
+
+    document.querySelectorAll('.menu-section')
+    .forEach(section=>{
+
+        state[
+            section.dataset.section
+        ]=
+        section.classList.contains('collapsed');
+
+    });
+
+    localStorage.setItem(
+        'menuSectionStates',
+        JSON.stringify(state)
+    );
+}
+
+function restoreStates(){
+
+    const state=
+    JSON.parse(
+        localStorage.getItem(
+            'menuSectionStates'
+        ) || '{}'
+    );
+
+    document.querySelectorAll('.menu-section')
+    .forEach(section=>{
+
+        if(state[section.dataset.section]){
+            section.classList.add('collapsed');
+        }
+
+    });
+
+}
+
+function loadMenu(menuName){
+
+    const menu=
+        document.getElementById('rightMenu');
+
+    menu.innerHTML='';
+
+    menu.classList.remove('slide-enter');
+    void menu.offsetWidth;
+    menu.classList.add('slide-enter');
+
+    menus[menuName].forEach((m,index)=>{
+
+        const tile=document.createElement('div');
+
+        tile.className=
+        index===0
+        ? 'tile active'
+        : 'tile';
+
+        tile.innerHTML=`
+            <i class="${m[0]}"></i>
+            <span>${m[1]}</span>
+        `;
+
+        tile.onclick=()=>{
+
+            document
+            .querySelectorAll('.tile')
+            .forEach(x=>x.classList.remove('active'));
+
+            tile.classList.add('active');
+
+            document
+            .getElementById('content')
+            .innerHTML=m[1];
+        };
+
+        menu.appendChild(tile);
+
+    });
+
+    document.getElementById('content').innerHTML =
+        menus[menuName][0][1];
+}
+
+document.querySelectorAll('.section-header')
+.forEach(header=>{
+
+    header.onclick=()=>{
+
+        header.parentElement
+              .classList
+              .toggle('collapsed');
+
+        saveStates();
+
+    };
+
+});
+
+document.querySelectorAll('.menu-item')
+.forEach(item=>{
+
+    item.onclick=()=>{
+
+        const menuName=item.dataset.menu;
+
+        const wrapper=
+            document.getElementById(
+                'rightWrapper'
+            );
+
+        if(activeMenu===menuName){
+
+            wrapper.classList.remove('open');
+
+            document
+            .querySelectorAll('.menu-item')
+            .forEach(x=>x.classList.remove('active'));
+
+            document
+            .getElementById('content')
+            .innerHTML='Menü Seçiniz';
+
+            activeMenu=null;
+
+            return;
+        }
+
+        document
+        .querySelectorAll('.menu-item')
+        .forEach(x=>x.classList.remove('active'));
+
+        item.classList.add('active');
+
+        wrapper.classList.add('open');
+
+        activeMenu=menuName;
+
+        loadMenu(menuName);
+
+    };
+
+});
+
+restoreStates();
+
+</script>
+
+</body>
+</html>

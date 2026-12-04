@@ -1,0 +1,16 @@
+.jconfirm-bg {
+  background: rgba(0, 0, 0, .45);
+}
+
+.jconfirm .jconfirm-box {
+  border-radius: 8px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .22);
+}
+
+.jconfirm .jconfirm-title-c {
+  color: #203849;
+}
+
+.jconfirm .jconfirm-buttons button {
+  border-radius: 4px;
+}

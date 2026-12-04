@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <title>Giriş | Kasa Vaziyeti</title>
+  <style>
+    *, *::before, *::after { font-family: "Open Sans", Arial, sans-serif !important; }
+    :root{font-family:Inter,"Segoe UI",Arial,sans-serif;color:#172b27;background:#edf3f0;font-synthesis:none}*{box-sizing:border-box}body{min-height:100vh;margin:0;display:grid;place-items:center;padding:20px}.card{width:min(100%,420px);padding:36px;background:white;border:1px solid #dce7e1;border-radius:18px;box-shadow:0 20px 60px #163b2b16}h1{margin:0 0 8px;font-size:25px}.sub{margin:0 0 28px;color:#62736b}label{display:block;margin:18px 0 7px;font-size:14px;font-weight:650}input{width:100%;padding:12px 13px;border:1px solid #bdcbc3;border-radius:9px;font:inherit}input:focus{outline:3px solid #b9ead4;border-color:#168354}button{width:100%;margin-top:24px;padding:13px;border:0;border-radius:9px;background:#147d50;color:#fff;font:inherit;font-weight:700;cursor:pointer}button:disabled{opacity:.65;cursor:wait}.error{min-height:20px;margin:14px 0 0;color:#b42318;font-size:14px}.brand{color:#168354;font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;margin-bottom:14px}
+  </style>
+  <style>
+    :root{font-family:Inter,"Segoe UI",Arial,sans-serif;color:#203849;background:#eef2f5;font-synthesis:none}
+    body{position:relative;isolation:isolate;overflow-x:hidden;background:radial-gradient(ellipse at 50% 0%,#fff 0,#f4f6f8 48%,#e9eef2 100%)}
+    body::before{position:fixed;inset:0 0 auto;height:8px;background:#d50032;content:"";z-index:-1}
+    body::after{position:fixed;right:-170px;bottom:-260px;width:650px;height:650px;border:1px solid #25485830;border-radius:50%;background:radial-gradient(circle,#25485818 0 42%,transparent 43%);box-shadow:0 0 0 54px #25485812,0 0 0 112px #2548580b,0 0 0 178px #25485807;content:"";z-index:-1}
+    .card{position:relative;display:grid;grid-template-columns:minmax(0,.95fr) minmax(320px,1fr);grid-template-rows:auto auto auto 1fr;column-gap:48px;align-items:center;width:min(100%,920px);padding:44px 56px 48px;border:1px solid #dce3e8;border-top:24px solid #d50032;border-bottom:1px solid #dce3e8;border-radius:8px 8px 0 0;background:#fff;box-shadow:0 24px 70px #20384918}
+    .card::before{display:none}
+    .card>*{position:relative;z-index:1}
+    .card>.tcmb-logo{grid-column:1;grid-row:1;width:min(100%,340px);height:auto;margin:0 auto;padding:11px 14px;border-radius:5px;background:#fff;object-fit:contain}
+    .card>.brand{grid-column:1;grid-row:2;display:flex;align-items:center;justify-content:center;width:100%;margin:0 0 24px;padding:11px 12px;border-radius:0;color:#fff;background:#d50032;font-size:12px;font-weight:750;letter-spacing:.08em;text-align:center}
+    .card>.brand{width:calc(100% - 8px);margin-left:8px;border-radius:6px 0 0 6px}
+    .card>h1{grid-column:1;grid-row:3;color:#203849}
+    .card>.sub{grid-column:1;grid-row:4;align-self:start;color:#697780}
+    .card>#login-form{grid-column:2;grid-row:1 / 5;align-self:center;padding-left:38px;border-left:1px solid #e4e9ed}
+    h1{margin:0 0 8px;color:#203849;font-size:27px;letter-spacing:-.025em}
+    .sub{margin:0 0 27px;color:#697780;font-size:14px;line-height:1.55}
+    label{margin:18px 0 8px;color:#344955;font-size:13px;font-weight:700}
+    input{min-height:46px;padding:11px 13px;border-color:#d4dde3;border-radius:8px;background:#fbfcfd;color:#203849;font-size:15px;transition:border-color .16s ease,box-shadow .16s ease,background .16s ease}
+    input:hover{border-color:#aebdc6;background:#fff}
+    input:focus{outline:0;border-color:#d50032;background:#fff;box-shadow:0 0 0 4px #d5003217}
+    button{min-height:47px;margin-top:25px;border-radius:8px;background:#d50032;box-shadow:0 7px 16px #d5003226;font-size:15px;transition:background .15s ease,transform .15s ease,box-shadow .15s ease}
+    button:hover:not(:disabled){background:#b9002b;box-shadow:0 9px 20px #d5003233;transform:translateY(-1px)}
+    button:focus-visible{outline:3px solid #d5003244;outline-offset:3px}
+    .error{margin-top:13px;font-size:13px}
+    @media(max-width:720px){body{padding:18px}.card{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;row-gap:0;width:min(100%,480px);padding:30px 30px 34px}.card::before{display:none}.card>.tcmb-logo,.card>.brand,.card>h1,.card>.sub,.card>#login-form{grid-column:1;grid-row:auto}.card>.tcmb-logo{width:min(100%,280px)}.card>h1{color:#203849}.card>.sub{color:#697780}.card>#login-form{align-self:stretch;margin-top:4px;padding:22px 0 0;border-top:1px solid #e4e9ed;border-left:0}.card>.sub{margin-bottom:12px}}
+    @media(max-width:520px){body{padding:16px}.card{padding:27px 22px 30px}.tcmb-logo{width:min(100%,245px);margin-bottom:0}h1{font-size:24px}}
+  </style>
+</head>
+<body>
+  <main class="card">
+    <img class="tcmb-logo" src="/logo/logo.png" alt="Türkiye Cumhuriyet Merkez Bankası">
+    <div class="brand">Ankara Şubesi Vezne Servisi</div>
+    <h1>Oturum açın</h1>
+    <p class="sub">Kurumsal kullanıcı adınızla devam edin.</p>
+    <form id="login-form">
+      <label for="username">Kullanıcı adı</label>
+      <input id="username" name="username" autocomplete="username" required maxlength="40" autofocus>
+      <label for="password">Parola</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+      <button id="submit" type="submit">Giriş yap</button>
+      <p class="error" id="error" role="alert"></p>
+    </form>
+  </main>
+  <script>
+    const form = document.querySelector('#login-form');
+    const button = document.querySelector('#submit');
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      button.disabled = true;
+      document.querySelector('#error').textContent = '';
+      try {
+        const response = await fetch('/api/auth/login', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: form.username.value, password: form.password.value })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Giriş başarısız.');
+        location.assign(result.redirect);
+      } catch (error) {
+        document.querySelector('#error').textContent = error.message;
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

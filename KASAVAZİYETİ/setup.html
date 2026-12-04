@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <title>İlk kurulum | Kasa Vaziyeti</title>
+  <style>
+    *, *::before, *::after { font-family: "Open Sans", Arial, sans-serif !important; }
+    :root{font-family:"Segoe UI",Arial,sans-serif;color:#172b27;background:#edf3f0}*{box-sizing:border-box}body{min-height:100vh;margin:0;display:grid;place-items:center;padding:20px}.card{width:min(100%,440px);padding:32px;background:white;border:1px solid #dce7e1;border-radius:16px;box-shadow:0 20px 60px #163b2b16}h1{margin:0 0 8px;font-size:24px}.hint{color:#62736b;line-height:1.5;margin:0 0 22px}label{display:block;margin:15px 0 6px;font-size:14px;font-weight:650}input{width:100%;padding:12px;border:1px solid #bdcbc3;border-radius:8px;font:inherit}button{width:100%;margin-top:22px;padding:13px;border:0;border-radius:8px;background:#147d50;color:#fff;font:inherit;font-weight:700;cursor:pointer}.message{min-height:22px;color:#a13223;font-size:14px}.brand{color:#168354;font-size:13px;font-weight:800;letter-spacing:.1em;margin-bottom:14px}
+  </style>
+</head>
+<body>
+  <main class="card"><div class="brand">KASA VAZİYETİ</div><h1>İlk yönetici hesabı</h1><p class="hint">Bu tek seferlik kurulum ekranı yalnızca sunucu bilgisayarında açılır. Parolanız en az 12 karakter olmalı.</p>
+    <form id="form">
+      <label for="displayName">Ad soyad</label><input id="displayName" name="displayName" required maxlength="100" autocomplete="name">
+      <label for="username">Admin kullanıcı adı</label><input id="username" name="username" required minlength="3" maxlength="40" autocomplete="username">
+      <label for="password">Parola</label><input id="password" name="password" type="password" required minlength="12" autocomplete="new-password">
+      <button id="submit">Admin hesabını oluştur</button><p class="message" id="message" role="alert"></p>
+    </form>
+  </main>
+  <script>
+    const form = document.querySelector('#form');
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault(); const button = document.querySelector('#submit'); const message = document.querySelector('#message'); button.disabled = true; message.textContent = '';
+      try {
+        const response = await fetch('/api/setup/bootstrap', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(form))) });
+        const result = await response.json(); if (!response.ok) throw new Error(result.error || 'Kurulum başarısız.');
+        location.assign('/login');
+      } catch (error) { message.textContent = error.message; button.disabled = false; }
+    });
+  </script>
+</body>
+</html>

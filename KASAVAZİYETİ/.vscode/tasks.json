@@ -1,0 +1,321 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Kasa Vaziyeti Sunucusu",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"start"
+			],
+			"isBackground": true,
+			"problemMatcher": []
+		},
+		{
+			"label": "Kasa Vaziyeti Sunucusunu Yeniden Başlat",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+			"args": [
+				"-NoProfile",
+				"-Command",
+				"$listeners = Get-NetTCPConnection -LocalPort 3000 -State Listen -ErrorAction SilentlyContinue; foreach ($listener in $listeners) { if ($listener.OwningProcessId) { Stop-Process -Id $listener.OwningProcessId -Force } }; npm start"
+			],
+			"isBackground": true,
+			"problemMatcher": []
+		},
+		{
+			"label": "Günlük Sayılmamış Kap tarihi oluştur",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				".seed-get-dates.cjs"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Sunucu yeniden başlatma",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				".restart-server.cjs"
+			],
+			"isBackground": true,
+			"problemMatcher": []
+		},
+		{
+			"label": "Günlük kap kayıtlarını doğrula",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				".inspect-and-restart.cjs"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Test verisini geri yükle ve sunucuyu başlat",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				".restore-get-test-data.cjs"
+			],
+			"isBackground": true,
+			"problemMatcher": []
+		},
+		{
+			"label": "2026 Sayılmamış Kap tarihlerini oluştur",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				".seed-get-dates.cjs"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Günlük Sayılmamış Kap GET tanımını hazırla",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				".prepare-get-request.cjs"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Sayılmamış Kap kaynaklarını incele",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				".inspect-sources.cjs"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Sayılmamış Kap gerçek GET tanımını yaz",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				".update-sayilmamis-definition.cjs"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "GET payload durumunu incele",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				".inspect-payload.cjs"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Sayılmamış payloadını düzelt",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				".fix-sayilmamis-payload.cjs"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "GET tanımlarını doğrula",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				".verify-definition.cjs"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Sayılmamış Kap final tanımını uygula",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				".fix-sayilmamis-final.cjs"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Sayılmamış Kap tarih seçiciyi ayarla",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				".set-sayilmamis-date-picker.cjs"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Dinamik tarih varsayılanını ayarla",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				".set-dynamic-date.cjs"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Tarih alanını date yap",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				".fix-tarih-type.cjs"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Menü durumunu incele",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				".inspect-menu-state.cjs"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Menü isimlerini incele",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				".inspect-menu-names.cjs"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Sunucuyu ikon route ile yeniden başlat",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				".restart-menu-icons.cjs"
+			],
+			"isBackground": true,
+			"problemMatcher": []
+		},
+		{
+			"label": "Port 3000'i temizle ve sunucuyu aç",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				".restart-3000.cjs"
+			],
+			"isBackground": true,
+			"problemMatcher": []
+		},
+		{
+			"label": "Bootstrap Icons 1.13.2 server restart",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				".restart-bootstrap-icons.cjs"
+			],
+			"isBackground": true,
+			"problemMatcher": []
+		},
+		{
+			"label": "Update personnel titles",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				"-e",
+				"const fs=require('fs');const init=require('sql.js');(async()=>{const p='data/kasa-vaziyeti.sqlite';const SQL=await init();const db=new SQL.Database(fs.readFileSync(p));const oldTitle='Başveznedar Yardımcısı';const newTitle='Kıdemli Veznedar';const before=db.exec('SELECT COUNT(*) AS count FROM personnel_records WHERE unvan = \\''+oldTitle+'\\'');const count=before[0]?.values[0]?.[0]||0;db.run('BEGIN');db.run('UPDATE personnel_records SET unvan = ?, updated_at = CURRENT_TIMESTAMP WHERE unvan = ?', [newTitle, oldTitle]);db.run('COMMIT');fs.writeFileSync(p, Buffer.from(db.export()));console.log('Güncellenen kayıt:', count);})().catch(error=>{console.error(error);process.exitCode=1;});"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Update personnel titles safely",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				"-e",
+				"const fs=require(\"fs\");const init=require(\"sql.js\");(async()=>{const p=\"data/kasa-vaziyeti.sqlite\";const SQL=await init();const db=new SQL.Database(fs.readFileSync(p));const oldTitle=\"Başveznedar Yardımcısı\";const newTitle=\"Kıdemli Veznedar\";const before=db.exec(\"SELECT COUNT(*) AS count FROM personnel_records WHERE unvan = 'Başveznedar Yardımcısı'\");const count=before[0]?.values[0]?.[0]||0;db.run(\"BEGIN\");db.run(\"UPDATE personnel_records SET unvan = ?, updated_at = CURRENT_TIMESTAMP WHERE unvan = ?\",[newTitle,oldTitle]);db.run(\"COMMIT\");fs.writeFileSync(p,Buffer.from(db.export()));console.log(\"Güncellenen kayıt: \"+count);})().catch(error=>{console.error(error);process.exitCode=1;});"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Apply personnel title update",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				".__update_personnel_titles.js"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Verify personnel title update",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				".__update_personnel_titles.js"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Validate revised bank NHF page",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				".__validate_banka_nhf_exit.cjs"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Inspect report template",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				".inspect-report-template.cjs"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Install Playwright dependency",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"install"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Verify Playwright dependency",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				"-e",
+				"console.log(require.resolve('playwright'))"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Verify Playwright CLI",
+			"type": "shell",
+			"command": "npx",
+			"args": [
+				"playwright",
+				"--version"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		}
+	]
+}

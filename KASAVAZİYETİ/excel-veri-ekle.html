@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Excel Veri Aktar</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    :root { color-scheme: light; font-family: Arial, sans-serif; color: #28343d; background: #f2f5f7; }
+    body { max-width: 1180px; margin: 0 auto; padding: 28px 24px 48px; }
+    .page-header { padding: 22px 26px; border-radius: 12px; color: #fff; background: linear-gradient(120deg, #203849, #315b7b); box-shadow: 0 12px 30px #20384920; }
+    h1 { margin: 0; font-size: clamp(24px, 4vw, 34px); }
+    .page-header p { margin: 8px 0 0; color: #e4eef4; font-size: 13px; line-height: 1.5; }
+    .intro { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 18px 0; }
+    .intro-card, .panel { border: 1px solid #d6e0e5; border-radius: 9px; background: #fff; box-shadow: 0 7px 18px #20384910; }
+    .intro-card { padding: 14px 16px; border-top: 4px solid #d50032; }
+    .intro-card strong { display: block; margin-bottom: 4px; color: #203849; font-size: 13px; }
+    .intro-card span { color: #697780; font-size: 12px; line-height: 1.45; }
+    .panel { margin-top: 16px; padding: 20px; }
+    h2 { margin: 0 0 8px; color: #203849; font-size: 18px; }
+    p { line-height: 1.55; }
+    .hint { margin: 0 0 16px; color: #697780; font-size: 12px; }
+    .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    label { display: grid; gap: 6px; color: #42515c; font-size: 12px; font-weight: 700; }
+    input, select, button { min-width: 0; border: 1px solid #bdcbd3; border-radius: 6px; padding: 10px 12px; color: #28343d; background: #fff; font: inherit; }
+    input:focus, select:focus { outline: 2px solid #008eaf55; border-color: #008eaf; }
+    input[type="file"] { width: 100%; }
+    button { border-color: #087c4b; color: #fff; background: #087c4b; cursor: pointer; font-weight: 700; }
+    button:disabled { cursor: not-allowed; opacity: .55; }
+    .button-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    #status { min-height: 24px; margin: 12px 0 0; color: #315b7b; font-size: 13px; font-weight: 700; white-space: pre-wrap; }
+    #status.error { color: #a42a38; }
+    #status.success { color: #087c4b; }
+    .schema-note { margin: 14px 0 0; padding: 11px 13px; border-left: 3px solid #315b7b; color: #42515c; background: #f1f5f7; font-size: 12px; line-height: 1.5; }
+    .schema-note.warning { border-left-color: #bd7d00; background: #fff8e8; }
+    .preview-wrap, .history-wrap { overflow: auto; max-width: 100%; border: 1px solid #e1e8ec; border-radius: 6px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid #e6ecef; text-align: left; vertical-align: top; }
+    th { color: #fff; background: #647883; white-space: nowrap; }
+    tbody tr:nth-child(even) { background: #f7fafb; }
+    .empty { padding: 16px; color: #697780; font-size: 12px; }
+    .dataset-meta { margin: 6px 0 0; color: #697780; font-size: 11px; font-weight: 400; }
+    .delete-button { border-color: #a42a38; padding: 6px 9px; background: #a42a38; font-size: 11px; }
+    @media (max-width: 720px) {
+      body { padding: 16px 12px 32px; }
+      .intro, .fields { grid-template-columns: 1fr; }
+      .panel { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="page-header">
+    <h1>Excel Veri Aktar</h1>
+    <p>Proje klasöründeki 10 Excel türünden birini seçin. Dosya başlıkları ve türe özel tarih kuralı kontrol edilir; doğrulanan satırlar veritabanındaki kayıtların altına eklenir.</p>
+  </header>
+  <div class="intro" aria-label="Aktarım adımları">
+    <div class="intro-card"><strong>1 · Excel türünü seçin</strong><span>Yükleyeceğiniz dosyanın türüyle aynı seçeneği belirleyin.</span></div>
+    <div class="intro-card"><strong>2 · Dosya ve tarih kuralını kontrol edin</strong><span>Sayfa ve başlık satırını kontrol ederek önizlemeyi inceleyin.</span></div>
+    <div class="intro-card"><strong>3 · Veriyi aktarın</strong><span>Seçilen Excel türünün tarih kuralı uygulanır; çakışan veri aktarılmaz.</span></div>
+  </div>
+
+  <section class="panel" aria-labelledby="import-heading">
+    <h2 id="import-heading">Excel dosyasını veritabanına ekle</h2>
+    <p class="hint">Yalnızca seçilen Excel türüne ait dosya kabul edilir. Her türün sütun başlıkları ilk başarılı aktarımda kaydedilir; sonraki yüklemelerde başlık adları ve sıraları birebir kontrol edilir.</p>
+    <div class="fields">
+      <label for="datasetSelect">Excel türü
+        <select id="datasetSelect"><option value="">Excel türü yükleniyor…</option></select>
+        <span class="dataset-meta" id="datasetMeta"></span>
+      </label>
+      <label for="fileInput">Excel dosyası (.xlsx)
+        <input id="fileInput" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+      </label>
+      <label for="recordDate"><span id="recordDateLabel">Veri tarihi</span>
+        <input id="recordDate" type="date">
+        <span class="dataset-meta" id="recordDateHelp"></span>
+      </label>
+      <label for="sheetSelect">Çalışma sayfası
+        <select id="sheetSelect" disabled><option value="">Önce dosya seçin</option></select>
+      </label>
+      <label for="headerRowSelect">Sütun başlıklarının bulunduğu satır
+        <select id="headerRowSelect" disabled><option value="">Önce dosya seçin</option></select>
+      </label>
+    </div>
+    <div class="schema-note" id="schemaNote">Seçilen Excel türü için daha önce kayıtlı başlık şeması varsa yükleme sırasında denetlenecek.</div>
+    <div class="button-row"><button id="importButton" type="button" disabled>Veri Aktar</button></div>
+    <p id="status" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="panel" aria-labelledby="preview-heading">
+    <h2 id="preview-heading">Veri ve sütun başlıkları kontrolü</h2>
+    <p class="hint" id="previewSummary">Excel dosyası seçilmedi.</p>
+    <div class="preview-wrap" id="preview"><div class="empty">Önizleme burada gösterilecek.</div></div>
+  </section>
+
+  <section class="panel" aria-labelledby="history-heading">
+    <h2 id="history-heading">Veritabanına eklenen Excel kayıtları</h2>
+    <p class="hint">Yeni aktarımlar mevcut kayıtları silmez veya değiştirmez. İstenmeyen bir aktarımı, bağlı satırlarıyla birlikte silmek için ilgili kaydın Sil düğmesini kullanın. En son eklenen kayıtlar listenin başında görünür.</p>
+    <div class="history-wrap" id="history"><div class="empty">Kayıtlar yükleniyor…</div></div>
+  </section>
+
+  <script>
+    const datasetSelect = document.getElementById('datasetSelect');
+    const datasetMeta = document.getElementById('datasetMeta');
+    const fileInput = document.getElementById('fileInput');
+    const recordDateInput = document.getElementById('recordDate');
+    const recordDateLabel = document.getElementById('recordDateLabel');
+    const recordDateHelp = document.getElementById('recordDateHelp');
+    const sheetSelect = document.getElementById('sheetSelect');
+    const headerRowSelect = document.getElementById('headerRowSelect');
+    const schemaNote = document.getElementById('schemaNote');
+    const importButton = document.getElementById('importButton');
+    const status = document.getElementById('status');
+    const preview = document.getElementById('preview');
+    const previewSummary = document.getElementById('previewSummary');
+    const history = document.getElementById('history');
+    let datasets = [];
+    let currentFile = null;
+    let currentWorkbook = null;
+    let preparedImport = null;
+
+    function currentIstanbulDate() {
+      const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Europe/Istanbul',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+      }).formatToParts(new Date());
+      const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+      return `${values.year}-${values.month}-${values.day}`;
+    }
+
+    recordDateInput.value = currentIstanbulDate();
+
+    function setStatus(message, type = '') {
+      status.textContent = message;
+      status.className = type;
+    }
+
+    function selectedDataset() {
+      return datasets.find((dataset) => dataset.key === datasetSelect.value) || null;
+    }
+
+    function updateDatasetInfo() {
+      const dataset = selectedDataset();
+      const usesToday = dataset?.recordDateMode === 'today';
+      recordDateInput.disabled = Boolean(usesToday);
+      recordDateLabel.textContent = usesToday ? 'Kayıt günü (otomatik)' : 'Veri tarihi';
+      if (usesToday) recordDateInput.value = currentIstanbulDate();
+      else if (!recordDateInput.value) recordDateInput.value = currentIstanbulDate();
+      recordDateHelp.textContent = !dataset
+        ? ''
+        : usesToday
+          ? 'İşlem tarihleri dosyadaki İşlem Tarihi sütunundan alınır; aynı tarih daha önce varsa aktarım durur.'
+          : 'Aynı Excel türü ve veri tarihi ikinci kez aktarılmaz.';
+      datasetMeta.textContent = dataset
+        ? `Beklenen dosya: ${dataset.fileName} · ${dataset.recordCount} kayıt / ${dataset.rowCount} satır${dataset.latestRecordDate ? ` · Son ${usesToday ? 'kayıt günü' : 'veri tarihi'}: ${dataset.latestRecordDate}` : ''}`
+        : '';
+      schemaNote.textContent = dataset?.recordCount
+        ? 'Bu Excel türünün önceki yüklemesindeki sütun başlıkları ve sırası ile eşleşmesi zorunludur.'
+        : 'Bu tür için başlık şeması ilk başarılı aktarımda kaydedilecek; sonraki yüklemeler aynı başlıkları ve sıralamayı kullanmalıdır.';
+      schemaNote.classList.toggle('warning', Boolean(dataset && !dataset.recordCount));
+      updateReadyState();
+    }
+
+    function updateReadyState() {
+      importButton.disabled = !preparedImport || !selectedDataset() || !recordDateInput.value;
+    }
+
+    function normalizeHeader(value) {
+      return String(value ?? '').trim().normalize('NFKC').toLocaleLowerCase('tr-TR');
+    }
+
+    function getSheetRows() {
+      const sheet = currentWorkbook?.Sheets[sheetSelect.value];
+      if (!sheet) return [];
+      return XLSX.utils.sheet_to_json(sheet, { header: 1, raw: false, defval: '', blankrows: false });
+    }
+
+    function makePreviewTable(headers, rows) {
+      const table = document.createElement('table');
+      const thead = document.createElement('thead');
+      const headRow = document.createElement('tr');
+      headers.forEach((header) => {
+        const th = document.createElement('th');
+        th.textContent = header;
+        headRow.append(th);
+      });
+      thead.append(headRow);
+      const tbody = document.createElement('tbody');
+      rows.slice(0, 8).forEach((row) => {
+        const tr = document.createElement('tr');
+        headers.forEach((_header, index) => {
+          const td = document.createElement('td');
+          td.textContent = String(row[index] ?? '');
+          tr.append(td);
+        });
+        tbody.append(tr);
+      });
+      table.append(thead, tbody);
+      preview.replaceChildren(table);
+    }
+
+    function prepareSheetImport() {
+      preparedImport = null;
+      const rows = getSheetRows();
+      const headerIndex = Number(headerRowSelect.value) - 1;
+      const sourceHeaders = rows[headerIndex];
+      if (!sourceHeaders) {
+        preview.replaceChildren(Object.assign(document.createElement('div'), { className: 'empty', textContent: 'Başlık satırı seçin.' }));
+        previewSummary.textContent = 'Sütun başlıkları henüz belirlenmedi.';
+        updateReadyState();
+        return;
+      }
+
+      let width = sourceHeaders.length;
+      while (width > 0 && String(sourceHeaders[width - 1] ?? '').trim() === '') width -= 1;
+      const headers = sourceHeaders.slice(0, width).map((value) => String(value ?? '').trim());
+      const invalidHeader = headers.some((header) => !header || header.length > 200);
+      const duplicateHeader = new Set(headers.map(normalizeHeader)).size !== headers.length;
+      if (!headers.length || invalidHeader || duplicateHeader) {
+        preview.replaceChildren(Object.assign(document.createElement('div'), {
+          className: 'empty',
+          textContent: duplicateHeader
+            ? 'Aynı adlı sütun başlıkları var; başlık satırını düzeltin veya doğru satırı seçin.'
+            : 'Boş veya 200 karakteri aşan başlıklar var; doğru başlık satırını seçin.',
+        }));
+        previewSummary.textContent = 'Başlık kontrolü başarısız.';
+        setStatus('Sütun başlıkları boş olmamalı ve aynı ad birden fazla kez kullanılmamalı.', 'error');
+        updateReadyState();
+        return;
+      }
+
+      const dataRows = rows.slice(headerIndex + 1)
+        .map((row) => Array.from({ length: width }, (_value, index) => row[index] ?? ''))
+        .filter((row) => row.some((value) => String(value ?? '').trim() !== ''));
+      if (!dataRows.length) {
+        preview.replaceChildren(Object.assign(document.createElement('div'), { className: 'empty', textContent: 'Başlık satırından sonra veri satırı bulunamadı.' }));
+        previewSummary.textContent = 'Aktarılacak satır bulunamadı.';
+        updateReadyState();
+        return;
+      }
+      if (dataRows.length > 50000) {
+        preview.replaceChildren(Object.assign(document.createElement('div'), { className: 'empty', textContent: 'Dosya 50.000 veri satırını aşıyor.' }));
+        previewSummary.textContent = 'Satır sınırı aşıldı.';
+        setStatus('Tek aktarımda en fazla 50.000 satır yüklenebilir.', 'error');
+        updateReadyState();
+        return;
+      }
+
+      preparedImport = {
+        datasetKey: datasetSelect.value,
+        fileName: currentFile.name,
+        recordDate: recordDateInput.value,
+        sheetName: sheetSelect.value,
+        headers,
+        rows: dataRows,
+      };
+      makePreviewTable(headers, dataRows);
+      previewSummary.textContent = `${headers.length} sütun · ${dataRows.length} veri satırı · ilk 8 satır önizlemesi`;
+      setStatus('');
+      updateReadyState();
+    }
+
+    function renderHistory(records) {
+      if (!records.length) {
+        history.innerHTML = '<div class="empty">Henüz Excel verisi aktarılmamış.</div>';
+        return;
+      }
+      const table = document.createElement('table');
+      const thead = document.createElement('thead');
+      const head = document.createElement('tr');
+      ['Excel türü', 'Kayıt günü / veri tarihi', 'Dosya / sayfa', 'İşlem tarihleri', 'Satır', 'Aktaran', 'Kayıt zamanı', 'İşlem'].forEach((label) => {
+        const th = document.createElement('th');
+        th.textContent = label;
+        head.append(th);
+      });
+      thead.append(head);
+      const datasetNames = new Map(datasets.map((dataset) => [dataset.key, dataset.title]));
+      const tbody = document.createElement('tbody');
+      records.forEach((record) => {
+        const tr = document.createElement('tr');
+        [
+          datasetNames.get(record.datasetKey) || record.datasetKey,
+          record.recordDate,
+          `${record.fileName} · ${record.sheetName}`,
+          record.businessDates || '—',
+          String(record.rowCount),
+          record.createdByUsername || '',
+          record.createdAt || '',
+        ].forEach((value) => {
+          const td = document.createElement('td');
+          td.textContent = value;
+          tr.append(td);
+        });
+        const actionCell = document.createElement('td');
+        const deleteButton = document.createElement('button');
+        deleteButton.type = 'button';
+        deleteButton.className = 'delete-button';
+        deleteButton.textContent = 'Sil';
+        deleteButton.setAttribute('aria-label', `${record.recordDate} tarihli Excel aktarımını sil`);
+        deleteButton.addEventListener('click', () => deleteRecord(record, deleteButton));
+        actionCell.append(deleteButton);
+        tr.append(actionCell);
+        tbody.append(tr);
+      });
+      table.append(thead, tbody);
+      history.replaceChildren(table);
+    }
+
+    async function deleteRecord(record, button) {
+      const datasetName = datasets.find((dataset) => dataset.key === record.datasetKey)?.title || record.datasetKey;
+      if (!confirm(`${datasetName} için ${record.recordDate} tarihli ${record.rowCount} satırlık Excel aktarımı ve bağlı verileri kalıcı olarak silinsin mi?`)) return;
+      button.disabled = true;
+      setStatus('Excel aktarımı siliniyor…');
+      try {
+        const response = await fetch(`/api/excel-import/records/${encodeURIComponent(record.id)}`, { method: 'DELETE' });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Excel aktarımı silinemedi.');
+        setStatus(result.message || 'Excel aktarımı silindi.', 'success');
+        await loadSummary();
+      } catch (error) {
+        button.disabled = false;
+        setStatus(error.message, 'error');
+      }
+    }
+
+    async function loadSummary() {
+      const response = await fetch('/api/excel-import/summary');
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Excel aktarım bilgileri alınamadı.');
+      datasets = data.datasets;
+      const previousKey = datasetSelect.value;
+      datasetSelect.replaceChildren(new Option('Excel türü seçin', ''));
+      datasets.forEach((dataset) => datasetSelect.add(new Option(dataset.title, dataset.key)));
+      if (datasets.some((dataset) => dataset.key === previousKey)) datasetSelect.value = previousKey;
+      updateDatasetInfo();
+      renderHistory(data.records);
+    }
+
+    fileInput.addEventListener('change', async () => {
+      currentFile = fileInput.files?.[0] || null;
+      currentWorkbook = null;
+      preparedImport = null;
+      sheetSelect.disabled = true;
+      headerRowSelect.disabled = true;
+      previewSummary.textContent = currentFile ? 'Dosya okunuyor…' : 'Excel dosyası seçilmedi.';
+      preview.replaceChildren(Object.assign(document.createElement('div'), {
+        className: 'empty',
+        textContent: currentFile ? 'Dosya okunuyor…' : 'Önizleme burada gösterilecek.',
+      }));
+      if (!currentFile) {
+        updateReadyState();
+        return;
+      }
+      const dataset = selectedDataset();
+      if (!dataset) {
+        previewSummary.textContent = 'Önce Excel türü seçin.';
+        preview.firstElementChild.textContent = 'Dosya türü seçilmedi.';
+        setStatus('Önce Excel türünü seçin.', 'error');
+        updateReadyState();
+        return;
+      }
+      if (currentFile.name.toLocaleLowerCase('tr-TR') !== dataset.fileName.toLocaleLowerCase('tr-TR')) {
+        previewSummary.textContent = 'Seçilen dosya türü uyuşmuyor.';
+        preview.firstElementChild.textContent = `Beklenen dosya: ${dataset.fileName}`;
+        setStatus(`Seçilen tür için “${dataset.fileName}” dosyasını seçin.`, 'error');
+        updateReadyState();
+        return;
+      }
+      if (currentFile.size > 20 * 1024 * 1024) {
+        previewSummary.textContent = 'Dosya boyutu sınırı aşıldı.';
+        preview.firstElementChild.textContent = '20 MB sınırını aşan dosyalar yüklenemez.';
+        setStatus('Dosya 20 MB sınırını aşıyor.', 'error');
+        updateReadyState();
+        return;
+      }
+      if (!window.XLSX) {
+        previewSummary.textContent = 'Excel bileşeni kullanılamıyor.';
+        preview.firstElementChild.textContent = 'Sayfa yenilendikten sonra tekrar deneyin.';
+        setStatus('Excel okuma bileşeni yüklenemedi. Sayfayı yenileyip tekrar deneyin.', 'error');
+        updateReadyState();
+        return;
+      }
+      try {
+        currentWorkbook = XLSX.read(await currentFile.arrayBuffer(), { type: 'array', cellDates: false });
+        if (!currentWorkbook.SheetNames.length) throw new Error('Dosyada çalışma sayfası bulunamadı.');
+        sheetSelect.replaceChildren(...currentWorkbook.SheetNames.map((name) => new Option(name, name)));
+        sheetSelect.disabled = false;
+        setStatus('');
+        sheetSelect.dispatchEvent(new Event('change'));
+      } catch (error) {
+        currentWorkbook = null;
+        previewSummary.textContent = 'Dosya okunamadı.';
+        preview.firstElementChild.textContent = 'Geçerli bir .xlsx dosyası seçip tekrar deneyin.';
+        setStatus(`Excel dosyası okunamadı: ${error.message}`, 'error');
+      }
+      updateReadyState();
+    });
+
+    datasetSelect.addEventListener('change', () => {
+      updateDatasetInfo();
+      if (currentFile) fileInput.dispatchEvent(new Event('change'));
+    });
+    sheetSelect.addEventListener('change', () => {
+      const rows = getSheetRows();
+      const candidateRows = rows.slice(0, 50)
+        .map((row, index) => ({ row, index }))
+        .filter(({ row }) => row.some((value) => String(value ?? '').trim() !== ''));
+      headerRowSelect.replaceChildren(...candidateRows.map(({ index, row }) => {
+        const label = row.map((value) => String(value ?? '').trim()).filter(Boolean).slice(0, 4).join(' · ');
+        return new Option(`Satır ${index + 1}${label ? ` — ${label}` : ''}`, String(index + 1));
+      }));
+      headerRowSelect.disabled = !candidateRows.length;
+      if (candidateRows.length) {
+        const firstHeader = candidateRows.find(({ row }) => row.filter((value) => String(value ?? '').trim() !== '').length > 1) || candidateRows[0];
+        headerRowSelect.value = String(firstHeader.index + 1);
+      }
+      prepareSheetImport();
+    });
+    headerRowSelect.addEventListener('change', prepareSheetImport);
+    recordDateInput.addEventListener('change', () => {
+      if (preparedImport) preparedImport.recordDate = recordDateInput.value;
+      updateReadyState();
+    });
+
+    importButton.addEventListener('click', async () => {
+      if (!preparedImport || importButton.disabled) return;
+      importButton.disabled = true;
+      setStatus('Dosya başlıkları ve tarih kontrol ediliyor, veriler kaydediliyor…');
+      try {
+        const response = await fetch('/api/excel-import/records', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(preparedImport),
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Excel verisi kaydedilemedi.');
+        setStatus(result.message, 'success');
+        fileInput.value = '';
+        currentFile = null;
+        currentWorkbook = null;
+        preparedImport = null;
+        sheetSelect.replaceChildren(new Option('Önce dosya seçin', ''));
+        sheetSelect.disabled = true;
+        headerRowSelect.replaceChildren(new Option('Önce dosya seçin', ''));
+        headerRowSelect.disabled = true;
+        previewSummary.textContent = 'Aktarım tamamlandı.';
+        await loadSummary();
+      } catch (error) {
+        setStatus(error.message, 'error');
+      } finally {
+        updateReadyState();
+      }
+    });
+
+    loadSummary().catch((error) => {
+      datasetSelect.replaceChildren(new Option('Excel türleri yüklenemedi', ''));
+      history.innerHTML = '<div class="empty">Aktarım geçmişi alınamadı.</div>';
+      setStatus(error.message, 'error');
+    });
+  </script>
+</body>
+</html>

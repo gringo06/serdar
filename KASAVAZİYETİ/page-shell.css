@@ -1,0 +1,82 @@
+main,
+html.embedded-cash-page body > main {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 12px 18px 24px;
+}
+
+.page-crumb,
+.crumb {
+  margin: 0 0 8px;
+  color: #697780;
+  font-size: 12px;
+}
+
+main > h1,
+.page-title-row h1 {
+  margin: 0 0 12px;
+  color: #203849;
+  font: 700 28px/34px Arial, sans-serif;
+}
+
+.content-tabs,
+.report-card,
+.cash-workspace-card,
+html.embedded-cash-page .cash-workspace-card {
+  width: 100%;
+}
+
+.cash-workspace-card {
+  overflow: hidden;
+  border: 1px solid #d8e0e5;
+  border-top: 0;
+  border-radius: 0;
+  background: #fff;
+  box-shadow: 0 10px 30px #20384912;
+}
+
+.content-tabs {
+  background: transparent;
+}
+
+.content-tabs .tabs,
+html.embedded-cash-page .content-tabs .tabs {
+  gap: 7px;
+  margin: 0;
+  padding: 0 18px;
+  border-bottom: 20px solid #d50032;
+  height: 50px;
+}
+
+.cash-card-body,
+html.embedded-cash-page .cash-card-body {
+  padding: 40px;
+}
+
+.content-tabs + .cash-workspace-card,
+.report-card {
+  margin-top: 0;
+}
+
+.report-card {
+  overflow: hidden;
+  border: 1px solid #d8e0e5;
+  border-top: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: 0 10px 30px #20384912;
+}
+
+.report-tabs {
+  gap: 7px;
+  margin: 0;
+  padding: 0 18px;
+  border-bottom: 20px solid #d50032;
+  height: 50px;
+
+}
+
+.report-card-body {
+  padding: 40px;
+}

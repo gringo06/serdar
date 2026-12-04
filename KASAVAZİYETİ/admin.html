@@ -1,0 +1,1526 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <title>Yönetim | Kasa Vaziyeti</title>
+  <script>if (new URLSearchParams(location.search).get('embedded') === '1') document.documentElement.classList.add('embedded-admin-page');</script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <style>
+    *, *::before, *::after { font-family: "Open Sans", Arial, sans-serif !important; }
+    :root{font-family:Inter,"Segoe UI",Arial,sans-serif;color:#172b27;background:#f2f6f3;font-synthesis:none}*{box-sizing:border-box}body{margin:0}.top{background:#123c2c;color:#fff;padding:18px max(24px,calc((100vw - 1360px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px}.top h1{font-size:20px;margin:0}.top p{margin:5px 0 0;color:#c4dacf;font-size:14px}.top-actions{display:flex;gap:10px}.button,button{font:inherit;border:0;border-radius:8px;padding:10px 14px;cursor:pointer}.top a{color:white;text-decoration:none;border:1px solid #ffffff60;border-radius:8px;padding:10px 14px}.top button{color:#123c2c;background:#fff}.wrap{max-width:1360px;margin:26px auto;padding:0 24px}.stats{display:flex;gap:12px;margin-bottom:18px}.stat{flex:1;background:#e5f3eb;border-radius:10px;padding:14px}.stat strong{display:block;font-size:22px}.stat span{font-size:12px;color:#557063}.grid{display:grid;grid-template-columns:minmax(300px,370px) minmax(0,1fr);gap:18px;align-items:start}.card{background:#fff;border:1px solid #dce7e1;border-radius:14px;padding:20px;box-shadow:0 5px 18px #183b2c08}.card h2{font-size:18px;margin:0 0 7px}.hint,.footnote{color:#728179;font-size:12px;line-height:1.5}.hint{margin:0 0 15px}label{display:block;font-size:13px;font-weight:650;margin:12px 0 5px}input,select{width:100%;padding:9px 10px;border:1px solid #bdcbc3;border-radius:8px;font:inherit;background:white}input:focus,select:focus{outline:3px solid #b9ead4;border-color:#168354}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}button.primary{margin-top:15px;background:#147d50;color:#fff;font-weight:700}.button-muted{background:#e6eee9;color:#34483e}.message{min-height:20px;color:#a13223;font-size:13px}.tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}.tabs button{background:#e6eee9;color:#34483e}.tabs button.selected{background:#147d50;color:white}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.toolbar input{max-width:300px}.table-wrap{overflow:auto;max-height:72vh}table{border-collapse:collapse;width:100%;font-size:12px;min-width:1120px}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid #e7ede9;vertical-align:middle}th{position:sticky;top:0;background:#f7faf8;color:#5b6d63;font-size:11px;z-index:1}.small-select{min-width:155px;padding:7px}.status{color:#18734c;font-weight:700}.inactive{color:#a13223;font-weight:700}.muted{color:#718078}.inline{display:flex;gap:7px;align-items:center;white-space:nowrap}.inline input{width:17px}.inline label{margin:0}.inline button{padding:7px 9px;background:#e6eee9;font-size:12px}.footnote{margin-top:12px}@media(max-width:1000px){.grid{grid-template-columns:1fr}.table-wrap{max-height:none}}@media(max-width:600px){.top{padding:15px}.wrap{padding:0 12px}.stats{flex-direction:column}.two{grid-template-columns:1fr}.toolbar{align-items:stretch;flex-direction:column}}
+    .menu-admin{margin-bottom:18px}.menu-admin-form{display:grid;grid-template-columns:140px minmax(180px,1fr) minmax(180px,1fr) 110px;gap:0 12px}.menu-admin-form .wide{grid-column:1/-1}.menu-role-grid{display:flex;flex-wrap:wrap;gap:8px}.menu-role-option{display:inline-flex;align-items:center;gap:6px;margin:0;padding:7px 9px;border:1px solid #e1e8e4;border-radius:20px;color:#34483e;background:#fbfcfb;font-size:12px}.menu-role-option input{width:auto;margin:0}.menu-admin-list{display:grid;gap:7px;margin-top:16px}.menu-admin-row{display:grid;grid-template-columns:54px minmax(150px,1fr) minmax(120px,.8fr) minmax(140px,1fr) auto;align-items:center;gap:10px;padding:11px 12px;border:1px solid #e1e8e4;border-radius:9px}.menu-admin-row strong{color:#203849}.menu-level-badge{width:max-content;padding:4px 7px;border-radius:6px;color:#a91a3c;background:#fae8ed;font-size:11px;font-weight:700}.menu-admin-row small{color:#728179}.menu-admin-actions{display:flex;gap:5px}.menu-admin-actions button{padding:7px 9px;background:#e6eee9;color:#34483e;font-size:12px}.menu-admin-actions button.danger{color:#a13223;background:#f8e7e4}.menu-admin-empty{padding:14px;border:1px dashed #cbd5cf;border-radius:8px;color:#728179;font-size:13px}@media(max-width:850px){.menu-admin-form{grid-template-columns:1fr 1fr}.menu-admin-row{grid-template-columns:50px 1fr auto}.menu-admin-row .menu-path,.menu-admin-row .menu-roles{grid-column:2}.menu-admin-actions{grid-column:3;grid-row:1/4;flex-direction:column}}@media(max-width:600px){.menu-admin-form{grid-template-columns:1fr}.menu-admin-form .wide{grid-column:auto}.menu-admin-row{grid-template-columns:42px 1fr}.menu-admin-row .menu-path,.menu-admin-row .menu-roles,.menu-admin-actions{grid-column:2;grid-row:auto}.menu-admin-actions{flex-direction:row}}
+    .menu-admin-form textarea{width:100%;min-height:74px;resize:vertical;padding:9px 10px;border:1px solid #bdcbc3;border-radius:8px;font:inherit;line-height:1.45;background:#fff}.menu-admin-form textarea:focus{outline:3px solid #b9ead4;border-color:#168354}.menu-guide-status{display:block;margin-top:3px;color:#728179;font-size:11px}
+    .get-request-admin{margin-bottom:18px}.get-request-guide{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:16px 0;padding:12px;border:1px solid #e3e8ec;border-radius:10px;background:#f7f9fa}.get-request-guide article{min-width:0;padding:11px;border-left:3px solid #d50032}.get-request-guide strong{display:block;color:#203849;font-size:12px}.get-request-guide p{margin:4px 0 0;color:#6d7a82;font-size:11px;line-height:1.45}.get-request-help{margin:0 0 16px;padding:12px 14px;border-left:3px solid #315b7b;border-radius:0 7px 7px 0;color:#53636d;background:#f1f5f7;font-size:12px;line-height:1.6}.get-request-help strong{color:#203849}.get-request-form{display:grid;grid-template-columns:minmax(180px,1fr) minmax(180px,1fr) minmax(180px,1fr);gap:0 12px}.get-request-form .wide{grid-column:1/-1}.get-request-form label{display:grid;gap:5px}.get-request-form .field-help{display:block;color:#7a878e;font-size:10px;font-weight:400;line-height:1.4}.get-request-form textarea{width:100%;min-height:92px;resize:vertical;padding:9px 10px;border:1px solid #bdcbc3;border-radius:8px;font:inherit;line-height:1.45;background:#fff}.get-request-form textarea:focus{outline:3px solid #d500321a;border-color:#d50032}.get-request-list-heading{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:24px;padding-top:16px;border-top:1px solid #e3e8ec}.get-request-list-heading strong{color:#203849;font-size:14px}.get-request-list-heading span{color:#7a878e;font-size:11px}.get-request-list{display:grid;gap:8px;margin-top:10px}.get-request-row{display:grid;grid-template-columns:minmax(160px,1fr) minmax(170px,1.1fr) minmax(180px,.9fr) auto;align-items:center;gap:12px;padding:13px;border:1px solid #e1e7eb;border-radius:9px;background:#fff}.get-request-row strong{display:block;color:#203849}.get-request-row small{display:block;margin-top:3px;color:#72808a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.get-request-row .get-request-actions{display:flex;gap:5px}.get-request-meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}.get-request-meta span{padding:3px 6px;border-radius:5px;color:#53636d;background:#f1f4f6;font-size:10px}.get-request-actions button{padding:7px 9px;border:1px solid #dce3e8;border-radius:7px;color:#3c4c56;background:#f5f7f8;font-size:12px}.get-request-actions button.danger{color:#a13223;background:#fff4f2}.get-request-status{display:inline-block;margin-top:5px;padding:3px 6px;border-radius:5px;color:#16794d;background:#e8f6ee;font-size:10px;font-weight:700}.get-request-status.off{color:#a13223;background:#fbeceb}@media(max-width:1000px){.get-request-guide{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:850px){.get-request-form{grid-template-columns:1fr 1fr}.get-request-row{grid-template-columns:1fr 1fr}.get-request-row .get-request-actions{justify-content:flex-end;grid-column:2}}@media(max-width:600px){.get-request-guide{grid-template-columns:1fr}.get-request-form{grid-template-columns:1fr}.get-request-form .wide{grid-column:auto}.get-request-row{grid-template-columns:1fr}.get-request-row .get-request-actions{justify-content:flex-start;grid-column:auto}}
+  </style>
+  <style>
+    html.embedded-admin-page, html.embedded-admin-page body { background: transparent; }
+    html.embedded-admin-page .top { display: none; }
+    html.embedded-admin-page .wrap { max-width: none; margin: 0; padding: 0; }
+    html.embedded-admin-page .grid { grid-template-columns: minmax(280px,340px) minmax(0,1fr); }
+    .database-panel { min-width: 0; overflow: hidden; border: 1px solid #dce3e8; border-radius: 12px; background: #fff; box-shadow: 0 7px 22px #2038490a; }
+    #database-status-frame { display: block; width: 100%; min-height: 680px; border: 0; background: transparent; }
+    #banka-nhf-exit-frame { display: block; width: 100%; min-height: 680px; border: 0; background: transparent; }
+    #active-wrap[hidden], #cancel-edit[hidden] { display: none !important; }
+    @media(max-width:900px) { html.embedded-admin-page .grid { grid-template-columns: 1fr; } }
+  </style>
+  <style>
+    .slide-admin{margin-bottom:18px}.slide-admin form{display:grid;grid-template-columns:minmax(150px,.7fr) minmax(220px,1.2fr) minmax(150px,.7fr);gap:0 14px}.slide-admin .wide{grid-column:1/-1}.slide-admin textarea{width:100%;min-height:82px;resize:vertical;padding:10px;border:1px solid #bdcbc3;border-radius:8px;font:inherit}.slide-admin-list{display:grid;gap:9px;margin-top:16px}.slide-admin-item{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:13px;border:1px solid #e1e8e4;border-radius:10px}.slide-admin-item strong{display:block;color:#203849}.slide-admin-item p{margin:4px 0;color:#64756d;font-size:12px}.slide-admin-item small{color:#728179}.slide-admin-actions{display:flex;gap:6px}.slide-admin-actions button{padding:7px 9px;background:#e6eee9;color:#34483e;font-size:12px}.slide-admin-actions button.danger{color:#a13223;background:#f8e7e4}.slide-admin .toggle{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:13px}.slide-admin .toggle input{width:auto}.slide-admin-empty{padding:14px;border:1px dashed #cbd5cf;border-radius:8px;color:#728179;font-size:13px}@media(max-width:700px){.slide-admin form{grid-template-columns:1fr}.slide-admin .wide{grid-column:auto}.slide-admin-item{grid-template-columns:1fr}.slide-admin-actions{flex-wrap:wrap}}
+  </style>
+  <style>
+    :root{font-family:Inter,"Segoe UI",Arial,sans-serif;color:#203849;background:#f2f5f7;font-synthesis:none}body{color:#263943;background:#f2f5f7}.top{position:sticky;top:0;z-index:20;justify-content:flex-start;padding:12px max(24px,calc((100vw - 1440px)/2));border-bottom:3px solid #d50032;background:#fff;color:#203849;box-shadow:0 5px 20px #2038490c}.top-brand{display:flex;min-width:0;align-items:center;gap:18px}.admin-logo{width:220px;max-height:52px;object-fit:contain;padding-right:18px;border-right:1px solid #dce3e8}.top h1{font-size:18px;letter-spacing:-.02em}.top p{color:#d50032;font-size:13px;font-weight:650}.top-actions{margin-left:auto}.top a{border-color:#cbd6dd;color:#203849;background:#fff}.top a:hover{border-color:#203849;background:#f4f7f8}.top button{color:#fff;background:#d50032}.top button:hover{background:#b9002b}.wrap{max-width:1500px;margin:22px auto;padding:0 22px}.admin-shell{display:grid;grid-template-columns:230px minmax(0,1fr);gap:18px;align-items:start}.admin-nav{position:sticky;top:94px;display:grid;gap:5px;padding:13px;border:1px solid #dce3e8;border-radius:12px;background:#fff;box-shadow:0 6px 22px #2038490a}.admin-nav-label{margin:3px 9px 8px;color:#829099;font-size:10px;font-weight:800;letter-spacing:.11em}.admin-nav button,.admin-nav a{display:flex;width:100%;min-height:42px;align-items:center;gap:10px;padding:9px 10px;border:0;border-radius:8px;color:#43535c;background:transparent;font:600 13px inherit;text-align:left;text-decoration:none;cursor:pointer}.admin-nav button:hover,.admin-nav a:hover{color:#203849;background:#f2f5f7}.admin-nav button.selected{color:#a90029;background:#fce9ee}.admin-nav-icon{display:grid;width:24px;height:24px;flex:0 0 24px;place-items:center;border-radius:7px;color:#c5002e;background:#fbe7ec;font-size:11px;font-weight:800}.admin-nav-divider{height:1px;margin:7px 2px;background:#e8edf0}.admin-content{min-width:0}.admin-content>[data-admin-panel][hidden]{display:none!important}.card{border-color:#dce3e8;border-radius:12px;box-shadow:0 7px 22px #2038490a}.card h2{color:#203849}.hint,.footnote{color:#6d7a82}.stats{gap:12px}.stat{border:1px solid #e8d5da;border-top:3px solid #d50032;border-radius:10px;background:#fff}.stat strong{color:#203849}.stat span{color:#75828a}.button,button{border-radius:7px}.card button.primary{background:#d50032;color:#fff}.card button.primary:hover{background:#b9002b}.button-muted,.tabs button,.menu-admin-actions button,.slide-admin-actions button{border:1px solid #dce3e8;background:#f5f7f8;color:#3c4c56}.tabs button.selected{border-color:#d50032;background:#d50032;color:#fff}.menu-role-option{border-color:#dce3e8;color:#394b56;background:#f8fafb}.menu-admin-row,.slide-admin-item{border-color:#e1e7eb;background:#fff}.menu-level-badge{color:#b9002b;background:#fde9ee}.table-wrap{border:1px solid #e2e8ec;border-radius:9px}.table-wrap th{background:#f4f6f8;color:#53636d}.status{color:#16794d}.inactive{color:#b42332}.input:focus,input:focus,select:focus,.slide-admin textarea:focus{outline:3px solid #d500321a;border-color:#d50032}.admin-content .grid{grid-template-columns:minmax(300px,360px) minmax(0,1fr)}
+    .admin-nav button,.admin-nav a{font-family:inherit;font-size:13px;font-weight:600}
+    @media(max-width:1100px){.admin-content .grid{grid-template-columns:1fr}.admin-nav{top:80px}}
+    @media(max-width:900px){.admin-shell{grid-template-columns:1fr}.admin-nav{position:relative;top:auto;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center}.admin-nav-label,.admin-nav-divider{grid-column:1/-1}.admin-nav-label{margin-bottom:0}.admin-nav button,.admin-nav a{min-height:38px}.admin-content .grid{grid-template-columns:1fr}}
+    @media(max-width:600px){.top{padding:12px 14px;flex-wrap:wrap}.top-brand{gap:10px}.admin-logo{width:140px;max-height:40px;padding-right:10px}.top h1{font-size:15px}.top p{font-size:11px}.top-actions{margin-left:auto}.top-actions a,.top-actions button{padding:8px 10px;font-size:12px}.wrap{margin:14px auto;padding:0 10px}.admin-nav{grid-template-columns:1fr 1fr;padding:9px}.admin-nav button,.admin-nav a{font-size:12px}.admin-content .stats{flex-direction:column}}
+  </style>
+  <style>
+    .personnel-record-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0 22px}.personnel-record-form>label{display:grid;gap:5px;color:#53636d;font-size:12px;font-weight:650}.personnel-record-form input:not([type=checkbox]),.personnel-record-form select{width:100%;min-width:0;padding:9px 10px;border:1px solid #dce3e8;border-radius:7px;background:#fff;font:13px inherit}.select-with-action{display:flex;min-width:0;gap:5px}.select-with-action select{flex:1}.select-with-action button{width:38px;flex:0 0 38px;border:1px solid #f0d0d9;border-radius:7px;color:#b9002b;background:#fff5f7;font-size:21px;line-height:1;cursor:pointer}.select-with-action button:hover{color:#fff;background:#d50032}.personnel-record-form .wide{grid-column:1/-1}.personnel-record-form .record-active{display:flex;align-items:center;gap:8px}.personnel-record-table{overflow:auto}.personnel-record-table table{min-width:1150px}.personnel-record-table td:last-child{white-space:nowrap}.personnel-record-actions{display:flex;gap:5px}.personnel-record-actions button{padding:6px 8px}.record-status{font-weight:700}.record-status.off{color:#b42332}.personnel-option-dialog{width:min(480px,calc(100vw - 28px));max-height:min(680px,calc(100vh - 30px));padding:20px;border:1px solid #dce3e8;border-radius:13px;color:#283943;background:#fff;box-shadow:0 25px 70px #132b3d35}.personnel-option-dialog::backdrop{background:#142a3a66;backdrop-filter:blur(2px)}.option-dialog-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.option-dialog-top h2{margin:0;font-size:19px}.option-dialog-top .eyebrow{margin:0 0 4px;color:#d50032;font-size:10px;font-weight:800;letter-spacing:.09em;text-transform:uppercase}.option-close{width:32px;height:32px;border:0;border-radius:8px;color:#53636d;background:#f1f4f6;font-size:22px;cursor:pointer}.sort-priority-editor{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;padding:10px;border:1px solid #e3e9ed;border-radius:8px;background:#f7f9fa}.sort-priority-editor strong,.sort-priority-editor span{grid-column:1/-1}.sort-priority-editor span{color:#78858d;font-size:11px}.sort-priority-editor label{display:grid;gap:4px;color:#53636d;font-size:11px}.sort-priority-editor select{padding:7px;border:1px solid #dce3e8;border-radius:6px;background:#fff}.sort-priority-editor button{grid-column:1/-1}.option-editor{display:flex;gap:8px}.option-editor input{min-width:0;flex:1;padding:10px;border:1px solid #dce3e8;border-radius:7px;font:14px inherit}.option-editor input[type="number"]{max-width:100px;flex:0 0 100px}.option-editor button{white-space:nowrap}.option-sort-field[hidden]{display:none}.personnel-option-list{display:grid;gap:7px;max-height:360px;overflow:auto}.personnel-option-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 11px;border:1px solid #e3e9ed;border-radius:8px}.personnel-option-item strong{color:#344751;font-size:13px}.personnel-option-item small{display:block;margin-top:2px;color:#78858d;font-size:10px}.personnel-option-actions{display:flex;gap:5px}.personnel-option-actions button{padding:6px 8px;border:1px solid #dce3e8;border-radius:6px;color:#344751;background:#f5f7f8;font-size:11px;cursor:pointer}.personnel-option-actions button[data-option-delete]{color:#a13223;background:#fff4f2}.option-empty{padding:18px;border:1px dashed #d5dde2;border-radius:8px;color:#78858d;text-align:center;font-size:12px}@media(max-width:750px){.personnel-record-form{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:500px){.personnel-record-form{grid-template-columns:1fr}.personnel-record-form .wide{grid-column:auto}.sort-priority-editor{grid-template-columns:1fr}}
+  </style>
+  <style>
+    .email-local{display:flex;min-width:0;align-items:stretch}.email-local input{flex:1;border-radius:7px 0 0 7px!important}.email-local span{display:flex;align-items:center;padding:0 9px;border:1px solid #dce3e8;border-left:0;border-radius:0 7px 7px 0;color:#61717a;background:#f4f6f8;font-size:12px;white-space:nowrap}
+  </style>
+  <style>
+    .obim-area-list,.obim-machine-area-list{display:grid;gap:8px;margin-top:12px}.obim-area-row,.obim-machine-area-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px;border:1px solid #e1e7eb;border-radius:9px;background:#fff}.obim-area-row strong,.obim-machine-area-row strong{display:block;color:#203849}.obim-area-row small,.obim-machine-area-row small{display:block;margin-top:3px;color:#72808a}.obim-area-actions{display:flex;gap:5px}.obim-area-actions button,.obim-machine-area-row button{padding:7px 9px;border:1px solid #dce3e8;border-radius:7px;color:#3c4c56;background:#f5f7f8;font-size:12px}.obim-area-actions button.danger{color:#a13223;background:#fff4f2}.obim-machine-area-row{grid-template-columns:minmax(110px,.55fr) minmax(110px,.45fr) minmax(170px,1fr) auto}.obim-machine-area-row label{display:grid;gap:4px;margin:0;color:#53636d;font-size:11px;font-weight:650}.obim-machine-area-row input,.obim-machine-area-row select{width:100%;min-width:0;padding:8px;border:1px solid #dce3e8;border-radius:7px;background:#fff;font:13px inherit}.obim-machine-save-group{display:grid;justify-items:start;gap:4px}.obim-machine-save-status{min-height:15px;color:#72808a;font-size:10px;line-height:1.4}.obim-machine-save-status.success{color:#18794e;font-weight:700}.obim-machine-save-status.error{color:#a13223;font-weight:650}.obim-machine-area-row button:disabled{cursor:wait;opacity:.7}.obim-area-empty{padding:14px;border:1px dashed #cbd5cf;border-radius:8px;color:#728179;font-size:13px}.obim-area-form{display:grid;grid-template-columns:minmax(220px,1fr) auto;align-items:end;gap:10px}.obim-area-form label{margin:0}.obim-area-form button{margin:0}.obim-area-form .message{grid-column:1/-1}@media(max-width:600px){.obim-area-form,.obim-area-row,.obim-machine-area-row{grid-template-columns:1fr}.obim-area-form .message{grid-column:auto}.obim-area-actions{flex-wrap:wrap}}
+  </style>
+  <style>
+    .banknote-admin-grid{display:grid;grid-template-columns:minmax(280px,.8fr) minmax(0,1.2fr);gap:18px;align-items:start}.banknote-admin-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px;margin:12px 0 18px}.banknote-admin-form label{display:grid;gap:5px;margin:0 0 10px;color:#53636d;font-size:12px}.banknote-admin-form .wide{grid-column:1/-1}.banknote-admin-form input:not([type=checkbox]),.banknote-admin-form select,.banknote-admin-form textarea{width:100%;min-width:0;padding:9px 10px;border:1px solid #dce3e8;border-radius:7px;background:#fff;font:13px inherit}.banknote-admin-form textarea{min-height:62px;resize:vertical}.banknote-admin-form .banknote-active{display:flex;align-items:center;gap:7px}.banknote-admin-form .banknote-active input{width:auto}.banknote-admin-form button{margin:4px 6px 0 0}.banknote-admin-group{margin-top:16px;padding-top:14px;border-top:1px solid #e3e9ed}.banknote-admin-group h3{margin:0 0 8px;color:#344751;font-size:14px}.banknote-admin-list{display:grid;gap:7px}.banknote-admin-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border:1px solid #e1e7eb;border-radius:8px;background:#fff}.banknote-admin-row strong{display:block;color:#344751;font-size:12px}.banknote-admin-row small{display:block;margin-top:3px;color:#72808a;font-size:11px}.banknote-admin-row button{padding:6px 8px;border:1px solid #dce3e8;color:#3c4c56;background:#f5f7f8;font-size:11px}.banknote-admin-row button.danger{color:#a13223;background:#fff4f2}.banknote-admin-empty{padding:12px;border:1px dashed #d1dbe0;border-radius:8px;color:#72808a;font-size:12px}.banknote-import-file{display:grid;gap:6px;margin:8px 0;color:#53636d;font-size:12px;font-weight:650}.banknote-import-file input{padding:8px;border:1px solid #dce3e8;border-radius:7px;background:#fff}.banknote-import-summary{min-height:20px;margin:7px 0;color:#53636d;font-size:12px}.banknote-import-summary.error{color:#a13223}.banknote-import-summary.success{color:#16794d}@media(max-width:900px){.banknote-admin-grid{grid-template-columns:1fr}}@media(max-width:600px){.banknote-admin-form{grid-template-columns:1fr}.banknote-admin-form .wide{grid-column:auto}}
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="top-brand"><img class="admin-logo" src="/logo/logo.png" alt="TCMB"><div><h1>Kasa Vaziyeti · Yönetim</h1><p id="welcome">Yükleniyor…</p></div></div>
+    <div class="top-actions"><a href="/">Uygulamaya dön</a><button id="logout">Çıkış yap</button></div>
+  </header>
+  <main class="wrap">
+    <div class="admin-shell">
+    <nav class="admin-nav" aria-label="Yönetim bölümleri">
+      <p class="admin-nav-label">YÖNETİM PANELİ</p>
+      <button type="button" data-admin-view="overview"><span class="admin-nav-icon">Ö</span>Genel görünüm</button>
+      <button class="selected" type="button" data-admin-view="menu"><span class="admin-nav-icon">M</span>Menü ve yetkiler</button>
+      <button type="button" data-admin-view="get-requests"><span class="admin-nav-icon">G</span>GET istekleri</button>
+      <button type="button" data-admin-view="tediye-banks"><span class="admin-nav-icon">B</span>Tediye bankaları</button>
+      <button type="button" data-admin-view="banka-nhf-exit"><span class="admin-nav-icon">S</span>Banka/NHF saatleri</button>
+      <button type="button" data-admin-view="obim-areas"><span class="admin-nav-icon">A</span>OBİM makine alanları</button>
+      <button type="button" data-admin-view="content"><span class="admin-nav-icon">D</span>Duyuru ve etkinlikler</button>
+      <button type="button" data-admin-view="personnel"><span class="admin-nav-icon">P</span>Personel yönetimi</button>
+      <button type="button" data-admin-view="personnel-records"><span class="admin-nav-icon">L</span>Personel kayıtları</button>
+      <button type="button" data-admin-view="banknote-depots"><span class="admin-nav-icon">K</span>Banknot depoları</button>
+      <span class="admin-nav-divider"></span>
+      <button type="button" data-admin-view="database"><span class="admin-nav-icon">V</span>Veritabanı durumu</button>
+    </nav>
+    <div class="admin-content">
+    <section class="stats" data-admin-panel="overview"><div class="stat"><strong id="user-count">—</strong><span>Toplam personel</span></div><div class="stat"><strong id="active-count">—</strong><span>Etkin personel</span></div><div class="stat"><strong id="session-count">—</strong><span>Oturum kaydı</span></div></section>
+    <section class="card menu-admin" id="menu-management" data-admin-panel="menu">
+      <h2>Sol menü yapısı ve rol erişimleri</h2>
+      <p class="hint">Menüyü 1., 2. ve 3. basamakta oluşturun. Her öğe için görünür olacak rolleri seçin; sayfa yolunu daha sonra da ekleyebilirsiniz.</p>
+      <form id="menu-form" class="menu-admin-form">
+        <div><label for="menu-level">Basamak</label><select id="menu-level" name="level"><option value="1">1. basamak</option><option value="2">2. basamak</option><option value="3">3. basamak</option></select></div>
+        <div><label for="menu-parent">Üst menü</label><select id="menu-parent" name="parentId"><option value="">Üst menü yok</option></select></div>
+        <div><label for="menu-title">Menü adı</label><input id="menu-title" name="title" maxlength="100" required placeholder="Örn. Kasa İşlemleri"></div>
+        <div><label for="menu-group">Bölüm başlığı</label><input id="menu-group" name="groupLabel" maxlength="40" value="Ana Menü" placeholder="Örn. Ana Menü"></div>
+        <div><label for="menu-order">Sıra</label><input id="menu-order" name="sortOrder" type="number" min="0" max="9999" value="0"></div>
+        <div class="wide"><label for="menu-path">Sayfa yolu (isteğe bağlı)</label><input id="menu-path" name="pagePath" maxlength="200" placeholder="Örn. /kasa"></div>
+        <div class="wide"><label for="menu-guide-summary">Menü rehber açıklaması (isteğe bağlı)</label><textarea id="menu-guide-summary" name="guideSummary" maxlength="500" placeholder="Bu menünün ne işe yaradığını kısa ve net yazın."></textarea></div>
+        <div class="wide"><label for="menu-guide-actions">Menü rehber maddeleri (isteğe bağlı)</label><textarea id="menu-guide-actions" name="guideActions" maxlength="1400" placeholder="Her satıra bir madde yazın.&#10;Mevcut kayıtları görüntüle&#10;Günlük hareketleri kontrol et"></textarea><p class="hint">En fazla 8 madde; her madde en fazla 160 karakter. Açıklama ve maddeler boşsa rehber kartı görünmez.</p></div>
+        <div class="wide"><label>Bu menüyü görebilecek roller</label><div class="menu-role-grid" id="menu-role-list"></div><p class="hint">Bir alt menüye erişimi olan kullanıcı, gerekli üst başlıkları menü ağacında görür.</p></div>
+        <label class="inline wide"><input id="menu-active" type="checkbox" checked> Menü etkin</label>
+        <div class="wide"><button class="primary" id="menu-submit" type="submit">Menü öğesi ekle</button> <button class="button-muted" id="menu-cancel" type="button" hidden>Düzenlemeyi iptal et</button><span class="message" id="menu-message" role="status"></span></div>
+      </form>
+      <div id="menu-admin-list" class="menu-admin-list" aria-live="polite"><div class="menu-admin-empty">Menü öğeleri yükleniyor…</div></div>
+    </section>
+    <section class="card get-request-admin" id="get-request-management" data-admin-panel="get-requests" hidden>
+      <h2>GET istekleri ve payload yönetimi</h2>
+      <p class="hint">Her dış servis için ayrı bir GET tanımı oluşturun. Bu tanım; sayfa bağlantısını, istek adresini, sabit payload’ı, seçilebilir payload seçeneklerini ve kullanıcıdan alınacak değişken alanları birlikte yönetir.</p>
+      <div class="get-request-guide" aria-label="GET tanımı kullanım rehberi">
+        <article><strong>1 · Tanım</strong><p>GET adı ve uygulama yolu, menüde ve kullanıcı ekranında görünen kimliktir.</p></article>
+        <article><strong>2 · İstek</strong><p>URL ve başlıklar, dış servise hangi adrese ve hangi HTTP bilgileriyle gidileceğini belirler.</p></article>
+        <article><strong>3 · Payload</strong><p>Sabit veya seçilebilir payload seçenekleri, servise gönderilecek temel sorguyu oluşturur.</p></article>
+        <article><strong>4 · Parametre</strong><p>Limit, tarih veya depo gibi değişken alanlar kullanıcıya ayrı seçim kutusu olarak gösterilir.</p></article>
+      </div>
+      <div class="get-request-help"><strong>Nasıl çalışır?</strong> Önce bu panelde GET tanımını oluşturun. Daha sonra kullanıcı ekranında bu tanım seçildiğinde URL, payload ve parametre alanları otomatik gelir. İlk cevap kaydedildiğinde başlıklar ve satırlar aynı GET tanımına bağlanır; farklı GET’lerin verileri birbirine karışmaz.</div>
+      <form id="get-request-form" class="get-request-form">
+        <input type="hidden" name="id">
+        <label>GET sayfası adı<input name="name" maxlength="100" placeholder="Örn. Günlük sayılmamış kap"><small class="field-help">Kullanıcı ekranındaki seçim ve menü adı.</small></label>
+        <label>Uygulama yolu<input name="pagePath" maxlength="200" placeholder="Örn. /getistegi/gunluk-kap"><small class="field-help">Sadece /getistegi/slug biçiminde, benzersiz bir yol yazın.</small></label>
+        <label>İstek URL’si<input name="requestUrl" maxlength="500" type="url" placeholder="https://ornek.gov.tr/api/veri"><small class="field-help">Dış servisin http:// veya https:// ile başlayan adresi.</small></label>
+        <label>Veri kümesi anahtarı<input name="datasetKey" maxlength="100" placeholder="Boş bırakılırsa GET adından otomatik oluşturulur"><small class="field-help">Kayıtların mantıksal ayrımı için kullanılır.</small></label>
+        <div class="wide"><label>Temel payload / sorgu parametreleri<textarea name="payload" maxlength="20000" placeholder="JSON veya query parametrelerini yazın.&#10;Örn. {&quot;tarih&quot;:&quot;2026-11-13&quot;}"></textarea><small class="field-help">Tek ve değişmeyen bir payload kullanacaksanız buraya yazın.</small></label></div>
+        <div class="wide"><label>Seçilebilir payload seçenekleri (JSON)<textarea name="payloadOptionsJson" maxlength="24000" placeholder='Örn. [{"name":"Limitli sorgu","payload":"{\"limit\":100}"},{"name":"Tarih sorgusu","payload":"{\"tarih\":\"2026-11-13\"}"}]'></textarea><small class="field-help">Birden fazla hazır sorgu varsa kullanıcı ekranında seçim kutusu oluşur. Boş bırakırsanız temel payload kullanılır.</small></label></div>
+        <div class="wide"><label>Değişken payload parametreleri (JSON)<textarea name="parametersJson" maxlength="16000" placeholder='Örn. [{"key":"depoAdi","label":"Depo adı","type":"select","options":[{"value":"Ankara","label":"Ankara"}]}]'></textarea><small class="field-help">Seçilen payload’a eklenir. Türler: text, number, date, select. Limit, tarih ve depo gibi kullanıcıya sorulacak alanları burada tanımlayın.</small></label></div>
+        <div class="wide"><label>İstek başlıkları (isteğe bağlı)<textarea name="requestHeaders" maxlength="10000" placeholder="Her satıra Header: değer yazın."></textarea><small class="field-help">Yetkilendirme veya özel servis başlıkları gerekiyorsa Header: değer biçiminde girin.</small></label></div>
+        <label class="inline"><input name="active" type="checkbox" checked> GET tanımı etkin</label>
+        <div class="wide"><button class="primary" id="get-request-submit" type="submit">GET tanımı ekle</button> <button class="button-muted" id="get-request-cancel" type="button" hidden>Vazgeç</button><span class="message" id="get-request-message" role="status"></span></div>
+      </form>
+      <div class="get-request-list-heading"><strong>Tanımlı GET istekleri</strong><span>Etkin tanımlar kullanıcı ekranında seçilebilir.</span></div>
+      <div id="get-request-admin-list" class="get-request-list" aria-live="polite"><div class="menu-admin-empty">GET tanımları yükleniyor…</div></div>
+    </section>
+    <section class="card tediye-bank-admin" id="tediye-bank-management" data-admin-panel="tediye-banks" hidden>
+      <h2>Tediye banka listesi</h2>
+      <p class="hint">Tediye Hazırlama ekranındaki “Banka seçiniz...” listesi burada yönetilir. Pasif bankalar kullanıcı ekranında gösterilmez.</p>
+      <form id="tediye-bank-form" class="get-request-form">
+        <input type="hidden" name="id">
+        <label>Banka adı<input name="name" maxlength="160" required placeholder="Örn. Türkiye Cumhuriyet Merkez Bankası"></label>
+        <label>Sıra numarası<input name="sortOrder" type="number" min="0" max="9999" value="0"></label>
+        <label class="inline"><input name="active" type="checkbox" checked> Banka etkin</label>
+        <div class="wide"><button class="primary" id="tediye-bank-submit" type="submit">Banka ekle</button> <button class="button-muted" id="tediye-bank-cancel" type="button" hidden>Vazgeç</button><span class="message" id="tediye-bank-message" role="status"></span></div>
+      </form>
+      <div class="get-request-list-heading"><strong>Kayıtlı bankalar</strong><span>Liste sırası tediye ekranına aynen uygulanır.</span></div>
+      <div id="tediye-bank-list" class="get-request-list" aria-live="polite"><div class="menu-admin-empty">Banka listesi yükleniyor…</div></div>
+      <div class="get-request-list-heading"><strong>NHF firma adları</strong><span>İsim değişikliği mevcut banka eşleşmelerine de uygulanır.</span></div>
+      <form id="tediye-nhf-firm-form" class="get-request-form">
+        <label>NHF 1<input name="firm1" maxlength="120" required></label>
+        <label>NHF 2<input name="firm2" maxlength="120" required></label>
+        <label>NHF 3<input name="firm3" maxlength="120" required></label>
+        <label>NHF 4<input name="firm4" maxlength="120" required></label>
+        <label>NHF 5<input name="firm5" maxlength="120" required></label>
+        <div class="wide"><button class="primary" type="submit">NHF isimlerini kaydet</button><span class="message" id="tediye-nhf-firm-message" role="status"></span></div>
+      </form>
+    </section>
+    <section class="card get-request-admin" id="obim-area-management" data-admin-panel="obim-areas" hidden>
+      <h2>OBİM makine alanları</h2>
+      <p class="hint">Alan adlarını ekleyin, düzenleyin veya silin; kayıtlı alanları makinelere atayın. Bir alan silindiğinde o alandaki makineler “Alan atanmamış” durumuna alınır.</p>
+      <form id="obim-area-form" class="obim-area-form">
+        <label>Alan adı<input name="name" maxlength="80" required placeholder="Örn. Ana Salon"></label>
+        <div><button class="primary" id="obim-area-submit" type="submit">Alan ekle</button> <button class="button-muted" id="obim-area-cancel" type="button" hidden>Vazgeç</button></div>
+        <span class="message" id="obim-area-message" role="status"></span>
+      </form>
+      <div class="get-request-list-heading"><strong>Kayıtlı alanlar</strong><span>Alan adı ve kullanım bilgisi</span></div>
+      <div id="obim-area-list" class="obim-area-list" aria-live="polite"><div class="obim-area-empty">Alanlar yükleniyor…</div></div>
+      <div class="get-request-list-heading"><strong>Makine ayarları</strong><span>Her makinenin hızını ve alanını buradan düzenleyin.</span></div>
+      <div id="obim-machine-area-list" class="obim-machine-area-list" aria-live="polite"><div class="obim-area-empty">Makineler yükleniyor…</div></div>
+    </section>
+    <section class="card slide-admin" id="slide-management" data-admin-panel="content">
+      <h2>Ana sayfa slider’ı</h2>
+      <p class="hint">Duyuru ve etkinlik içerikleri ana sayfadaki slider’da gösterilir. Yalnızca yayındaki içerikler çalışanlara görünür.</p>
+      <form id="slide-form">
+        <div><label for="slide-kind">İçerik türü</label><select id="slide-kind" name="kind"><option value="announcement">Duyuru</option><option value="event">Etkinlik</option></select></div>
+        <div><label for="slide-title">Başlık</label><input id="slide-title" name="title" maxlength="160" required></div>
+        <div><label for="slide-date">Tarih etiketi</label><input id="slide-date" name="displayDate" maxlength="40" placeholder="Örn. 18 Kasım 2026"></div>
+        <div class="wide"><label for="slide-summary">Açıklama</label><textarea id="slide-summary" name="summary" maxlength="1200" placeholder="Duyuru veya etkinlik hakkında kısa bilgi"></textarea></div>
+        <label class="toggle wide"><input id="slide-active" type="checkbox" checked> Yayında göster</label>
+        <div class="wide"><button class="primary" id="slide-submit" type="submit">İçeriği yayınla</button> <button class="button-muted" id="slide-cancel" type="button" hidden>Düzenlemeyi iptal et</button><span class="message" id="slide-message" role="status"></span></div>
+      </form>
+      <div class="slide-admin-list" id="slide-list" aria-live="polite"><div class="slide-admin-empty">İçerikler yükleniyor…</div></div>
+    </section>
+    <section class="card" id="banknote-depot-management" data-admin-panel="banknote-depots" hidden>
+      <h2>Banknot depoları</h2>
+      <p class="hint">Depo profili, tarihçeli limit, depo-personel ilişkisi, demirbaşlar ve 2025–2026 günlük rapor aktarımı burada yönetilir. Personel iletişim bilgileri mevcut personel kayıtlarına bağlıdır.</p>
+      <div class="banknote-admin-grid">
+        <div>
+          <form id="banknote-depot-form" class="banknote-admin-form">
+            <input type="hidden" name="id">
+            <label>Depo kodu<input name="code" maxlength="40" required pattern="[A-Za-z0-9][A-Za-z0-9_-]{1,39}" placeholder="corum"></label>
+            <label>Depo adı<input name="name" maxlength="120" required></label>
+            <label class="wide">Adres<input name="address" maxlength="300"></label>
+            <label>Telefon<input name="phone" maxlength="40" type="tel"></label>
+            <label>Depo limiti (TL)<input name="limitAmount" type="number" min="1" step="0.01" required></label>
+            <label>Limit yürürlük tarihi<input name="effectiveFrom" type="date" required></label>
+            <label>Maksimum limit aşımı (%)<input name="maxOverLimitPercent" type="number" min="0" max="25" step="0.1" value="25" required></label>
+            <label class="banknote-active wide"><input name="active" type="checkbox" checked> Depo etkin</label>
+            <div class="wide"><button class="primary" type="submit">Depo kaydet</button><button class="button-muted" id="banknote-depot-cancel" type="button" hidden>Vazgeç</button><span class="message" id="banknote-depot-message" role="status"></span></div>
+          </form>
+          <div class="banknote-admin-group">
+            <h3>Depoya personel ata</h3>
+            <form id="banknote-staff-form" class="banknote-admin-form">
+              <label class="wide">Personel<select name="personnelId" required><option value="">Personel seçin</option></select></label>
+              <label>Görev<input name="roleTitle" maxlength="100" placeholder="İsteğe bağlı"></label>
+              <label>Sıra<input name="sortOrder" type="number" min="0" max="9999" step="1" value="0"></label>
+              <div class="wide"><button class="primary" type="submit">Personeli ata</button><span class="message" id="banknote-staff-message" role="status"></span></div>
+            </form>
+          </div>
+          <div class="banknote-admin-group">
+            <h3>Demirbaş ekle / düzenle</h3>
+            <form id="banknote-asset-form" class="banknote-admin-form">
+              <input type="hidden" name="id">
+              <label>Demirbaş adı<input name="name" maxlength="120" required></label>
+              <label>Kategori<input name="category" maxlength="80"></label>
+              <label>Demirbaş no<input name="assetTag" maxlength="80"></label>
+              <label>Seri no<input name="serialNo" maxlength="120"></label>
+              <label>Konum<input name="location" maxlength="120"></label>
+              <label class="wide">Açıklama<textarea name="description" maxlength="500"></textarea></label>
+              <label class="banknote-active wide"><input name="active" type="checkbox" checked> Demirbaş etkin</label>
+              <div class="wide"><button class="primary" type="submit">Demirbaş kaydet</button><button class="button-muted" id="banknote-asset-cancel" type="button" hidden>Vazgeç</button><span class="message" id="banknote-asset-message" role="status"></span></div>
+            </form>
+          </div>
+        </div>
+        <div>
+          <label for="banknote-depot-select">Düzenlenecek / aktarım yapılacak depo<select id="banknote-depot-select"><option value="">Depolar yükleniyor…</option></select></label>
+          <div class="banknote-admin-group"><h3>Kayıtlı depolar</h3><div id="banknote-depot-list" class="banknote-admin-list" aria-live="polite"></div></div>
+          <div class="banknote-admin-group"><h3>Depoya atanmış personel</h3><div id="banknote-staff-list" class="banknote-admin-list" aria-live="polite"></div></div>
+          <div class="banknote-admin-group"><h3>Demirbaş envanteri</h3><div id="banknote-asset-list" class="banknote-admin-list" aria-live="polite"></div></div>
+          <div class="banknote-admin-group"><h3>Limit geçmişi</h3><div id="banknote-limit-list" class="banknote-admin-list" aria-live="polite"></div></div>
+          <div class="banknote-admin-group">
+            <h3>2025 ve 2026 rapor verisini aktar</h3>
+            <p class="hint">Yalnızca “2025” ve “2026” adlı günlük sayfalar okunur. 2026 sayfasındaki 31.12.2025 açılış satırı aktarılmaz; aynı tarihe ait birden fazla kaynak satırı ayrı korunur. Depoda bu tarihlerden biri zaten varsa tüm aktarım iptal edilir; tediye eksi, tahsilat artı olarak kaydedilir.</p>
+            <label class="banknote-import-file">Excel dosyası (.xlsm / .xlsx)<input id="banknote-import-file" type="file" accept=".xlsm,.xlsx"></label>
+            <p id="banknote-import-preview" class="banknote-import-summary" role="status" aria-live="polite">Dosya seçilmedi.</p>
+            <button class="primary" id="banknote-import-button" type="button" disabled>Veritabanına aktar</button>
+            <p id="banknote-import-message" class="banknote-import-summary" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="database-panel" id="database-management" data-admin-panel="database" hidden>
+      <iframe id="database-status-frame" title="Veritabanı durumu" src="/database-status-content?embedded=1" loading="lazy"></iframe>
+    </section>
+    <section class="database-panel" id="banka-nhf-exit-management" data-admin-panel="banka-nhf-exit" hidden>
+      <iframe id="banka-nhf-exit-frame" title="Banka/NHF saat yönetimi" src="/admin/banka-nhf-exit-content?embedded=1&amp;admin=1" loading="lazy"></iframe>
+    </section>
+    <div class="grid" id="personnel-management" data-admin-panel="personnel" hidden>
+      <section class="card">
+        <h2 id="form-title">Yeni personel ekle</h2>
+        <p class="hint">Yıldızlı alanlar zorunludur. Personel sicil no kurum içinde tekil olmalıdır.</p>
+        <form id="person-form">
+          <label for="displayName">Ad soyad *</label><input id="displayName" name="displayName" required maxlength="100" autocomplete="name">
+          <div class="two"><div><label for="username">Kullanıcı adı *</label><input id="username" name="username" required minlength="3" maxlength="40" autocomplete="off"></div><div><label for="role">Görev / rol *</label><select id="role" name="role" required></select></div></div>
+          <label for="password">İlk parola <span id="password-note">* (en az 12 karakter)</span></label><input id="password" name="password" type="password" minlength="12" autocomplete="new-password">
+          <div class="two"><div><label for="email">E-posta</label><input id="email" name="email" type="email" maxlength="254" autocomplete="email"></div><div><label for="phone">Telefon</label><input id="phone" name="phone" type="tel" maxlength="30" autocomplete="tel"></div></div>
+          <div class="two"><div><label for="personnelNo">Sicil no</label><input id="personnelNo" name="personnelNo" maxlength="50"></div><div><label for="kSicil">K Sicil</label><input id="kSicil" name="kSicil" maxlength="50"></div></div>
+          <div class="two"><div><label for="gender">Cinsiyet</label><select id="gender" name="gender"><option value="">Belirtilmedi</option><option value="Kadın">Kadın</option><option value="Erkek">Erkek</option><option value="Belirtmek istemiyorum">Belirtmek istemiyorum</option></select></div><div><label for="signatureAuthority">İmza yetkisi</label><select id="signatureAuthority" name="signatureAuthority"><option value="">Yok / belirtilmedi</option><option value="A">A</option><option value="B">B</option></select></div></div>
+          <label for="unit">Şube / birim</label><input id="unit" name="unit" maxlength="100" autocomplete="organization">
+          <div class="inline" id="active-wrap" hidden><input id="active" type="checkbox" checked><label for="active">Personel etkin</label></div>
+          <button class="primary" id="submit-button" type="submit">Personel oluştur</button> <button class="button-muted" id="cancel-edit" type="button" hidden>Vazgeç</button>
+          <p class="message" id="form-message" role="status"></p>
+        </form>
+        <p class="footnote">Eklenen yönetici rolü yönetim ekranına erişebilir. Parolalar veritabanında tek yönlü türetilmiş biçimde saklanır. Personel kaydı, etkinlik durumu ve son giriş zamanı sistemde tutulur.</p>
+      </section>
+      <section class="card">
+        <div class="tabs" role="tablist"><button class="selected" data-tab="users">Personel listesi</button><button data-tab="sessions">Giriş / çıkış kayıtları</button><button data-tab="audit">İşlem günlüğü</button></div>
+        <div class="toolbar"><strong id="list-title">Personel</strong><input id="search" type="search" placeholder="Ad, sicil, kullanıcı veya rol ara" aria-label="Personel ara"></div>
+        <div id="table-area" class="table-wrap" aria-live="polite"></div>
+      </section>
+    </div>
+    <section class="card personnel-record-admin" data-admin-panel="personnel-records" hidden>
+      <h2>Personel listesi kayıtları</h2>
+      <p class="hint">Personel listesinde gösterilecek bilgileri bu formdan ekleyin ve güncelleyin.</p>
+      <form id="personnel-record-form" class="personnel-record-form">
+        <input type="hidden" name="id">
+        <label>Birim<div class="select-with-action"><select name="birim"><option value="">Birim seçin</option></select><button type="button" data-option-manager="birim" aria-label="Birim seçeneklerini yönet" title="Birim ekle / düzenle">+</button></div></label>
+        <label>Müdürlük<div class="select-with-action"><select name="mudurluk"><option value="">Müdürlük seçin</option></select><button type="button" data-option-manager="mudurluk" aria-label="Müdürlük seçeneklerini yönet" title="Müdürlük ekle / düzenle">+</button></div></label>
+        <label>Servis<div class="select-with-action"><select name="servis"><option value="">Servis seçin</option></select><button type="button" data-option-manager="servis" aria-label="Servis seçeneklerini yönet" title="Servis ekle / düzenle">+</button></div></label>
+        <label>Ünvan<div class="select-with-action"><select name="unvan"><option value="">Ünvan seçin</option></select><button type="button" data-option-manager="unvan" aria-label="Ünvan seçeneklerini yönet" title="Ünvan ekle / düzenle">+</button></div></label>
+        <label>Pozisyon<div class="select-with-action"><select name="pozisyon"><option value="">Pozisyon seçin</option></select><button type="button" data-option-manager="pozisyon" aria-label="Pozisyon seçeneklerini yönet" title="Pozisyon ekle / düzenle">+</button></div></label>
+        <label>K_Sicil<input name="kSicil" maxlength="50"></label><label>ŞubeKodu<input name="subeKodu" maxlength="30"></label>
+        <label>Sicil<input name="sicil" maxlength="50"></label><label>Ad *<input name="ad" maxlength="80" required></label><label>Soyad *<input name="soyad" maxlength="80" required></label>
+        <label>İmza_Yetkisi<input name="imzaYetkisi" maxlength="80"></label><label>Tcmb_eposta<div class="email-local"><input name="tcmbEposta" type="text" maxlength="220" placeholder="serdar.metin" autocomplete="off"><span>@tcmb.gov.tr</span></div></label><label>Adres<input name="adres" maxlength="300"></label>
+        <label>Kan_Grubu<input name="kanGrubu" maxlength="20"></label><label>Kimlik_No<input name="kimlikNo" maxlength="20" inputmode="numeric"></label><label>Cep_Tel<input name="cepTel" maxlength="30" inputmode="tel"></label>
+        <label>Dahili_Tel<input name="dahiliTel" maxlength="30" inputmode="tel"></label><label>Harici_Tel<input name="hariciTel" maxlength="30" inputmode="tel"></label>
+        <label>Cinsiyet<select name="cinsiyet"><option value="">Seçin</option><option value="Kadın">Kadın</option><option value="Erkek">Erkek</option><option value="Belirtmek istemiyorum">Belirtmek istemiyorum</option></select></label>
+        <label>Medeni_Durumu<select name="medeniDurumu"><option value="">Seçin</option><option value="Evli">Evli</option><option value="Bekar">Bekar</option></select></label>
+        <label class="record-active"><input name="active" type="checkbox" checked> Kayıt etkin</label>
+        <div class="wide"><button class="primary" type="submit" id="personnel-record-submit">Personel kaydet</button> <button class="button-muted" type="button" id="personnel-record-cancel" hidden>Vazgeç</button><span class="message" id="personnel-record-message" role="status"></span></div>
+      </form>
+      <div class="table-wrap personnel-record-table" id="personnel-record-admin-list" aria-live="polite"></div>
+    </section>
+    <dialog class="personnel-option-dialog" id="personnel-option-dialog">
+      <form method="dialog" class="option-dialog-top"><div><p class="eyebrow">Personel tanımları</p><h2 id="option-dialog-title">Birim seçenekleri</h2></div><button class="option-close" value="cancel" aria-label="Kapat">×</button></form>
+      <div class="sort-priority-editor"><strong>Liste sıralama önceliği</strong><span>1 önce, 3 sonra uygulanır. Eşitlikte 4. ölçüt olarak Sicil kullanılır.</span><label>Servis <select id="sort-priority-servis"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label><label>Pozisyon <select id="sort-priority-pozisyon"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label><label>Ünvan <select id="sort-priority-unvan"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label><button class="button-muted" id="sort-priority-save" type="button">Önceliği kaydet</button></div>
+      <div class="option-editor"><input id="personnel-option-value" maxlength="120" placeholder="Yeni seçenek adı" aria-label="Seçenek adı"><input class="option-sort-field" id="personnel-option-sort" type="number" min="0" max="9999" step="1" value="0" aria-label="Hiyerarşi sırası" title="Büyük sayı üstte gösterilir" hidden><button class="primary" id="personnel-option-save" type="button">Ekle</button><button class="button-muted" id="personnel-option-cancel" type="button" hidden>Vazgeç</button></div>
+      <p class="message" id="personnel-option-message" role="status"></p>
+      <div class="personnel-option-list" id="personnel-option-list"></div>
+    </dialog>
+    </div>
+    </div>
+  </main>
+  <script>
+    (() => {
+      const form = document.getElementById('personnel-record-form');
+      const list = document.getElementById('personnel-record-admin-list');
+      const message = document.getElementById('personnel-record-message');
+      const fields = ['birim','mudurluk','servis','unvan','pozisyon','kSicil','subeKodu','sicil','ad','soyad','imzaYetkisi','tcmbEposta','adres','kanGrubu','kimlikNo','cepTel','dahiliTel','hariciTel','cinsiyet','medeniDurumu'];
+      const labels = ['Birim','Müdürlük','Servis','Ünvan','Pozisyon','K_Sicil','ŞubeKodu','Sicil','Ad','Soyad','İmza_Yetkisi','Tcmb_eposta','Adres','Kan_Grubu','Kimlik_No','Cep_Tel','Dahili_Tel','Harici_Tel','Cinsiyet','Medeni_Durumu'];
+      const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+      let records = [];
+      async function api(url, options = {}) {
+        const response = await fetch(url, {...options, headers:{...(options.body?{'Content-Type':'application/json'}:{}),...options.headers}});
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || 'İstek tamamlanamadı.');
+        return data;
+      }
+      function render() {
+        list.innerHTML = `<table><thead><tr>${labels.map((label) => `<th>${label}</th>`).join('')}<th>Durum</th><th>İşlem</th></tr></thead><tbody>${records.map((record) => `<tr>${fields.map((field) => `<td>${esc(record[field]) || '—'}</td>`).join('')}<td><span class="record-status${record.active?'':' off'}">${record.active?'Etkin':'Pasif'}</span></td><td><div class="personnel-record-actions"><button type="button" data-record-edit="${record.id}">Düzenle</button><button type="button" data-record-delete="${record.id}">Sil</button></div></td></tr>`).join('') || `<tr><td colspan="21">Henüz personel kaydı yok.</td></tr>`}</tbody></table>`;
+      }
+      async function load() {
+        try { records = (await api('/api/admin/personnel-records')).records; render(); }
+        catch (error) { list.textContent = error.message; }
+      }
+      function reset() { form.reset(); form.elements.id.value=''; form.elements.active.checked=true; document.getElementById('personnel-record-submit').textContent='Personel kaydet'; document.getElementById('personnel-record-cancel').hidden=true; }
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault(); message.textContent='';
+        const body = Object.fromEntries(fields.map((field) => [field, form.elements[field].value.trim()]));
+        if (!body.pozisyon && body.unvan) body.pozisyon = body.unvan;
+        if (body.tcmbEposta && !body.tcmbEposta.includes('@')) body.tcmbEposta += '@tcmb.gov.tr';
+        body.active = form.elements.active.checked;
+        const id = form.elements.id.value;
+        try { await api(id?`/api/admin/personnel-records/${id}`:'/api/admin/personnel-records',{method:id?'PATCH':'POST',body:JSON.stringify(body)}); message.textContent='Personel kaydı kaydedildi.'; reset(); await load(); }
+        catch (error) { message.textContent=error.message; }
+      });
+      document.getElementById('personnel-record-cancel').addEventListener('click', reset);
+      const titleSelect = form.elements.unvan;
+      const positionInput = form.elements.pozisyon;
+      titleSelect.addEventListener('change', () => {
+        if (!positionInput.value) positionInput.value = titleSelect.value;
+      });
+      list.addEventListener('click', async (event) => {
+        const edit = event.target.closest('[data-record-edit]'); const remove = event.target.closest('[data-record-delete]');
+        if (edit) { const record=records.find((item)=>item.id===Number(edit.dataset.recordEdit)); if (!record) return; form.elements.id.value=record.id; fields.forEach((field)=>form.elements[field].value=field==='tcmbEposta'?(record[field]||'').replace(/@tcmb\.gov\.tr$/i,''):(record[field]||'')); form.elements.active.checked=record.active; document.getElementById('personnel-record-submit').textContent='Değişiklikleri kaydet'; document.getElementById('personnel-record-cancel').hidden=false; form.scrollIntoView({behavior:'smooth',block:'start'}); }
+        if (remove && confirm('Bu personel kaydını silmek istiyor musunuz?')) { try { await api(`/api/admin/personnel-records/${remove.dataset.recordDelete}`,{method:'DELETE'}); await load(); } catch(error) { message.textContent=error.message; } }
+      });
+      load();
+    })();
+  </script>
+  <script>
+    (() => {
+      const dialog = document.getElementById('personnel-option-dialog');
+      if (!dialog) return;
+      const valueInput = document.getElementById('personnel-option-value');
+      const sortInput = document.getElementById('personnel-option-sort');
+      const saveButton = document.getElementById('personnel-option-save');
+      const cancelButton = document.getElementById('personnel-option-cancel');
+      const list = document.getElementById('personnel-option-list');
+      const message = document.getElementById('personnel-option-message');
+      const prioritySaveButton = document.getElementById('sort-priority-save');
+      const priorityCategories = ['servis','pozisyon','unvan'];
+      const categoryNames = {birim:'Birim',mudurluk:'Müdürlük',unvan:'Ünvan',pozisyon:'Pozisyon',servis:'Servis'};
+      const escapeOptionText = (value) => String(value ?? '').replace(/[&<>"']/g,(char)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+      let options = [];
+      let category = 'birim';
+      let editingOptionId = null;
+      async function api(url, request = {}) {
+        const response = await fetch(url,{...request,headers:{...(request.body?{'Content-Type':'application/json'}:{}),...request.headers}});
+        const data = await response.json().catch(()=>({}));
+        if (!response.ok) throw new Error(data.error||'İstek tamamlanamadı.');
+        return data;
+      }
+      async function loadOptions() {
+        options=(await api('/api/admin/personnel-options')).options;
+        for (const kind of Object.keys(categoryNames)) {
+          const select=document.querySelector(`#personnel-record-form select[name="${kind}"]`);
+          const selected=select.value;
+          select.innerHTML=`<option value="">${categoryNames[kind]} seçin</option>`+options.filter((item)=>item.category===kind).map((item)=>`<option value="${escapeOptionText(item.value)}">${escapeOptionText(item.value)}</option>`).join('');
+          select.value=selected;
+        }
+      }
+      function resetEditor() { editingOptionId=null; valueInput.value=''; sortInput.value='0'; saveButton.textContent='Ekle'; cancelButton.hidden=true; }
+      function renderOptions() {
+        const rows=options.filter((item)=>item.category===category);
+        list.innerHTML=rows.length?rows.map((item)=>`<article class="personnel-option-item"><div><strong>${escapeOptionText(item.value)}</strong><small>${['unvan','pozisyon','servis'].includes(category)&&item.sortOrder?`Sıra ${item.sortOrder} · `:''}${item.usage?`${item.usage} personel kaydında kullanılıyor`:'Henüz kullanılmıyor'}</small></div><div class="personnel-option-actions"><button type="button" data-option-edit="${item.id}">Düzenle</button><button type="button" data-option-delete="${item.id}">Sil</button></div></article>`).join(''):'<div class="option-empty">Bu liste için henüz seçenek eklenmemiş.</div>';
+      }
+      document.querySelectorAll('[data-option-manager]').forEach((button)=>button.addEventListener('click',async()=>{
+        category=button.dataset.optionManager; document.getElementById('option-dialog-title').textContent=`${categoryNames[category]} seçenekleri`; sortInput.hidden=!['unvan','pozisyon','servis'].includes(category); sortInput.value='0'; message.textContent=''; resetEditor();
+        try { await loadOptions(); const preferenceResult=await api('/api/admin/personnel-sort-preferences'); preferenceResult.preferences.forEach((item)=>{ const select=document.getElementById(`sort-priority-${item.category}`); if(select)select.value=String(item.sortOrder); }); renderOptions(); dialog.showModal(); valueInput.focus(); }
+        catch(error) { message.textContent=error.message; dialog.showModal(); }
+      }));
+      prioritySaveButton.addEventListener('click',async()=>{
+        message.textContent='';
+        try {
+          const preferences=priorityCategories.map((item)=>({category:item,sortOrder:Number(document.getElementById(`sort-priority-${item}`).value)}));
+          await api('/api/admin/personnel-sort-preferences',{method:'PATCH',body:JSON.stringify({preferences})});
+          message.textContent='Liste sıralama önceliği kaydedildi.';
+        } catch(error) { message.textContent=error.message; }
+      });
+      saveButton.addEventListener('click',async()=>{
+        message.textContent='';
+        try {
+          const url=editingOptionId?`/api/admin/personnel-options/${editingOptionId}`:'/api/admin/personnel-options';
+          await api(url,{method:editingOptionId?'PATCH':'POST',body:JSON.stringify({category,value:valueInput.value,sortOrder:Number(sortInput.value||0)})});
+          await loadOptions(); renderOptions(); resetEditor(); message.textContent='Seçenek kaydedildi.';
+        } catch(error) { message.textContent=error.message; }
+      });
+      valueInput.addEventListener('keydown',(event)=>{if(event.key==='Enter'){event.preventDefault();saveButton.click();}});
+      cancelButton.addEventListener('click',resetEditor);
+      list.addEventListener('click',async(event)=>{
+        const edit=event.target.closest('[data-option-edit]'); const remove=event.target.closest('[data-option-delete]');
+        if(edit){const item=options.find((option)=>option.id===Number(edit.dataset.optionEdit));if(!item)return;editingOptionId=item.id;valueInput.value=item.value;sortInput.value=String(item.sortOrder||0);saveButton.textContent='Kaydet';cancelButton.hidden=false;valueInput.focus();valueInput.select();}
+        if(remove){const item=options.find((option)=>option.id===Number(remove.dataset.optionDelete));if(!item)return;if(!confirm(`“${item.value}” seçeneği silinsin mi?`))return;message.textContent='';try{await api(`/api/admin/personnel-options/${item.id}`,{method:'DELETE'});await loadOptions();renderOptions();resetEditor();message.textContent='Seçenek silindi.';}catch(error){message.textContent=error.message;}}
+      });
+      loadOptions().catch(()=>{});
+    })();
+  </script>
+  <script>
+    let data;
+    let currentTab = 'users';
+    let editingUserId = null;
+    const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+    const date = (value) => value ? new Date(value.includes('T') ? value : value.replace(' ', 'T') + 'Z').toLocaleString('tr-TR') : '—';
+    const roleName = (id) => data.roles.find((role) => role.id === id)?.name || id;
+    async function request(url, options = {}) {
+      const response = await fetch(url, { ...options, headers: { ...(options.body ? { 'Content-Type': 'application/json' } : {}), ...options.headers } });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || 'İstek tamamlanamadı.');
+      return result;
+    }
+    async function load() {
+      try {
+        const [overview, identity] = await Promise.all([request('/api/admin/overview'), request('/api/auth/me')]);
+        data = overview;
+        document.querySelector('#welcome').textContent = `${identity.user.displayName} · Yönetici`;
+        document.querySelector('#user-count').textContent = data.users.length;
+        document.querySelector('#active-count').textContent = data.users.filter((user) => user.active).length;
+        document.querySelector('#session-count').textContent = data.sessions.length;
+        document.querySelector('#role').innerHTML = data.roles.map((role) => `<option value="${escapeHtml(role.id)}">${escapeHtml(role.name)}</option>`).join('');
+        render();
+      } catch (error) {
+        if (error.message.toLowerCase().includes('admin') || error.message.includes('Oturum')) location.assign('/login');
+        else document.querySelector('#table-area').textContent = error.message;
+      }
+    }
+    function renderUsers() {
+      const query = document.querySelector('#search').value.trim().toLocaleLowerCase('tr-TR');
+      const users = data.users.filter((user) => [user.display_name, user.username, user.personnel_no, user.k_sicil, user.email, roleName(user.role), user.unit].join(' ').toLocaleLowerCase('tr-TR').includes(query));
+      const roleOptions = (selected) => data.roles.map((role) => `<option value="${escapeHtml(role.id)}" ${role.id === selected ? 'selected' : ''}>${escapeHtml(role.name)}</option>`).join('');
+      return `<table><thead><tr><th>Personel</th><th>Sicil no</th><th>K Sicil</th><th>İletişim</th><th>Cinsiyet</th><th>İmza</th><th>Şube / birim</th><th>Rol</th><th>Durum</th><th>Son giriş</th><th>İşlem</th></tr></thead><tbody>${users.map((user) => `<tr>
+        <td><strong>${escapeHtml(user.display_name)}</strong><br><span class="muted">${escapeHtml(user.username)}</span></td>
+        <td>${escapeHtml(user.personnel_no || '—')}</td><td>${escapeHtml(user.k_sicil || '—')}</td>
+        <td>${user.email ? `<a href="mailto:${escapeHtml(user.email)}">${escapeHtml(user.email)}</a>` : '—'}<br>${user.phone ? `<a href="tel:${escapeHtml(user.phone)}">${escapeHtml(user.phone)}</a>` : ''}</td>
+        <td>${escapeHtml(user.gender || '—')}</td><td>${escapeHtml(user.signature_authority || '—')}</td><td>${escapeHtml(user.unit || '—')}</td>
+        <td><select class="small-select" data-role="${user.id}">${roleOptions(user.role)}</select></td>
+        <td class="${user.active ? 'status' : 'inactive'}">${user.active ? 'Etkin' : 'Kapalı'}</td><td>${date(user.last_login)}</td>
+        <td><div class="inline"><label class="inline"><input type="checkbox" data-active="${user.id}" ${user.active ? 'checked' : ''}> etkin</label><button data-save="${user.id}">Kaydet</button><button data-edit="${user.id}">Düzenle</button></div></td>
+      </tr>`).join('')}</tbody></table>`;
+    }
+    function renderSessions() {
+      document.querySelector('#list-title').textContent = 'Giriş / çıkış geçmişi';
+      return `<table><thead><tr><th>Kullanıcı</th><th>Rol</th><th>Giriş</th><th>Son etkinlik</th><th>Çıkış</th><th>Durum</th></tr></thead><tbody>${data.sessions.map((session) => `<tr><td>${escapeHtml(session.display_name)}<br><span class="muted">${escapeHtml(session.username)}</span></td><td>${escapeHtml(roleName(session.role))}</td><td>${date(session.login_at)}</td><td>${date(session.last_seen_at)}</td><td>${date(session.logout_at)}</td><td>${session.logout_at ? 'Kapandı' : new Date(session.expires_at) > new Date() ? 'Açık' : 'Süresi doldu'}</td></tr>`).join('')}</tbody></table>`;
+    }
+    function renderAudit() {
+      document.querySelector('#list-title').textContent = 'İşlem günlüğü';
+      const names = { login: 'Giriş', logout: 'Çıkış', login_failed: 'Başarısız giriş', user_created: 'Personel oluşturuldu', user_updated: 'Personel güncellendi', admin_bootstrapped: 'İlk yönetici oluşturuldu' };
+      return `<table><thead><tr><th>Zaman</th><th>Kullanıcı</th><th>Olay</th><th>Detay</th></tr></thead><tbody>${data.auditLogs.map((entry) => `<tr><td>${date(entry.occurred_at)}</td><td>${escapeHtml(entry.username)}</td><td>${escapeHtml(names[entry.event] || entry.event)}</td><td>${escapeHtml(entry.details || '—')}</td></tr>`).join('')}</tbody></table>`;
+    }
+    function render() {
+      document.querySelector('#search').hidden = currentTab !== 'users';
+      if (currentTab === 'users') document.querySelector('#list-title').textContent = 'Personel';
+      document.querySelector('#table-area').innerHTML = currentTab === 'users' ? renderUsers() : currentTab === 'sessions' ? renderSessions() : renderAudit();
+    }
+    function resetForm() {
+      editingUserId = null;
+      document.querySelector('#person-form').reset();
+      document.querySelector('#form-title').textContent = 'Yeni personel ekle';
+      document.querySelector('#submit-button').textContent = 'Personel oluştur';
+      document.querySelector('#password').required = true;
+      document.querySelector('#password-note').textContent = '* (en az 12 karakter)';
+      document.querySelector('#username').disabled = false;
+      document.querySelector('#active-wrap').hidden = true;
+      document.querySelector('#cancel-edit').hidden = true;
+      document.querySelector('#form-message').textContent = '';
+    }
+    function editUser(id) {
+      const user = data.users.find((entry) => entry.id === Number(id)); if (!user) return;
+      editingUserId = user.id;
+      const form = document.querySelector('#person-form');
+      for (const [field, value] of Object.entries({ displayName: user.display_name, username: user.username, role: user.role, email: user.email, phone: user.phone, personnelNo: user.personnel_no, kSicil: user.k_sicil, gender: user.gender, signatureAuthority: user.signature_authority, unit: user.unit })) form.elements[field].value = value || '';
+      form.elements.password.value = '';
+      document.querySelector('#form-title').textContent = `Personeli düzenle · ${user.display_name}`;
+      document.querySelector('#submit-button').textContent = 'Değişiklikleri kaydet';
+      document.querySelector('#password').required = false;
+      document.querySelector('#password-note').textContent = '(değiştirmek için doldurun)';
+      document.querySelector('#username').disabled = true;
+      document.querySelector('#active').checked = Boolean(user.active);
+      document.querySelector('#active-wrap').hidden = false;
+      document.querySelector('#cancel-edit').hidden = false;
+      document.querySelector('#form-message').textContent = '';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    document.querySelector('.tabs').addEventListener('click', (event) => {
+      const button = event.target.closest('[data-tab]'); if (!button) return;
+      currentTab = button.dataset.tab;
+      document.querySelectorAll('.tabs button').forEach((tab) => tab.classList.toggle('selected', tab === button)); render();
+    });
+    document.querySelector('#search').addEventListener('input', render);
+    document.querySelector('#table-area').addEventListener('click', async (event) => {
+      const edit = event.target.closest('[data-edit]'); if (edit) return editUser(edit.dataset.edit);
+      const button = event.target.closest('[data-save]'); if (!button) return;
+      const id = button.dataset.save;
+      try {
+        await request(`/api/admin/users/${id}`, { method: 'PATCH', body: JSON.stringify({ role: document.querySelector(`[data-role="${id}"]`).value, active: document.querySelector(`[data-active="${id}"]`).checked }) });
+        await load();
+      } catch (error) { alert(error.message); }
+    });
+    document.querySelector('#person-form').addEventListener('submit', async (event) => {
+      event.preventDefault(); const form = event.currentTarget; const message = document.querySelector('#form-message'); message.textContent = '';
+      const body = Object.fromEntries(new FormData(form));
+      if (editingUserId) { body.active = document.querySelector('#active').checked; body.username = data.users.find((user) => user.id === editingUserId).username; }
+      try {
+        if (editingUserId) await request(`/api/admin/users/${editingUserId}`, { method: 'PATCH', body: JSON.stringify(body) });
+        else await request('/api/admin/users', { method: 'POST', body: JSON.stringify(body) });
+        message.style.color = '#18734c'; message.textContent = editingUserId ? 'Personel bilgileri güncellendi.' : 'Personel oluşturuldu.';
+        resetForm(); await load();
+      } catch (error) { message.style.color = '#a13223'; message.textContent = error.message; }
+    });
+    document.querySelector('#cancel-edit').addEventListener('click', resetForm);
+    document.querySelector('#logout').addEventListener('click', async () => { await request('/api/auth/logout', { method: 'POST' }).catch(() => {}); location.assign('/login'); });
+    load();
+  </script>
+  <script>
+    let editingSlideId = null;
+    let managedSlides = [];
+    const slideForm = document.getElementById('slide-form');
+    const slideMessage = document.getElementById('slide-message');
+    const escapeSlide = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+    async function slideRequest(url, options = {}) {
+      const response = await fetch(url, { ...options, headers: { ...(options.body ? { 'Content-Type': 'application/json' } : {}), ...options.headers } });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || 'İçerik işlemi tamamlanamadı.');
+      return result;
+    }
+    function renderManagedSlides() {
+      const list = document.getElementById('slide-list');
+      if (!managedSlides.length) { list.innerHTML = '<div class="slide-admin-empty">Henüz duyuru veya etkinlik eklenmedi.</div>'; return; }
+      list.innerHTML = managedSlides.map((slide) => `<article class="slide-admin-item"><div><strong>${escapeSlide(slide.title)} <small>· ${slide.kind === 'announcement' ? 'Duyuru' : 'Etkinlik'}${slide.displayDate ? ` · ${escapeSlide(slide.displayDate)}` : ''}</small></strong><p>${escapeSlide(slide.summary || 'Açıklama eklenmedi.')}</p><small>${slide.active ? 'Yayında' : 'Taslak'}</small></div><div class="slide-admin-actions"><button type="button" data-slide-edit="${slide.id}">Düzenle</button><button type="button" data-slide-toggle="${slide.id}">${slide.active ? 'Yayından kaldır' : 'Yayınla'}</button><button class="danger" type="button" data-slide-delete="${slide.id}">Sil</button></div></article>`).join('');
+    }
+    async function loadManagedSlides() {
+      try { managedSlides = (await slideRequest('/api/admin/slides')).slides; renderManagedSlides(); }
+      catch (error) { document.getElementById('slide-list').innerHTML = `<div class="slide-admin-empty">${escapeSlide(error.message)}</div>`; }
+    }
+    function resetSlideForm() {
+      editingSlideId = null;
+      slideForm.reset();
+      document.getElementById('slide-active').checked = true;
+      document.getElementById('slide-submit').textContent = 'İçeriği yayınla';
+      document.getElementById('slide-cancel').hidden = true;
+      slideMessage.textContent = '';
+    }
+    slideForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const body = Object.fromEntries(new FormData(slideForm));
+      body.active = document.getElementById('slide-active').checked;
+      slideMessage.textContent = '';
+      try {
+        const url = editingSlideId ? `/api/admin/slides/${editingSlideId}` : '/api/admin/slides';
+        await slideRequest(url, { method: editingSlideId ? 'PATCH' : 'POST', body: JSON.stringify(body) });
+        slideMessage.style.color = '#18734c';
+        slideMessage.textContent = editingSlideId ? 'İçerik güncellendi.' : 'İçerik eklendi.';
+        resetSlideForm();
+        await loadManagedSlides();
+      } catch (error) { slideMessage.style.color = '#a13223'; slideMessage.textContent = error.message; }
+    });
+    document.getElementById('slide-cancel').addEventListener('click', resetSlideForm);
+    document.getElementById('slide-list').addEventListener('click', async (event) => {
+      const edit = event.target.closest('[data-slide-edit]');
+      const toggle = event.target.closest('[data-slide-toggle]');
+      const remove = event.target.closest('[data-slide-delete]');
+      const slide = managedSlides.find((entry) => entry.id === Number((edit || toggle || remove)?.dataset.slideEdit || (edit || toggle || remove)?.dataset.slideToggle || (edit || toggle || remove)?.dataset.slideDelete));
+      if (!slide) return;
+      if (edit) {
+        editingSlideId = slide.id;
+        for (const [field, value] of Object.entries({ kind: slide.kind, title: slide.title, displayDate: slide.displayDate, summary: slide.summary })) slideForm.elements[field].value = value || '';
+        document.getElementById('slide-active').checked = Boolean(slide.active);
+        document.getElementById('slide-submit').textContent = 'Değişiklikleri kaydet';
+        document.getElementById('slide-cancel').hidden = false;
+        slideMessage.textContent = '';
+        slideForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      try {
+        if (toggle) await slideRequest(`/api/admin/slides/${slide.id}`, { method: 'PATCH', body: JSON.stringify({ kind: slide.kind, title: slide.title, displayDate: slide.displayDate, summary: slide.summary, active: !Boolean(slide.active) }) });
+        if (remove) {
+          if (!confirm(`“${slide.title}” içeriği silinsin mi?`)) return;
+          await slideRequest(`/api/admin/slides/${slide.id}`, { method: 'DELETE' });
+        }
+        await loadManagedSlides();
+      } catch (error) { alert(error.message); }
+    });
+    loadManagedSlides();
+  </script>
+  <script>
+    let menuAdminData = { items: [], roles: [] };
+    let editingMenuId = null;
+    const menuForm = document.getElementById('menu-form');
+    const menuMessage = document.getElementById('menu-message');
+    const escapeMenuText = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+    async function menuRequest(url, options = {}) {
+      const response = await fetch(url, { ...options, headers: { ...(options.body ? { 'Content-Type': 'application/json' } : {}), ...options.headers } });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || 'Menü işlemi tamamlanamadı.');
+      return result;
+    }
+    function fillMenuRoleChoices(selected = []) {
+      document.getElementById('menu-role-list').innerHTML = menuAdminData.roles.map((role) => `<label class="menu-role-option"><input type="checkbox" name="menuRole" value="${escapeMenuText(role.id)}" ${selected.includes(role.id) ? 'checked' : ''}>${escapeMenuText(role.name)}</label>`).join('');
+    }
+    function fillMenuParents(selected = '') {
+      const level = Number(document.getElementById('menu-level').value);
+      const parentSelect = document.getElementById('menu-parent');
+      if (level === 1) {
+        parentSelect.innerHTML = '<option value="">Üst menü yok</option>';
+        parentSelect.disabled = true;
+        menuForm.elements.groupLabel.disabled = false;
+        if (!menuForm.elements.groupLabel.value) menuForm.elements.groupLabel.value = 'Ana Menü';
+        return;
+      }
+      parentSelect.disabled = false;
+      const parents = menuAdminData.items.filter((item) => item.level === level - 1 && item.active && item.id !== editingMenuId);
+      parentSelect.innerHTML = '<option value="">Üst menü seçin</option>' + parents.map((item) => `<option value="${item.id}" ${String(item.id) === String(selected) ? 'selected' : ''}>${escapeMenuText(item.title)}</option>`).join('');
+      menuForm.elements.groupLabel.disabled = true;
+      menuForm.elements.groupLabel.value = parents.find((item) => String(item.id) === String(selected))?.groupLabel || '';
+    }
+    function renderMenuAdminList() {
+      const list = document.getElementById('menu-admin-list');
+      if (!menuAdminData.items.length) { list.innerHTML = '<div class="menu-admin-empty">Henüz menü öğesi yok. İlk basamağı oluşturarak başlayın.</div>'; return; }
+      const parentNames = new Map(menuAdminData.items.map((item) => [item.id, item.title]));
+      list.innerHTML = menuAdminData.items.map((item) => {
+        const roleNames = item.roles.map((roleId) => menuAdminData.roles.find((role) => role.id === roleId)?.name || roleId).join(', ') || 'Rol seçilmedi';
+        const parent = item.parentId ? parentNames.get(item.parentId) : '';
+        const path = item.pagePath || 'Sayfa yolu atanmamış';
+        const guideStatus = item.guideSummary || item.guideActions.length ? `Rehber tanımlı · ${item.guideActions.length} madde` : 'Rehber boş · kart görünmez';
+        return `<article class="menu-admin-row"><span class="menu-level-badge">${item.level}. seviye</span><div><strong>${escapeMenuText(item.title)}</strong><small class="menu-guide-status">${escapeMenuText(guideStatus)}</small><small>${escapeMenuText(item.groupLabel || 'Ana Menü')}${parent ? ` · Üst: ${escapeMenuText(parent)}` : ''} · ${item.active ? 'Etkin' : 'Kapalı'}</small></div><small class="menu-path">${escapeMenuText(path)}</small><small class="menu-roles">${escapeMenuText(roleNames)}</small><div class="menu-admin-actions"><button type="button" data-menu-edit="${item.id}">Düzenle</button><button class="danger" type="button" data-menu-delete="${item.id}">Sil</button></div></article>`;
+      }).join('');
+    }
+    async function loadMenuAdmin() {
+      try {
+        menuAdminData = await menuRequest('/api/admin/menu');
+        fillMenuRoleChoices();
+        fillMenuParents();
+        renderMenuAdminList();
+      } catch (error) { document.getElementById('menu-admin-list').innerHTML = `<div class="menu-admin-empty">${escapeMenuText(error.message)}</div>`; }
+    }
+    function resetMenuForm() {
+      editingMenuId = null;
+      menuForm.reset();
+      document.getElementById('menu-level').value = '1';
+      document.getElementById('menu-order').value = '0';
+      document.getElementById('menu-active').checked = true;
+      document.getElementById('menu-submit').textContent = 'Menü öğesi ekle';
+      document.getElementById('menu-cancel').hidden = true;
+      menuMessage.textContent = '';
+      fillMenuParents();
+      fillMenuRoleChoices();
+    }
+    document.getElementById('menu-level').addEventListener('change', () => fillMenuParents());
+    document.getElementById('menu-parent').addEventListener('change', (event) => fillMenuParents(event.currentTarget.value));
+    menuForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const body = Object.fromEntries(new FormData(menuForm));
+      body.parentId = body.parentId || null;
+      body.roles = [...document.querySelectorAll('input[name="menuRole"]:checked')].map((input) => input.value);
+      body.active = document.getElementById('menu-active').checked;
+      body.sortOrder = Number(body.sortOrder || 0);
+      menuMessage.textContent = '';
+      try {
+        const url = editingMenuId ? `/api/admin/menu/${editingMenuId}` : '/api/admin/menu';
+        await menuRequest(url, { method: editingMenuId ? 'PATCH' : 'POST', body: JSON.stringify(body) });
+        menuMessage.style.color = '#18734c';
+        menuMessage.textContent = editingMenuId ? 'Menü öğesi güncellendi.' : 'Menü öğesi eklendi.';
+        resetMenuForm();
+        await loadMenuAdmin();
+      } catch (error) { menuMessage.style.color = '#a13223'; menuMessage.textContent = error.message; }
+    });
+    document.getElementById('menu-cancel').addEventListener('click', resetMenuForm);
+    document.getElementById('menu-admin-list').addEventListener('click', async (event) => {
+      const editButton = event.target.closest('[data-menu-edit]');
+      const deleteButton = event.target.closest('[data-menu-delete]');
+      const id = Number((editButton || deleteButton)?.dataset.menuEdit || (editButton || deleteButton)?.dataset.menuDelete);
+      const item = menuAdminData.items.find((entry) => entry.id === id);
+      if (!item) return;
+      if (editButton) {
+        editingMenuId = item.id;
+        document.getElementById('menu-level').value = String(item.level);
+        fillMenuParents(item.parentId || '');
+        menuForm.elements.title.value = item.title;
+        menuForm.elements.groupLabel.value = item.groupLabel || 'Ana Menü';
+        menuForm.elements.pagePath.value = item.pagePath || '';
+        menuForm.elements.guideSummary.value = item.guideSummary || '';
+        menuForm.elements.guideActions.value = (item.guideActions || []).join('\n');
+        menuForm.elements.sortOrder.value = String(item.sortOrder || 0);
+        document.getElementById('menu-active').checked = Boolean(item.active);
+        fillMenuRoleChoices(item.roles);
+        document.getElementById('menu-submit').textContent = 'Değişiklikleri kaydet';
+        document.getElementById('menu-cancel').hidden = false;
+        menuMessage.textContent = '';
+        menuForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      if (!confirm(`“${item.title}” silinsin mi? Alt menüleri varsa onlar da silinir.`)) return;
+      try { await menuRequest(`/api/admin/menu/${item.id}`, { method: 'DELETE' }); await loadMenuAdmin(); }
+      catch (error) { alert(error.message); }
+    });
+    loadMenuAdmin();
+  </script>
+  <script>
+    let tediyeBankAdminData = { banks: [] };
+    let editingTediyeBankId = null;
+    const tediyeBankForm = document.getElementById('tediye-bank-form');
+    const tediyeBankMessage = document.getElementById('tediye-bank-message');
+    const escapeTediyeBankText = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[char]));
+    async function tediyeBankApi(url, options = {}) {
+      const response = await fetch(url, { ...options, headers: { ...(options.body ? { 'Content-Type': 'application/json' } : {}), ...options.headers } });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || 'Banka işlemi tamamlanamadı.');
+      return result;
+    }
+    function renderTediyeBankList() {
+      const list = document.getElementById('tediye-bank-list');
+      list.innerHTML = tediyeBankAdminData.banks.length
+        ? tediyeBankAdminData.banks.map((bank) => `<article class="get-request-row"><div><strong>${escapeTediyeBankText(bank.name)}</strong><span class="get-request-status${bank.active ? '' : ' off'}">${bank.active ? 'Etkin' : 'Pasif'}</span></div><div><small>Sıra: ${bank.sortOrder}</small></div><div></div><div class="get-request-actions"><button type="button" data-tediye-bank-edit="${bank.id}">Düzenle</button><button class="danger" type="button" data-tediye-bank-delete="${bank.id}">Sil</button></div></article>`).join('')
+        : '<div class="menu-admin-empty">Henüz banka eklenmemiş.</div>';
+    }
+    async function loadTediyeBanks() {
+      try {
+        tediyeBankAdminData = await tediyeBankApi('/api/admin/tediye-banks');
+        renderTediyeBankList();
+      } catch (error) {
+        document.getElementById('tediye-bank-list').innerHTML = `<div class="menu-admin-empty">${escapeTediyeBankText(error.message)}</div>`;
+      }
+    }
+    function resetTediyeBankForm() {
+      editingTediyeBankId = null;
+      tediyeBankForm.reset();
+      tediyeBankForm.elements.id.value = '';
+      tediyeBankForm.elements.sortOrder.value = '0';
+      tediyeBankForm.elements.active.checked = true;
+      document.getElementById('tediye-bank-submit').textContent = 'Banka ekle';
+      document.getElementById('tediye-bank-cancel').hidden = true;
+      tediyeBankMessage.textContent = '';
+    }
+    tediyeBankForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      tediyeBankMessage.textContent = '';
+      const body = { name: tediyeBankForm.elements.name.value, sortOrder: Number(tediyeBankForm.elements.sortOrder.value || 0), active: tediyeBankForm.elements.active.checked };
+      try {
+        const url = editingTediyeBankId ? `/api/admin/tediye-banks/${editingTediyeBankId}` : '/api/admin/tediye-banks';
+        await tediyeBankApi(url, { method: editingTediyeBankId ? 'PATCH' : 'POST', body: JSON.stringify(body) });
+        tediyeBankMessage.style.color = '#18794e';
+        tediyeBankMessage.textContent = editingTediyeBankId ? 'Banka güncellendi.' : 'Banka eklendi.';
+        resetTediyeBankForm();
+        await loadTediyeBanks();
+      } catch (error) {
+        tediyeBankMessage.style.color = '#a13223';
+        tediyeBankMessage.textContent = error.message;
+      }
+    });
+    document.getElementById('tediye-bank-cancel').addEventListener('click', resetTediyeBankForm);
+    document.getElementById('tediye-bank-list').addEventListener('click', async (event) => {
+      const edit = event.target.closest('[data-tediye-bank-edit]');
+      const remove = event.target.closest('[data-tediye-bank-delete]');
+      const id = Number((edit || remove)?.dataset.tediyeBankEdit || (edit || remove)?.dataset.tediyeBankDelete);
+      const bank = tediyeBankAdminData.banks.find((item) => item.id === id);
+      if (!bank) return;
+      if (edit) {
+        editingTediyeBankId = bank.id;
+        tediyeBankForm.elements.name.value = bank.name;
+        tediyeBankForm.elements.sortOrder.value = bank.sortOrder;
+        tediyeBankForm.elements.active.checked = bank.active;
+        document.getElementById('tediye-bank-submit').textContent = 'Değişiklikleri kaydet';
+        document.getElementById('tediye-bank-cancel').hidden = false;
+        tediyeBankMessage.textContent = '';
+        tediyeBankForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      if (!confirm(`“${bank.name}” bankası silinsin mi?`)) return;
+      try {
+        await tediyeBankApi(`/api/admin/tediye-banks/${bank.id}`, { method: 'DELETE' });
+        await loadTediyeBanks();
+      } catch (error) { tediyeBankMessage.textContent = error.message; }
+    });
+    loadTediyeBanks();
+    const tediyeNhfFirmForm = document.getElementById('tediye-nhf-firm-form');
+    const tediyeNhfFirmMessage = document.getElementById('tediye-nhf-firm-message');
+    async function loadTediyeNhfFirms() {
+      try {
+        const result = await tediyeBankApi('/api/admin/tediye-nhf-firms');
+        result.firms.forEach((firm, index) => {
+          const input = tediyeNhfFirmForm.elements[`firm${index + 1}`];
+          if (input) input.value = firm.name || '';
+        });
+      } catch (error) {
+        tediyeNhfFirmMessage.textContent = error.message;
+      }
+    }
+    tediyeNhfFirmForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      tediyeNhfFirmMessage.textContent = '';
+      const firms = Array.from({ length: 5 }, (_, index) => tediyeNhfFirmForm.elements[`firm${index + 1}`].value);
+      try {
+        await tediyeBankApi('/api/admin/tediye-nhf-firms', { method: 'PATCH', body: JSON.stringify({ firms }) });
+        tediyeNhfFirmMessage.style.color = '#18794e';
+        tediyeNhfFirmMessage.textContent = 'NHF firma isimleri kaydedildi.';
+      } catch (error) {
+        tediyeNhfFirmMessage.style.color = '#a13223';
+        tediyeNhfFirmMessage.textContent = error.message;
+      }
+    });
+    loadTediyeNhfFirms();
+  </script>
+  <script>
+    let getRequestAdminData = { items: [] };
+    let editingGetRequestId = null;
+    const getRequestForm = document.getElementById('get-request-form');
+    const getRequestMessage = document.getElementById('get-request-message');
+    const escapeGetRequestText = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+    async function getRequestAdminApi(url, options = {}) {
+      const response = await fetch(url, { ...options, headers: { ...(options.body ? { 'Content-Type': 'application/json' } : {}), ...options.headers } });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || 'GET isteği işlemi tamamlanamadı.');
+      return result;
+    }
+    function renderGetRequestAdminList() {
+      const list = document.getElementById('get-request-admin-list');
+      if (!getRequestAdminData.items.length) {
+        list.innerHTML = '<div class="menu-admin-empty">Henüz GET isteği tanımlanmamış.</div>';
+        return;
+      }
+      list.innerHTML = getRequestAdminData.items.map((item) => {
+        const name = item.name || 'Boş GET taslağı';
+        const path = item.pagePath || 'Uygulama yolu tanımlanmamış';
+        const requestUrl = item.requestUrl || 'İstek URL’si tanımlanmamış';
+        const payloadStatus = item.payload ? 'Payload tanımlı' : 'Payload boş';
+        return `<article class="get-request-row"><div><strong>${escapeGetRequestText(name)}</strong><small>${escapeGetRequestText(path)}</small><span class="get-request-status${item.active ? '' : ' off'}">${item.active ? 'Etkin' : 'Kapalı'}</span></div><div><small>${escapeGetRequestText(requestUrl)}</small><small>${escapeGetRequestText(item.datasetKey || 'Veri kümesi anahtarı yok')}</small></div><div><small>${escapeGetRequestText(payloadStatus)}${item.requestHeaders ? ' · İstek başlıkları tanımlı' : ''}</small><div class="get-request-meta"><span>${(item.payloadOptions || []).length} payload seçeneği</span><span>${(item.parameters || []).length} değişken alan</span></div></div><div class="get-request-actions"><button type="button" data-get-request-edit="${item.id}">Düzenle</button><button class="danger" type="button" data-get-request-delete="${item.id}">Sil</button></div></article>`;
+      }).join('');
+    }
+    async function loadGetRequestAdmin() {
+      try {
+        getRequestAdminData = await getRequestAdminApi('/api/admin/get-requests');
+        renderGetRequestAdminList();
+      } catch (error) {
+        document.getElementById('get-request-admin-list').innerHTML = `<div class="menu-admin-empty">${escapeGetRequestText(error.message)}</div>`;
+      }
+    }
+    function resetGetRequestForm() {
+      editingGetRequestId = null;
+      getRequestForm.reset();
+      getRequestForm.elements.id.value = '';
+      getRequestForm.elements.active.checked = true;
+      document.getElementById('get-request-submit').textContent = 'GET tanımı ekle';
+      document.getElementById('get-request-cancel').hidden = true;
+      getRequestMessage.textContent = '';
+    }
+    getRequestForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const body = Object.fromEntries(new FormData(getRequestForm));
+      body.active = getRequestForm.elements.active.checked;
+      getRequestMessage.textContent = '';
+      try {
+        const url = editingGetRequestId ? `/api/admin/get-requests/${editingGetRequestId}` : '/api/admin/get-requests';
+        await getRequestAdminApi(url, { method: editingGetRequestId ? 'PATCH' : 'POST', body: JSON.stringify(body) });
+        getRequestMessage.style.color = '#18734c';
+        getRequestMessage.textContent = editingGetRequestId ? 'GET tanımı güncellendi.' : 'GET tanımı eklendi.';
+        resetGetRequestForm();
+        await loadGetRequestAdmin();
+      } catch (error) {
+        getRequestMessage.style.color = '#a13223';
+        getRequestMessage.textContent = error.message;
+      }
+    });
+    document.getElementById('get-request-cancel').addEventListener('click', resetGetRequestForm);
+    document.getElementById('get-request-admin-list').addEventListener('click', async (event) => {
+      const editButton = event.target.closest('[data-get-request-edit]');
+      const deleteButton = event.target.closest('[data-get-request-delete]');
+      const id = Number((editButton || deleteButton)?.dataset.getRequestEdit || (editButton || deleteButton)?.dataset.getRequestDelete);
+      const item = getRequestAdminData.items.find((entry) => entry.id === id);
+      if (!item) return;
+      if (editButton) {
+        editingGetRequestId = item.id;
+        getRequestForm.elements.name.value = item.name || '';
+        getRequestForm.elements.pagePath.value = item.pagePath || '';
+        getRequestForm.elements.requestUrl.value = item.requestUrl || '';
+        getRequestForm.elements.datasetKey.value = item.datasetKey || '';
+        getRequestForm.elements.payload.value = item.payload || '';
+        getRequestForm.elements.payloadOptionsJson.value = JSON.stringify(item.payloadOptions || [], null, 2);
+        getRequestForm.elements.parametersJson.value = JSON.stringify(item.parameters || [], null, 2);
+        getRequestForm.elements.requestHeaders.value = item.requestHeaders || '';
+        getRequestForm.elements.active.checked = Boolean(item.active);
+        document.getElementById('get-request-submit').textContent = 'Değişiklikleri kaydet';
+        document.getElementById('get-request-cancel').hidden = false;
+        getRequestMessage.textContent = '';
+        getRequestForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      if (!confirm(`“${item.name || 'Boş GET taslağı'}” silinsin mi?`)) return;
+      try {
+        await getRequestAdminApi(`/api/admin/get-requests/${item.id}`, { method: 'DELETE' });
+        await loadGetRequestAdmin();
+      } catch (error) {
+        getRequestMessage.style.color = '#a13223';
+        getRequestMessage.textContent = error.message;
+      }
+    });
+    loadGetRequestAdmin();
+  </script>
+  <script>
+    (() => {
+      const form = document.getElementById('obim-area-form');
+      const message = document.getElementById('obim-area-message');
+      const areaList = document.getElementById('obim-area-list');
+      const machineList = document.getElementById('obim-machine-area-list');
+      let data = { areas: [], machines: [] };
+      let editingAreaId = null;
+      const escapeText = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[char]));
+      async function api(url, options = {}) {
+        const response = await fetch(url, { ...options, headers: { ...(options.body ? { 'Content-Type': 'application/json' } : {}), ...options.headers } });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(result.error || 'OBİM alan işlemi tamamlanamadı.');
+        return result;
+      }
+      function render() {
+        areaList.innerHTML = data.areas.length
+          ? data.areas.map((area) => `<article class="obim-area-row"><div><strong>${escapeText(area.name)}</strong><small>${area.machineCount} makine atanmış</small></div><div class="obim-area-actions"><button type="button" data-obim-area-edit="${area.id}">Düzenle</button><button class="danger" type="button" data-obim-area-delete="${area.id}">Sil</button></div></article>`).join('')
+          : '<div class="obim-area-empty">Henüz alan tanımlanmamış.</div>';
+        machineList.innerHTML = data.machines.length
+          ? data.machines.map((machine) => `<article class="obim-machine-area-row"><div><strong>${escapeText(machine.machineNo)}</strong><small>Makine numarası</small></div><label>Hız<input type="number" min="0" step="any" value="${machine.speed == null ? '' : escapeText(machine.speed)}" placeholder="Hız girin" aria-label="${escapeText(machine.machineNo)} hızı" data-machine-speed-input="${machine.id}"></label><label>Alan<select aria-label="${escapeText(machine.machineNo)} alanı" data-machine-area-select="${machine.id}"><option value="">Alan atanmamış</option>${data.areas.map((area) => `<option value="${escapeText(area.name)}"${machine.area === area.name ? ' selected' : ''}>${escapeText(area.name)}</option>`).join('')}</select></label><div class="obim-machine-save-group"><button type="button" data-machine-area-save="${machine.id}">Kaydet</button><span class="obim-machine-save-status" data-machine-save-status="${machine.id}" role="status" aria-live="polite"></span></div></article>`).join('')
+          : '<div class="obim-area-empty">Makine kaydı bulunamadı.</div>';
+      }
+      async function load() {
+        try {
+          data = await api('/api/admin/obim-areas');
+          render();
+        } catch (error) {
+          areaList.innerHTML = `<div class="obim-area-empty">${escapeText(error.message)}</div>`;
+          machineList.innerHTML = `<div class="obim-area-empty">${escapeText(error.message)}</div>`;
+        }
+      }
+      function resetForm() {
+        editingAreaId = null;
+        form.reset();
+        document.getElementById('obim-area-submit').textContent = 'Alan ekle';
+        document.getElementById('obim-area-cancel').hidden = true;
+        message.textContent = '';
+        message.style.color = '';
+      }
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        message.textContent = '';
+        const name = form.elements.name.value;
+        const wasEditing = Boolean(editingAreaId);
+        try {
+          const url = editingAreaId ? `/api/admin/obim-areas/${editingAreaId}` : '/api/admin/obim-areas';
+          await api(url, { method: editingAreaId ? 'PATCH' : 'POST', body: JSON.stringify({ name }) });
+          resetForm();
+          await load();
+          message.style.color = '#18794e';
+          message.textContent = wasEditing ? 'Alan güncellendi.' : 'Alan eklendi.';
+        } catch (error) {
+          message.style.color = '#a13223';
+          message.textContent = error.message;
+        }
+      });
+      document.getElementById('obim-area-cancel').addEventListener('click', resetForm);
+      areaList.addEventListener('click', async (event) => {
+        const edit = event.target.closest('[data-obim-area-edit]');
+        const remove = event.target.closest('[data-obim-area-delete]');
+        const id = Number((edit || remove)?.dataset.obimAreaEdit || (edit || remove)?.dataset.obimAreaDelete);
+        const area = data.areas.find((item) => item.id === id);
+        if (!area) return;
+        if (edit) {
+          editingAreaId = area.id;
+          form.elements.name.value = area.name;
+          document.getElementById('obim-area-submit').textContent = 'Değişiklikleri kaydet';
+          document.getElementById('obim-area-cancel').hidden = false;
+          message.textContent = '';
+          form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          form.elements.name.focus();
+          return;
+        }
+        if (!confirm(`“${area.name}” alanı silinsin mi? Bu alana atanmış ${area.machineCount} makinenin alanı da boşaltılacak.`)) return;
+        try {
+          await api(`/api/admin/obim-areas/${area.id}`, { method: 'DELETE' });
+          if (editingAreaId === area.id) resetForm();
+          await load();
+          message.style.color = '#18794e';
+          message.textContent = 'Alan silindi.';
+        } catch (error) {
+          message.style.color = '#a13223';
+          message.textContent = error.message;
+        }
+      });
+      machineList.addEventListener('click', async (event) => {
+        const button = event.target.closest('[data-machine-area-save]');
+        if (!button) return;
+        const id = Number(button.dataset.machineAreaSave);
+        const select = machineList.querySelector(`[data-machine-area-select="${id}"]`);
+        const speedInput = machineList.querySelector(`[data-machine-speed-input="${id}"]`);
+        const status = machineList.querySelector(`[data-machine-save-status="${id}"]`);
+        if (!select || !speedInput || !status) return;
+        button.disabled = true;
+        button.textContent = 'Kaydediliyor…';
+        status.className = 'obim-machine-save-status';
+        status.textContent = 'Değişiklikler kaydediliyor…';
+        message.textContent = '';
+        try {
+          const result = await api(`/api/admin/obim-machines/${id}`, { method: 'PATCH', body: JSON.stringify({ area: select.value, speed: speedInput.value === '' ? null : Number(speedInput.value) }) });
+          data.machines = data.machines.map((machine) => machine.id === id ? result.machine : machine);
+          data.areas = data.areas.map((area) => ({
+            ...area,
+            machineCount: data.machines.filter((machine) => machine.area === area.name).length,
+          }));
+          render();
+          const savedButton = machineList.querySelector(`[data-machine-area-save="${id}"]`);
+          const savedStatus = machineList.querySelector(`[data-machine-save-status="${id}"]`);
+          savedButton.textContent = 'Kaydedildi ✓';
+          savedStatus.classList.add('success');
+          savedStatus.textContent = 'Değişiklikler kaydedildi.';
+          message.style.color = '#18794e';
+          message.textContent = 'Makine hızı ve alanı kaydedildi.';
+        } catch (error) {
+          button.disabled = false;
+          button.textContent = 'Kaydet';
+          status.classList.add('error');
+          status.textContent = error.message;
+          message.style.color = '#a13223';
+          message.textContent = error.message;
+        }
+      });
+      function clearMachineSaveFeedback(event) {
+        const row = event.target.closest('.obim-machine-area-row');
+        if (!row) return;
+        const button = row.querySelector('[data-machine-area-save]');
+        const status = row.querySelector('.obim-machine-save-status');
+        message.textContent = '';
+        message.style.color = '';
+        if (button) {
+          button.disabled = false;
+          button.textContent = 'Kaydet';
+        }
+        if (status) {
+          status.className = 'obim-machine-save-status';
+          status.textContent = '';
+        }
+      }
+      machineList.addEventListener('input', clearMachineSaveFeedback);
+      machineList.addEventListener('change', clearMachineSaveFeedback);
+      load();
+    })();
+  </script>
+  <script>
+    (() => {
+      const depotForm = document.getElementById('banknote-depot-form');
+      const staffForm = document.getElementById('banknote-staff-form');
+      const assetForm = document.getElementById('banknote-asset-form');
+      if (!depotForm || !staffForm || !assetForm) return;
+      const depotSelect = document.getElementById('banknote-depot-select');
+      const depotList = document.getElementById('banknote-depot-list');
+      const staffList = document.getElementById('banknote-staff-list');
+      const assetList = document.getElementById('banknote-asset-list');
+      const limitList = document.getElementById('banknote-limit-list');
+      const personnelSelect = staffForm.elements.personnelId;
+      const importFile = document.getElementById('banknote-import-file');
+      const importButton = document.getElementById('banknote-import-button');
+      const importPreview = document.getElementById('banknote-import-preview');
+      const importMessage = document.getElementById('banknote-import-message');
+      const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+      let data = { depots: [], personnelOptions: [] };
+      let preparedImport = null;
+
+      async function api(url, options = {}) {
+        const response = await fetch(url, {
+          ...options,
+          headers: { ...(options.body ? { 'Content-Type': 'application/json' } : {}), ...options.headers },
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(result.error || 'İstek tamamlanamadı.');
+        return result;
+      }
+
+      function selectedDepot() {
+        return data.depots.find((depot) => depot.id === Number(depotSelect.value)) || null;
+      }
+
+      function today() {
+        const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+        const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+        return `${values.year}-${values.month}-${values.day}`;
+      }
+
+      function resetDepotForm() {
+        depotForm.reset();
+        depotForm.elements.id.value = '';
+        depotForm.elements.active.checked = true;
+        depotForm.elements.effectiveFrom.value = today();
+        depotForm.elements.maxOverLimitPercent.value = '25';
+        document.getElementById('banknote-depot-message').textContent = '';
+        document.getElementById('banknote-depot-form').querySelector('button[type="submit"]').textContent = 'Depo kaydet';
+        document.getElementById('banknote-depot-cancel').hidden = true;
+      }
+
+      function resetAssetForm() {
+        assetForm.reset();
+        assetForm.elements.id.value = '';
+        assetForm.elements.active.checked = true;
+        document.getElementById('banknote-asset-message').textContent = '';
+        assetForm.querySelector('button[type="submit"]').textContent = 'Demirbaş kaydet';
+        document.getElementById('banknote-asset-cancel').hidden = true;
+      }
+
+      function render() {
+        const previousDepotId = Number(depotSelect.value);
+        depotSelect.replaceChildren(new Option('Depo seçin', ''));
+        data.depots.filter((depot) => depot.active).forEach((depot) => {
+          depotSelect.add(new Option(depot.name, String(depot.id)));
+        });
+        if (data.depots.some((depot) => depot.id === previousDepotId && depot.active)) depotSelect.value = String(previousDepotId);
+        else if (data.depots.some((depot) => depot.code === 'corum' && depot.active)) depotSelect.value = String(data.depots.find((depot) => depot.code === 'corum').id);
+        else if (depotSelect.options.length > 1) depotSelect.selectedIndex = 1;
+        personnelSelect.replaceChildren(new Option('Personel seçin', ''));
+        data.personnelOptions.forEach((person) => {
+          const label = `${person.lastName} ${person.firstName}${person.position ? ` · ${person.position}` : ''}`;
+          personnelSelect.add(new Option(label, String(person.id)));
+        });
+        depotList.innerHTML = data.depots.length ? data.depots.map((depot) => {
+          const currentLimit = depot.currentLimit;
+          return `<article class="banknote-admin-row"><div><strong>${esc(depot.name)}${depot.active ? '' : ' · Pasif'}</strong><small>${esc(depot.code)} · ${Number(depot.recordCount).toLocaleString('tr-TR')} günlük satır · Limit ${currentLimit ? Number(currentLimit.limitAmount).toLocaleString('tr-TR') : '—'} TL</small></div><div><button type="button" data-depot-select="${depot.id}">Seç</button> <button type="button" data-depot-edit="${depot.id}">Düzenle</button></div></article>`;
+        }).join('') : '<div class="banknote-admin-empty">Henüz depo tanımlanmamış.</div>';
+        renderDetails();
+      }
+
+      function renderDetails() {
+        const depot = selectedDepot();
+        const disabled = !depot;
+        staffForm.querySelector('button[type="submit"]').disabled = disabled;
+        assetForm.querySelector('button[type="submit"]').disabled = disabled;
+        importButton.disabled = disabled || !preparedImport;
+        if (!depot) {
+          staffList.innerHTML = assetList.innerHTML = limitList.innerHTML = '<div class="banknote-admin-empty">Önce bir depo seçin.</div>';
+          return;
+        }
+        staffList.innerHTML = depot.personnel.length ? depot.personnel.map((person) =>
+          `<article class="banknote-admin-row"><div><strong>${esc(person.firstName)} ${esc(person.lastName)}${person.roleTitle ? ` · ${esc(person.roleTitle)}` : ''}</strong><small>${esc(person.position || 'Görev belirtilmemiş')} · ${esc(person.mobilePhone || 'Cep telefonu yok')}</small></div><button type="button" class="danger" data-staff-remove="${person.personnelId}">Depodan çıkar</button></article>`,
+        ).join('') : '<div class="banknote-admin-empty">Bu depoya henüz personel atanmamış.</div>';
+        assetList.innerHTML = depot.assets.length ? depot.assets.map((asset) =>
+          `<article class="banknote-admin-row"><div><strong>${esc(asset.name)}${asset.active ? '' : ' · Pasif'}</strong><small>${esc(asset.category || 'Kategori yok')}${asset.assetTag ? ` · ${esc(asset.assetTag)}` : ''}${asset.location ? ` · ${esc(asset.location)}` : ''}</small></div><div><button type="button" data-asset-edit="${asset.id}">Düzenle</button>${asset.active ? ` <button type="button" class="danger" data-asset-toggle="${asset.id}" data-active="0">Pasifleştir</button>` : ''}</div></article>`,
+        ).join('') : '<div class="banknote-admin-empty">Henüz demirbaş kaydı yok.</div>';
+        limitList.innerHTML = depot.limits.length ? depot.limits.map((limit) =>
+          `<article class="banknote-admin-row"><div><strong>${Number(limit.limitAmount).toLocaleString('tr-TR')} TL</strong><small>${esc(limit.effectiveFrom)} itibarıyla · En fazla %${Number(limit.maxOverLimitPercent).toLocaleString('tr-TR')} aşım</small></div></article>`,
+        ).join('') : '<div class="banknote-admin-empty">Limit geçmişi bulunamadı.</div>';
+      }
+
+      async function load() {
+        try {
+          data = await api('/api/admin/banknote-depots');
+          render();
+        } catch (error) {
+          depotList.textContent = error.message;
+          document.getElementById('banknote-depot-message').textContent = error.message;
+        }
+      }
+
+      function editDepot(depot) {
+        depotSelect.value = String(depot.id);
+        depotForm.elements.id.value = String(depot.id);
+        depotForm.elements.code.value = depot.code;
+        depotForm.elements.name.value = depot.name;
+        depotForm.elements.address.value = depot.address || '';
+        depotForm.elements.phone.value = depot.phone || '';
+        depotForm.elements.limitAmount.value = depot.currentLimit?.limitAmount ?? '';
+        depotForm.elements.maxOverLimitPercent.value = depot.currentLimit?.maxOverLimitPercent ?? 25;
+        depotForm.elements.effectiveFrom.value = depot.currentLimit?.effectiveFrom || today();
+        depotForm.elements.active.checked = depot.active;
+        depotForm.querySelector('button[type="submit"]').textContent = 'Değişiklikleri kaydet';
+        document.getElementById('banknote-depot-cancel').hidden = false;
+        renderDetails();
+        depotForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      depotForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const message = document.getElementById('banknote-depot-message');
+        message.textContent = '';
+        const id = depotForm.elements.id.value;
+        const body = Object.fromEntries(['code', 'name', 'address', 'phone', 'effectiveFrom'].map((key) => [key, depotForm.elements[key].value.trim()]));
+        body.limitAmount = Number(depotForm.elements.limitAmount.value);
+        body.maxOverLimitPercent = Number(depotForm.elements.maxOverLimitPercent.value);
+        body.active = depotForm.elements.active.checked;
+        try {
+          await api(id ? `/api/admin/banknote-depots/${id}` : '/api/admin/banknote-depots', {
+            method: id ? 'PATCH' : 'POST',
+            body: JSON.stringify(body),
+          });
+          await load();
+          message.textContent = 'Depo ve limit bilgileri kaydedildi.';
+          resetDepotForm();
+        } catch (error) {
+          message.textContent = error.message;
+        }
+      });
+
+      document.getElementById('banknote-depot-cancel').addEventListener('click', resetDepotForm);
+      depotSelect.addEventListener('change', () => {
+        resetDepotForm();
+        renderDetails();
+      });
+      depotList.addEventListener('click', (event) => {
+        const select = event.target.closest('[data-depot-select]');
+        const edit = event.target.closest('[data-depot-edit]');
+        const id = Number((select || edit)?.dataset.depotSelect || (select || edit)?.dataset.depotEdit);
+        const depot = data.depots.find((item) => item.id === id);
+        if (!depot) return;
+        if (edit) editDepot(depot);
+        else {
+          depotSelect.value = String(depot.id);
+          renderDetails();
+        }
+      });
+
+      staffForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const depot = selectedDepot();
+        const message = document.getElementById('banknote-staff-message');
+        message.textContent = '';
+        if (!depot) return;
+        try {
+          await api(`/api/admin/banknote-depots/${depot.id}/personnel`, {
+            method: 'POST',
+            body: JSON.stringify({
+              personnelId: Number(personnelSelect.value),
+              roleTitle: staffForm.elements.roleTitle.value.trim(),
+              sortOrder: Number(staffForm.elements.sortOrder.value || 0),
+            }),
+          });
+          staffForm.reset();
+          staffForm.elements.sortOrder.value = '0';
+          await load();
+          depotSelect.value = String(depot.id);
+          message.textContent = 'Personel depoya atandı.';
+        } catch (error) {
+          message.textContent = error.message;
+        }
+      });
+
+      staffList.addEventListener('click', async (event) => {
+        const button = event.target.closest('[data-staff-remove]');
+        const depot = selectedDepot();
+        if (!button || !depot) return;
+        if (!confirm('Personel bu depo ile ilişkisinden çıkarılsın mı? Personel kaydı silinmez.')) return;
+        try {
+          await api(`/api/admin/banknote-depots/${depot.id}/personnel/${button.dataset.staffRemove}`, { method: 'DELETE' });
+          await load();
+          depotSelect.value = String(depot.id);
+          renderDetails();
+        } catch (error) {
+          document.getElementById('banknote-staff-message').textContent = error.message;
+        }
+      });
+
+      assetForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const depot = selectedDepot();
+        const message = document.getElementById('banknote-asset-message');
+        message.textContent = '';
+        if (!depot) return;
+        const id = assetForm.elements.id.value;
+        const body = Object.fromEntries(['assetTag', 'name', 'category', 'description', 'serialNo', 'location'].map((key) => [key, assetForm.elements[key].value.trim()]));
+        body.active = assetForm.elements.active.checked;
+        try {
+          await api(id
+            ? `/api/admin/banknote-depots/${depot.id}/assets/${id}`
+            : `/api/admin/banknote-depots/${depot.id}/assets`, {
+            method: id ? 'PATCH' : 'POST',
+            body: JSON.stringify(body),
+          });
+          resetAssetForm();
+          await load();
+          depotSelect.value = String(depot.id);
+          renderDetails();
+          message.textContent = 'Demirbaş kaydedildi.';
+        } catch (error) {
+          message.textContent = error.message;
+        }
+      });
+
+      document.getElementById('banknote-asset-cancel').addEventListener('click', resetAssetForm);
+      assetList.addEventListener('click', async (event) => {
+        const edit = event.target.closest('[data-asset-edit]');
+        const toggle = event.target.closest('[data-asset-toggle]');
+        const depot = selectedDepot();
+        if (!depot || (!edit && !toggle)) return;
+        const asset = depot.assets.find((item) => item.id === Number((edit || toggle).dataset.assetEdit || (edit || toggle).dataset.assetToggle));
+        if (!asset) return;
+        if (edit) {
+          assetForm.elements.id.value = String(asset.id);
+          ['assetTag', 'name', 'category', 'description', 'serialNo', 'location'].forEach((key) => { assetForm.elements[key].value = asset[key] || ''; });
+          assetForm.elements.active.checked = asset.active;
+          assetForm.querySelector('button[type="submit"]').textContent = 'Değişiklikleri kaydet';
+          document.getElementById('banknote-asset-cancel').hidden = false;
+          assetForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+        if (!confirm(`“${asset.name}” demirbaşı pasifleştirilsin mi?`)) return;
+        try {
+          await api(`/api/admin/banknote-depots/${depot.id}/assets/${asset.id}`, {
+            method: 'PATCH',
+            body: JSON.stringify({ ...asset, active: false }),
+          });
+          await load();
+          depotSelect.value = String(depot.id);
+          renderDetails();
+        } catch (error) {
+          document.getElementById('banknote-asset-message').textContent = error.message;
+        }
+      });
+
+      function normalizeHeader(value) {
+        return String(value ?? '').normalize('NFKD').replace(/\p{M}/gu, '').replace(/ı/g, 'i')
+          .toLowerCase().replace(/[^a-z0-9]/g, '');
+      }
+
+      function parseDate(value) {
+        if (value instanceof Date && !Number.isNaN(value.getTime())) return value.toISOString().slice(0, 10);
+        if (typeof value === 'number' && Number.isFinite(value)) {
+          const parts = XLSX.SSF.parse_date_code(value);
+          return parts ? `${parts.y}-${String(parts.m).padStart(2, '0')}-${String(parts.d).padStart(2, '0')}` : '';
+        }
+        const text = String(value ?? '').trim();
+        const iso = text.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+        if (iso) return `${iso[1]}-${String(iso[2]).padStart(2, '0')}-${String(iso[3]).padStart(2, '0')}`;
+        const local = text.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/);
+        return local ? `${local[3]}-${String(local[2]).padStart(2, '0')}-${String(local[1]).padStart(2, '0')}` : '';
+      }
+
+      function parseAmount(value) {
+        if (value === null || value === undefined || value === '') return null;
+        if (typeof value === 'number') return Number.isFinite(value) ? value : null;
+        let text = String(value).trim().replace(/\s/g, '');
+        if (!text) return null;
+        if (text.includes(',') && text.includes('.')) text = text.replace(/\./g, '').replace(',', '.');
+        else if (text.includes(',')) {
+          const digitsAfterSeparator = text.length - text.lastIndexOf(',') - 1;
+          text = digitsAfterSeparator <= 2 ? text.replace(',', '.') : text.replace(/,/g, '');
+        } else if ((text.match(/\./g) || []).length > 1) text = text.replace(/\./g, '');
+        const parsed = Number(text);
+        return Number.isFinite(parsed) ? parsed : null;
+      }
+
+      function parseSheet(workbook, year) {
+        const sheet = workbook.Sheets[year];
+        if (!sheet) throw new Error(`Excel dosyasında “${year}” adlı günlük sayfa bulunamadı.`);
+        const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, raw: true, defval: null, blankrows: true });
+        const headers = rows[2] || [];
+        const aliases = {
+          dailyTediye: ['gunluktediye'],
+          dailyTahsilat: ['gunluktahsilat'],
+          inboundGroup: ['depoyaalinangrup'],
+          outboundGroup: ['depodangonderilengrup'],
+          cleanOpening: ['depodabulunantemizbanknotlar'],
+          cleanPaid: ['depodanodenentemizbanknotlar', 'depodanodenentemizbankotlar'],
+          cleanClosing: ['depodakalantemizbanknotlar'],
+          dirtyReceived: ['depodabulunankirlibanknotlar'],
+          dirtyPaid: ['depodanodenenkirlibanknotlar', 'depodanodenenkirlibankotlar'],
+          dirtyClosing: ['depodakalankirlibanknotlar'],
+          totalStock: ['depotoplami'],
+          remainingLimit: ['kalanlimit'],
+        };
+        const indexes = {};
+        const normalizedHeaders = headers.map(normalizeHeader);
+        indexes.reportDate = normalizedHeaders.findIndex((header) => header === 'tarih');
+        Object.entries(aliases).forEach(([key, candidates]) => {
+          indexes[key] = normalizedHeaders.findIndex((header) => candidates.includes(header));
+        });
+        if (indexes.remainingLimit < 0 && indexes.totalStock >= 0) {
+          indexes.remainingLimit = indexes.totalStock + 1;
+        }
+        const required = ['reportDate', ...Object.keys(aliases)];
+        const missing = required.filter((key) => indexes[key] < 0);
+        if (missing.length) throw new Error(`${year} sayfasında gerekli sütunlar bulunamadı: ${missing.join(', ')}.`);
+        const limitHeaderIndex = (rows[1] || []).findIndex((value) => normalizeHeader(value) === 'depolimiti');
+        const sheetLimit = limitHeaderIndex >= 0 ? parseAmount((rows[2] || [])[limitHeaderIndex]) : null;
+        const records = [];
+        for (const [rowIndex, row] of rows.slice(3).entries()) {
+          const reportDate = parseDate(row[indexes.reportDate]);
+          if (!reportDate) continue;
+          if (year === '2026' && reportDate === '2025-12-31') continue;
+          if (!reportDate.startsWith(year)) throw new Error(`${year} sayfasında ${reportDate} tarihli satır var.`);
+          const record = { reportDate, sheetName: year, sourceRow: rowIndex + 4, depotLimitAmount: sheetLimit };
+          Object.keys(aliases).forEach((key) => {
+            const value = parseAmount(row[indexes[key]]);
+            if (row[indexes[key]] !== null && row[indexes[key]] !== undefined && row[indexes[key]] !== '' && value === null) {
+              throw new Error(`${year} sayfasında ${reportDate} tarihli ${key} değeri sayı olarak okunamadı.`);
+            }
+            record[key] = value;
+          });
+          record.dailyTediye = record.dailyTediye ?? 0;
+          record.dailyTahsilat = record.dailyTahsilat ?? 0;
+          records.push(record);
+        }
+        if (!records.length) throw new Error(`${year} sayfasında tarihli günlük kayıt bulunamadı.`);
+        return records;
+      }
+
+      importFile.addEventListener('change', async () => {
+        preparedImport = null;
+        importButton.disabled = true;
+        importPreview.className = 'banknote-import-summary';
+        importMessage.className = 'banknote-import-summary';
+        importMessage.textContent = '';
+        const file = importFile.files?.[0];
+        if (!file) {
+          importPreview.textContent = 'Dosya seçilmedi.';
+          return;
+        }
+        importPreview.textContent = 'Dosya okunuyor…';
+        try {
+          if (!window.XLSX) throw new Error('Excel okuma bileşeni yüklenemedi. Sayfayı yenileyip tekrar deneyin.');
+          if (file.size > 20 * 1024 * 1024) throw new Error('Dosya 20 MB sınırını aşıyor.');
+          const workbook = XLSX.read(await file.arrayBuffer(), { type: 'array', cellDates: false });
+          const records = [...parseSheet(workbook, '2025'), ...parseSheet(workbook, '2026')];
+          const recordsByDate = new Map();
+          records.forEach((record) => {
+            const matches = recordsByDate.get(record.reportDate) || [];
+            matches.push(record);
+            recordsByDate.set(record.reportDate, matches);
+          });
+          const repeatedDates = [...recordsByDate].filter(([, matches]) => matches.length > 1)
+            .map(([date, matches]) => `${date} (${matches.length} satır: ${matches.map((record) => `${record.sheetName}!${record.sourceRow}`).join(', ')})`);
+          preparedImport = { sourceFile: file.name, records };
+          importPreview.textContent = `${records.length} kaynak satır hazır · 2025: ${records.filter((item) => item.sheetName === '2025').length} · 2026: ${records.filter((item) => item.sheetName === '2026').length} · ${recordsByDate.size} farklı gün · ${records[0].reportDate} – ${records[records.length - 1].reportDate}${repeatedDates.length ? ` · Aynı günlü satırlar ayrı korunur: ${repeatedDates.join(', ')}` : ''}`;
+          importButton.disabled = !selectedDepot();
+        } catch (error) {
+          importPreview.textContent = error.message;
+          importPreview.classList.add('error');
+        }
+      });
+
+      importButton.addEventListener('click', async () => {
+        const depot = selectedDepot();
+        if (!depot || !preparedImport) return;
+        if (!confirm(`${depot.name} deposuna ${preparedImport.records.length} kaynak satır 2025–2026 geçmişi olarak eklensin mi? Aynı güne ait satırlar ayrı tutulur; depoda bulunan tarihler varsa aktarımın tamamı reddedilir.`)) return;
+        importButton.disabled = true;
+        importMessage.className = 'banknote-import-summary';
+        importMessage.textContent = 'Kayıtlar doğrulanıyor ve veritabanına aktarılıyor…';
+        try {
+          const result = await api(`/api/admin/banknote-depots/${depot.id}/import`, {
+            method: 'POST',
+            body: JSON.stringify(preparedImport),
+          });
+          importMessage.className = 'banknote-import-summary success';
+          importMessage.textContent = result.message;
+          preparedImport = null;
+          importFile.value = '';
+          importPreview.textContent = 'Aktarım tamamlandı.';
+          await load();
+          depotSelect.value = String(depot.id);
+          renderDetails();
+        } catch (error) {
+          importMessage.className = 'banknote-import-summary error';
+          importMessage.textContent = error.message;
+          importButton.disabled = false;
+        }
+      });
+
+      load();
+    })();
+  </script>
+  <script>
+    (() => {
+      const navButtons = Array.from(document.querySelectorAll('[data-admin-view]'));
+      const panels = Array.from(document.querySelectorAll('[data-admin-panel]'));
+      const hashToView = {
+        '#overview': 'overview',
+        '#menu-management': 'menu',
+        '#get-request-management': 'get-requests',
+        '#tediye-bank-management': 'tediye-banks',
+        '#banka-nhf-exit-management': 'banka-nhf-exit',
+        '#obim-area-management': 'obim-areas',
+        '#slide-management': 'content',
+        '#database-management': 'database',
+        '#personnel-management': 'personnel',
+        '#personnel-record-management': 'personnel-records',
+        '#banknote-depot-management': 'banknote-depots'
+      };
+      const viewToHash = {
+        overview: '#overview',
+        menu: '#menu-management',
+        'get-requests': '#get-request-management',
+        'tediye-banks': '#tediye-bank-management',
+        'banka-nhf-exit': '#banka-nhf-exit-management',
+        'obim-areas': '#obim-area-management',
+        content: '#slide-management',
+        database: '#database-management',
+        personnel: '#personnel-management',
+        'personnel-records': '#personnel-record-management',
+        'banknote-depots': '#banknote-depot-management'
+      };
+      function activateAdminView(view, updateAddress = true) {
+        if (!viewToHash[view]) view = 'menu';
+        panels.forEach((panel) => { panel.hidden = panel.dataset.adminPanel !== view; });
+        navButtons.forEach((button) => {
+          const selected = button.dataset.adminView === view;
+          button.classList.toggle('selected', selected);
+          if (selected) button.setAttribute('aria-current', 'page');
+          else button.removeAttribute('aria-current');
+        });
+        if (updateAddress && location.hash !== viewToHash[view]) {
+          history.replaceState(null, '', `${location.pathname}${location.search}${viewToHash[view]}`);
+        }
+      }
+      document.querySelector('.admin-nav').addEventListener('click', (event) => {
+        const button = event.target.closest('[data-admin-view]');
+        if (button) activateAdminView(button.dataset.adminView);
+      });
+      window.addEventListener('hashchange', () => activateAdminView(hashToView[location.hash] || 'menu', false));
+      window.addEventListener('message', (event) => {
+        if (event.origin !== location.origin ||
+          !['database-status-height', 'banka-nhf-exit-height'].includes(event.data?.type)) return;
+        const height = Number(event.data.height);
+        const frame = event.data.type === 'database-status-height'
+          ? document.getElementById('database-status-frame')
+          : document.getElementById('banka-nhf-exit-frame');
+        if (frame && event.data.type === 'database-status-height' && Number.isFinite(height) && height > 0) frame.style.height = `${Math.max(680, Math.ceil(height))}px`;
+        if (frame && event.data.type === 'banka-nhf-exit-height' && Number.isFinite(height) && height > 0) frame.style.height = `${Math.max(680, Math.ceil(height))}px`;
+      });
+      activateAdminView(hashToView[location.hash] || 'menu', false);
+    })();
+  </script>
+</body>
+</html>
